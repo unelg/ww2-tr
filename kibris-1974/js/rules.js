@@ -7,6 +7,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
 
   R.MAX_TURNS = 10;
   R.STAGE1_END = 5;
+  R.EXT_MAX_TURNS = 41; // uzatmada en geç 31 Ağustos gecesi
   R.MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   // state.weather burada gündüz/gece bilgisini taşır
   R.WEATHER = {
@@ -73,7 +74,12 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   R.cityHex = function (name) { const c = O.MAP.cityByName[name]; return c ? c.hex : -1; };
   R.alive = function (state, u) { return state.units.indexOf(u) >= 0; };
 
-  R.turnInfo = function (t) { return O.TURNS[Math.max(0, Math.min(O.TURNS.length, t) - 1)]; };
+  R.turnInfo = function (t) {
+    if (t <= O.TURNS.length) return O.TURNS[Math.max(0, t - 1)];
+    // Uzatma: 16 Ağustos gecesinden başlayarak yarım günlük turlar
+    const k = t - O.TURNS.length;
+    return { stage: 2, day: 16 + Math.floor(k / 2), month: 7, light: k % 2 ? 'gece' : 'gunduz', extended: true };
+  };
   R.dateLabel = function (t) {
     const d = R.turnInfo(t);
     return d.day + ' ' + R.MONTHS[d.month] + ' 1974, ' + R.WEATHER[d.light].label.toLowerCase();
@@ -573,10 +579,23 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     if (ch >= 0 && state.owner[ch] === 'TR') return freeNear(state, ch, 2, mine);
     return -1;
   };
+  // Uzatmada iki taraf da düzenli yedek alır
+  R.extendedReinforcements = function (state, side) {
+    const t = state.turn;
+    if (!state.extended || t <= R.MAX_TURNS) return [];
+    const k = t - R.MAX_TURNS;
+    if (side === 'TR' && k % 4 === 2) return [{ type: k % 8 === 2 ? 'tr_inf' : 'tr_arm', name: (k % 8 === 2 ? (4 + k / 4 | 0) + '. Piyade Alayı' : (4 + k / 8 | 0) + '. Tank Taburu'), at: 'any' }];
+    if (side === 'GR' && k % 4 === 0) {
+      const spots = [[34.98, 33.55], [34.75, 33.10], [35.05, 33.20], [34.85, 32.55]];
+      const sp = spots[(k / 4) % spots.length];
+      return [{ type: k % 8 === 0 ? 'gr_mm' : 'gr_res', name: 'Seferberlik Taburu ' + (k / 4), lat: sp[0], lon: sp[1] }];
+    }
+    return [];
+  };
   R.spawnReinforcements = function (state, side) {
     const list = (side === 'TR' ? O.TR_REINF : O.GR_REINF).filter(function (r) {
       return r.turn === state.turn && (!r.diff || r.diff.indexOf(state.difficulty) >= 0) && !state.spawned[side + ':' + r.name];
-    }).concat(state.delayed[side]);
+    }).concat(R.extendedReinforcements(state, side), state.delayed[side]);
     state.delayed[side] = [];
     for (const d of list) {
       const hx = R.spawnHex(state, side, d);
@@ -752,7 +771,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       R.log(state, '22 Temmuz 16.00: ateşkes. ' + state.stage1.title, 'phase');
       return;
     }
-    if (state.turn >= state.maxTurns) { R.finish(state); return; }
+    if (state.turn >= (state.extended ? R.EXT_MAX_TURNS : state.maxTurns)) { R.finish(state); return; }
     R.startTurn(state, state.turn + 1);
   };
   // Ateşkes arası: ikinci harekât kuvvetleri gelir, oyuncu birliklerini yeniden dizer
@@ -776,7 +795,28 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   R.finish = function (state) {
     state.phase = 'over';
     state.result = R.evaluate(state);
-    R.log(state, '16 Ağustos 18.00: ateşkes. ' + state.result.title + ' · Skor ' + state.result.score.total, 'phase');
+    R.log(state, (state.extended ? R.dateLabel(state.turn) + ': savaş sona erdi. ' : '16 Ağustos 18.00: ateşkes. ') + state.result.title + ' · Skor ' + state.result.score.total, 'phase');
+  };
+  // 16 Ağustos'ta oyuncu isterse savaş sürer (tarih dışı uzatma)
+  R.canContinue = function (state) {
+    return state.phase === 'over' && !state.extended && state.turn >= state.maxTurns && state.turn < R.EXT_MAX_TURNS &&
+      state.units.some(function (u) { return u.side === 'TR'; });
+  };
+  R.continueWar = function (state) {
+    if (!R.canContinue(state)) return false;
+    state.extended = true;
+    state.result16 = state.result;
+    state.result = null;
+    R.log(state, 'Ateşkes reddedildi: harekât 16 Ağustos\'tan sonra da sürüyor (tarih dışı senaryo).', 'phase');
+    R.startTurn(state, state.turn + 1);
+    return true;
+  };
+  // Uzatmada oyuncu savaşı kendi hamlesinde bitirebilir
+  R.endWar = function (state) {
+    if (!state.extended || state.phase !== 'TR') return false;
+    R.endPhase(state, 'TR');
+    R.finish(state);
+    return true;
   };
 
   // ------------------------------------------------------------------- hedefler

@@ -40,6 +40,7 @@ yaklaşıktır. Güneydeki küçük Türk mahalleleri (Baf, Limasol, Larnaka) bu
 | Kuşatılmış bölgeler | Lefke, Erenköy ve Mağusa Suriçi'ndeki mücahitler yerlerinden ayrılamaz |
 | Hedefler | Haritadaki şehir puanları + Girne–Lefkoşa koridoru (5); tarihteki ateşkes hattı ≈ 27 puan |
 | Sonuç | 25+ hedeflere ulaşıldı · 18–24 büyük ölçüde başarılı · 10–17 kısmi başarı · 10 altı başarısız |
+| Uzatma | 16 Ağustos'ta isterseniz savaş sürer (tarih dışı); iki taraf düzenli takviye alır; siz bitirene ya da en geç 31 Ağustos'a kadar |
 | Skor | Hedef puanı ×40, birinci harekât hedefleri zamanında +150, Rum/Yunan kademe kaybı ×12, Türk kademe kaybı ×−10, zorluk çarpanı |
 
 Ayrıntılı kurallar ve sonuç tablosu oyun içindeki **Kurallar** penceresindedir.
@@ -75,6 +76,7 @@ Kural motoru ve yapay zekâ, [Çakmak Hattı 1943](../README.md) oyununun motoru
 
 ## Sürüm geçmişi
 
+- **0.3.0** — 16 Ağustos'tan sonra isteğe bağlı uzatma (en geç 31 Ağustos), uzatmada savaşı bitirme düğmesi
 - **0.2.0** — Normal seviye kolaylaştırıldı: zırhlı yarma kuralı, M48 hareketi 7, ikinci harekâtta Rum
   cephesinin dağınıklığı (Kolay/Normal ×0,9), doğudaki Rum garnizonları ve ateşkes takviyeleri azaltıldı
   (tam güçleri yalnızca Zor'da); sonuç ekranı düzeni

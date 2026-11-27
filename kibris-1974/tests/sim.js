@@ -88,8 +88,41 @@ async function balance(n) {
   }
 }
 
+// 16 Ağustos'tan sonra devam: uzatma 31 Ağustos'ta biter, takviye gelir, ikinci kez uzatılmaz
+async function extensionTest() {
+  const st = await playGame(77, 'normal');
+  assert.strictEqual(st.phase, 'over');
+  assert.strictEqual(st.turn, 10);
+  assert.ok(R.canContinue(st), 'devam seçeneği yok');
+  const vp16 = st.result.vp;
+  assert.ok(R.continueWar(st));
+  assert.ok(st.extended && st.result16 && st.result16.vp === vp16 && !st.result);
+  assert.strictEqual(st.turn, 11);
+  assert.strictEqual(st.phase, 'TR');
+  let guard = 0;
+  while (st.phase !== 'over' && guard++ < 80) {
+    if (st.phase === 'TR') { await O.AI.runAutoTurkish(st, {}); R.endTurkishPhase(st); }
+    if (st.phase === 'GR') { await O.AI.runEnemyPhase(st, {}); R.endEnemyPhase(st); }
+  }
+  assert.strictEqual(st.phase, 'over');
+  assert.strictEqual(st.turn, R.EXT_MAX_TURNS, 'uzatma 31 Ağustos\'ta bitmedi');
+  assert.ok(/31 Ağustos/.test(R.dateLabel(st.turn)));
+  assert.ok(st.result && st.result.score, 'uzatma sonucu yok');
+  assert.ok(!R.canContinue(st), 'ikinci kez uzatılmamalı');
+  assert.ok(st.log.some((l) => l.turn > 10 && /Takviye:/.test(l.text)), 'uzatmada Türk takviyesi yok');
+  assert.ok(st.log.some((l) => l.turn > 10 && /Rum takviyesi/.test(l.text)), 'uzatmada Rum takviyesi yok');
+  // Savaşı erken bitirme
+  const s2 = await playGame(78, 'normal');
+  R.continueWar(s2);
+  assert.ok(R.endWar(s2));
+  assert.strictEqual(s2.phase, 'over');
+  assert.strictEqual(s2.turn, 11);
+  console.log(`Uzatma testi: TAMAM (16 Ağustos ${vp16} puan -> 31 Ağustos ${st.result.vp} puan, skor ${st.result16.score.total} -> ${st.result.score.total})`);
+}
+
 (async () => {
   structuralTests();
+  await extensionTest();
   const n = Number(process.argv[2] || 8);
   if (process.argv[3] === 'trace') { await playGame(500, 'normal', true); return; }
   if (n > 0) await balance(n);

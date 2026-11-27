@@ -4,7 +4,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
 (function (O) {
   'use strict';
 
-  O.VERSION = '0.2.0';
+  O.VERSION = '0.3.0';
   O.GAME_ID = 'kibris-1974';
 
   // İki aşama: 1 = 20–22 Temmuz, 2 = 14–16 Ağustos

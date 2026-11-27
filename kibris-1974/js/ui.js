@@ -172,7 +172,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
         '<td class="num"><b>' + esc(r.total) + '</b></td>' +
         '<td>' + esc(r.rank || '') + '</td>' +
         '<td>' + esc(diff(r.difficulty)) + '</td>' +
-        '<td class="wide-col">' + esc(r.outcome || '') + '</td>' +
+        '<td class="wide-col">' + esc((r.outcome || '') + (r.extended ? ' (uzatma)' : '')) + '</td>' +
         '<td class="num">' + esc(r.vp != null ? r.vp : '') + '</td>' +
         '<td class="wide-col">' + esc(r.version ? 'v' + r.version : '') + '</td>' +
         '<td class="wide-col">' + esc(String(r.at || '').slice(0, 10)) + '</td>' +
@@ -274,6 +274,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<h3>Hedefler ve sonuç</h3><ul>' +
       '<li>Haritadaki rakamlar hedef puanlarıdır. Ayrıca <b>Girne–Lefkoşa koridoru</b> (plaj ya da Girne ile Lefkoşa Türk kesimi arasında Türk kontrolünde, Rum birliği bulunmayan kara bağlantısı) 5 puandır. Elinizdeki Türk bölgelerini kaybederseniz o puanları da kaybedersiniz.</li>' +
       '<li>Birinci harekâtın sonunda (22 Temmuz) Girne, koridor ve Lefkoşa Türk kesimi değerlendirilir. Oyunun sonunda (16 Ağustos) toplam puana bakılır: 25+ hedeflere ulaşıldı (tarihteki ateşkes hattı) · 18–24 büyük ölçüde başarılı · 10–17 kısmi başarı · 10\'un altı başarısız.</li>' +
+      '<li><b>Uzatma:</b> 16 Ağustos\'ta oyun bitince isterseniz harekâtı sürdürebilirsiniz (tarih dışı senaryo). İki taraf da düzenli takviye alır; savaş siz bitirene kadar ya da en geç 31 Ağustos\'a kadar sürer. Skor her tur yeniden hesaplanır.</li>' +
       '<li><b>Skor:</b> hedef puanı × 40, birinci harekât hedefleri zamanında +150, verdirilen her Rum/Yunan kademesi +12, kaybedilen her Türk kademesi −10; sonra zorluk çarpanı (Kolay ×0,75, Zor ×1,3). Rütbe: Albay, Tuğgeneral (750), Tümgeneral (1000), Korgeneral (1250), Orgeneral (1500), Mareşal (1800).</li></ul>' +
       '<h3>Kısayollar</h3><p><kbd>Enter</kbd> turu bitir · <kbd>N</kbd> sıradaki birlik · <kbd>H</kbd> hava saldırısı · <kbd>T</kbd> takviye · <kbd>Esc</kbd> seçimi bırak · <kbd>+</kbd>/<kbd>−</kbd> yakınlaştır</p>' +
       '<h3>Harita</h3><div class="legend">' +
@@ -336,7 +337,12 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const r = st.result;
     if (!r) return;
     const sc = r.score || R.score(st);
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* yok say */ }
+    const canGoOn = R.canContinue(st);
+    try {
+      // Devam edilebilecek oyun kayıtlı kalır; biten oyunun kaydı silinir
+      if (canGoOn) localStorage.setItem(SAVE_KEY, JSON.stringify(st));
+      else localStorage.removeItem(SAVE_KEY);
+    } catch (e) { /* yok say */ }
     const prevBest = readBest();
     const isRecord = recordBest(sc, st);
     const best = readBest();
@@ -348,13 +354,14 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const bestLine = isRecord
       ? '<p class="record">Yeni rekor!' + (prevBest ? ' Önceki en iyi: ' + prevBest.total : '') + '</p>'
       : best ? '<p class="hint">Bu tarayıcıdaki en iyi skor: <b>' + best.total + '</b> (' + esc(best.rank) + ', ' + esc(R.DIFFICULTY[best.difficulty] ? R.DIFFICULTY[best.difficulty].label : best.difficulty) + ')</p>' : '';
-    const s1 = st.stage1 ? '<p class="hint">Birinci harekât (22 Temmuz): <b>' + esc(st.stage1.title) + '</b></p>' : '';
+    const s1 = (st.stage1 ? '<p class="hint">Birinci harekât (22 Temmuz): <b>' + esc(st.stage1.title) + '</b></p>' : '') +
+      (st.extended && st.result16 ? '<p class="hint">16 Ağustos ateşkesindeki sonuç: <b>' + esc(st.result16.title) + '</b> · ' + st.result16.vp + ' puan · skor ' + (st.result16.score ? st.result16.score.total : '—') + '</p>' : '');
     const objs = R.objectives(st).map(function (o) {
       return '<span class="city-chip ' + (o.held ? 'TR' : 'DE') + '">' + (o.held ? '✓ ' : '✗ ') + esc(o.name) + ' ' + o.vp + '</span>';
     }).join('');
     openModal(
-      '<h2>Ateşkes: 16 Ağustos 1974</h2>' +
-      '<p class="sub">' + esc(R.DIFFICULTY[st.difficulty].label) + ' · sürüm ' + esc(O.VERSION) + '</p>' +
+      '<h2>' + (st.extended ? 'Savaş sona erdi: ' + esc(R.dateLabel(st.turn)) : 'Ateşkes: 16 Ağustos 1974') + '</h2>' +
+      '<p class="sub">' + esc(R.DIFFICULTY[st.difficulty].label) + (st.extended ? ' · uzatma (tarih dışı)' : '') + ' · sürüm ' + esc(O.VERSION) + '</p>' +
       '<div class="result-banner ' + cls + '">' + esc(r.title) + ' · ' + r.vp + '/' + R.maxVP() + ' puan</div>' +
       '<p>' + esc(r.text) + '</p>' + s1 +
       '<div class="cities">' + objs + '</div>' +
@@ -368,14 +375,28 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '</dl>' +
       '<div id="boardSlot" class="board-slot"></div>' +
       '<p class="history">' + esc(R.HISTORY_NOTE) + '</p>' +
-      '<div class="row end"><button id="mMap">Haritaya bak</button><button id="mNew" class="primary">Yeni oyun</button></div>',
+      (canGoOn ? '<p class="hint">İsterseniz ateşkesi tanımayıp harekâtı sürdürebilirsiniz. Tarihte ateşkes 16 Ağustos\'ta yürürlüğe girdi; devam etmek alternatif bir senaryodur. İki taraf da düzenli takviye alır; savaş siz bitirene kadar, en geç 31 Ağustos\'a kadar sürer. Skor her tur yeniden hesaplanır.</p>' : '') +
+      '<div class="row end"><button id="mMap">Haritaya bak</button>' +
+      (canGoOn ? '<button id="mGoOn" class="primary">Savaşa devam et ▶</button><button id="mNew">Yeni oyun</button>'
+        : '<button id="mNew" class="primary">Yeni oyun</button>') + '</div>',
       function (el) {
         el.querySelector('#mNew').onclick = function () { closeModal(); showIntro(); };
         el.querySelector('#mMap').onclick = closeModal;
+        const go = el.querySelector('#mGoOn');
+        if (go) go.onclick = function () { closeModal(); goOn(); };
       },
       'end'
     );
     renderBoardSlot();
+  }
+
+  function goOn() {
+    const st = UI.state;
+    if (!R.continueWar(st)) return;
+    UI.sel = null; UI.reach = null;
+    save(true);
+    refresh();
+    toast(st.turn + '. Tur — ' + R.dateLabel(st.turn) + '. Harekât sürüyor.', 2600);
   }
 
   // Birinci harekât sonu: ateşkes ve ikinci harekâta hazırlık
@@ -702,7 +723,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const w = R.WEATHER[st.weather];
     $('turnInfo').innerHTML = st.phase === 'deploy'
       ? '<b>' + (st.stage === 2 ? 'Ateşkes' : 'Çıkarma') + '</b> · ' + (st.stage === 2 ? 'Ağustos 1974' : '20 Temmuz 1974, şafak')
-      : '<b>' + st.turn + '/' + st.maxTurns + '. Tur</b> · ' + (st.stage === 2 ? 'İkinci harekât' : 'Birinci harekât') + ' · ' + esc(R.dateLabel(st.turn)) + ' ' + w.icon;
+      : '<b>' + (st.extended ? st.turn + '. Tur</b> · Uzatma (tarih dışı)' : st.turn + '/' + st.maxTurns + '. Tur</b> · ' + (st.stage === 2 ? 'İkinci harekât' : 'Birinci harekât')) + ' · ' + esc(R.dateLabel(st.turn)) + ' ' + w.icon;
 
     // aşama kutusu
     let ph = '<span class="phase-tag ' + st.phase + '">' + phaseLabel(st) + '</span>';
@@ -765,8 +786,11 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       return;
     }
     if (st.phase === 'over') {
-      box.innerHTML = '<button id="bRes" class="wide primary">Sonucu göster</button>';
+      const canGoOn = R.canContinue(st);
+      box.innerHTML = '<button id="bRes" class="' + (canGoOn ? '' : 'wide ') + 'primary">Sonucu göster</button>' +
+        (canGoOn ? '<button id="bGoOn">Savaşa devam et ▶</button>' : '');
       $('bRes').onclick = showEnd;
+      if (canGoOn) $('bGoOn').onclick = goOn;
       return;
     }
     if (st.phase === 'interlude') {
@@ -780,7 +804,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<button id="bAir"' + (my && st.air.TR > 0 ? '' : ' disabled') + (UI.mode === 'air' ? ' class="active"' : '') + '>✈ Hava saldırısı (' + st.air.TR + ')</button>' +
       '<button id="bRep"' + (canRep ? '' : ' disabled') + ' title="Seçili hasarlı birliğe +1 kademe">⟲ Takviye (' + st.rep.TR + ')</button>' +
       '<button id="bNext"' + (my ? '' : ' disabled') + '>Sıradaki birlik</button>' +
-      '<button id="bEnd" class="primary"' + (my ? '' : ' disabled') + '>Turu bitir ⏭</button>';
+      '<button id="bEnd" class="primary"' + (my ? '' : ' disabled') + '>Turu bitir ⏭</button>' +
+      (st.extended ? '<button id="bStop" class="wide"' + (my ? '' : ' disabled') + '>Savaşı burada bitir ve skoru al</button>' : '');
     $('bAir').onclick = function () {
       UI.mode = UI.mode === 'air' ? 'normal' : 'air';
       if (UI.mode === 'air') { UI.sel = null; UI.reach = null; toast('Hava saldırısı: bir düşman birliğine tıklayın.'); }
@@ -790,6 +815,19 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     $('bRep').onclick = function () { if (UI.sel && R.replace(st, UI.sel)) { toast(UI.sel.name + ' takviye edildi.'); afterAction(); } };
     $('bNext').onclick = nextUnit;
     $('bEnd').onclick = endTurn;
+    const stop = $('bStop');
+    if (stop) {
+      stop.onclick = function () {
+        // confirm() artifakt içinde çalışmaz; iki tıklamalı onay
+        if (!stop.dataset.armed) {
+          stop.dataset.armed = '1';
+          stop.textContent = 'Emin misiniz? Bitirmek için tekrar tıklayın';
+          setTimeout(function () { if (stop.isConnected) { delete stop.dataset.armed; stop.textContent = 'Savaşı burada bitir ve skoru al'; } }, 4000);
+          return;
+        }
+        if (R.endWar(st)) { refresh(); showEnd(); }
+      };
+    }
   }
 
   function renderVP() {
