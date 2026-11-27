@@ -33,6 +33,7 @@ yaklaşıktır. Güneydeki küçük Türk mahalleleri (Baf, Limasol, Larnaka) bu
 | Tur | Yarım gün (gündüz/gece); önce Türk, sonra Rum/Yunan hamlesi; toplam 10 tur |
 | Gündüz | Türk hava saldırısı (4, ikinci harekâtta 6) ve donanma ateş desteği (kıyıya saldırı ×1,25); Rum birliklerinin hareketi −1 |
 | Gece | Hava desteği yok; herkesin hareketi −1; Rum karşı taarruzları daha olası |
+| Zırhlı yarma | Tanklar saldırıdan sonra kalan hareketlerinin 1 eksiğiyle ilerleyebilir |
 | Arazi | Beşparmak sırtları sarp (hareket 3, savunma ×1,6); Trodos ormanlık; Mesarya ovası tanklara uygun |
 | Tahkimat | Türk bölgelerinin kenar mevzileri ×1,5; Lefkoşa ve Mağusa surları ×2 |
 | İkmal | Türk birlikleri plaja, Türk elindeki bir limana (Girne, Mağusa) ya da bir Türk bölgesine bağlı olmalı |
@@ -74,5 +75,8 @@ Kural motoru ve yapay zekâ, [Çakmak Hattı 1943](../README.md) oyununun motoru
 
 ## Sürüm geçmişi
 
+- **0.2.0** — Normal seviye kolaylaştırıldı: zırhlı yarma kuralı, M48 hareketi 7, ikinci harekâtta Rum
+  cephesinin dağınıklığı (Kolay/Normal ×0,9), doğudaki Rum garnizonları ve ateşkes takviyeleri azaltıldı
+  (tam güçleri yalnızca Zor'da); sonuç ekranı düzeni
 - **0.1.0** — İlk oynanabilir sürüm: iki aşamalı harekât, çıkarma ve paraşüt indirme, gündüz/gece,
   Rum/Yunan savunma yapay zekâsı, ateşkes ekranı, skor ve ortak skor tablosu

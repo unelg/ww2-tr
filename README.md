@@ -96,6 +96,7 @@ karşı taarruz ve yedek kullanımıyla daha iyisi mümkündür.
 Sürüm numarası `js/data.js` içindeki `O.VERSION` değişkenindedir; üst çubukta, giriş ekranında ve
 skor kayıtlarında görünür.
 
+- **0.4.1** — Sonuç ekranında skor tablosu bölümü puan dökümünün altına taşındı
 - **0.4.0** — Sürüm numarası, ortak skor tablosu
 - **0.3.0** — 16 tur sonrası uzatma, skor ve rütbe sistemi, yıl boyu hava durumu
 - **0.2.0** — Çanakkale ve İstanbul boğazları, daha geniş Gelibolu Yarımadası, R35/T-26/Valentine zırhlı tugayları

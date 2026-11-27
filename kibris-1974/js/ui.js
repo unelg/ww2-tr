@@ -23,9 +23,11 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   UI.isDone = function (u) {
     const st = UI.state;
     if (!st || st.phase !== 'TR' || u.side !== 'TR') return false;
-    if (u.attacked || u.acted) return true;
-    const canMove = u.mpLeft > 0 && !R.type(u).static;
-    return !canMove && !R.hasAdjacentEnemy(st, u);
+    if (u.acted) return true;
+    const T = R.type(u);
+    const canMove = u.mpLeft > 0 && !T.static && (!u.attacked || T.armor);
+    const canAttack = !u.attacked && R.hasAdjacentEnemy(st, u);
+    return !canMove && !canAttack;
   };
   function readyAttackers(defHex) {
     const st = UI.state;
@@ -259,7 +261,9 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<li>Birliğiniz seçiliyken kırmızı halkalı düşmana tıklayın. Düşmana komşu tüm hazır birlikleriniz saldırıya katılabilir. Saldıran birlik o tur bir daha hareket edemez.</li>' +
       '<li>Toplam saldırı ÷ savunma = oran; oran sütunu ve zar sonucu belirler. Savunan çekilirse saldıranlardan biri boşalan altıgene ilerleyebilir.</li>' +
       '<li>Savunma çarpanları: sarp dağ ×1,6, orman ×1,4, tepe/geçit ×1,3, şehir ×1,3 (Lefkoşa ×1,5), Türk bölgelerinin mevzileri ve Mağusa surları ×1,5, mevzi ×1,15 / ×1,3.</li>' +
-      '<li>Tanklar engebeli araziye ve şehre saldırırken ×0,6. <b>Donanma ateş desteği:</b> gündüz kıyı altıgenlerine yapılan Türk saldırıları ×1,25.</li></ul>' +
+      '<li>Tanklar engebeli araziye ve şehre saldırırken ×0,6. <b>Donanma ateş desteği:</b> gündüz kıyı altıgenlerine yapılan Türk saldırıları ×1,25.</li>' +
+      '<li><b>Zırhlı yarma:</b> Tanklar saldırdıktan sonra kalan hareketlerinin 1 eksiğiyle ilerlemeye devam edebilir (yeni bir düşmana komşu olunca yine durur). Bir çemberi kırıp Mesarya ovasında derinlere dalmanın yolu budur.</li>' +
+      '<li><b>Rum cephesinin dağınıklığı:</b> Kolay ve Normal seviyede ikinci harekâtta Rum birliklerinin saldırı ve savunması ×0,9.</li></ul>' +
       '<table class="crt"><tr><th>Oran</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>' + crt + '</table>' +
       '<p class="mods">A1/A2: saldıran 1/2 kademe kaybeder · EX: iki taraf 1\'er kademe · DR: savunan çekilir · D1: savunan 1 kademe · D1R/D2R: savunan 1/2 kademe kaybeder ve çekilir · –: sonuç yok</p>' +
       '<h3>İkmal, takviye, hava</h3><ul>' +
@@ -357,12 +361,12 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<div class="score-box"><div><div class="mods">Skor</div><div class="score-big">' + sc.total + '</div></div>' +
       '<div><div class="mods">Rütbe</div><div class="score-rank">' + esc(sc.rank) + '</div></div></div>' +
       bestLine +
-      '<div id="boardSlot" class="board-slot"></div>' +
       '<dl class="stats score-parts">' + parts + '</dl>' +
       '<dl class="stats">' +
       '<dt>Türk kayıpları</dt><dd>' + st.stats.lost.TR + ' kademe, ' + st.stats.destroyed.TR + ' birlik</dd>' +
       '<dt>Rum/Yunan kayıpları</dt><dd>' + st.stats.lost.GR + ' kademe, ' + st.stats.destroyed.GR + ' birlik</dd>' +
       '</dl>' +
+      '<div id="boardSlot" class="board-slot"></div>' +
       '<p class="history">' + esc(R.HISTORY_NOTE) + '</p>' +
       '<div class="row end"><button id="mMap">Haritaya bak</button><button id="mNew" class="primary">Yeni oyun</button></div>',
       function (el) {

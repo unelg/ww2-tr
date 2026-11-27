@@ -14,9 +14,9 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     gece: { label: 'Gece', icon: '☾', note: 'Hava desteği yok, tüm birliklerin hareketi −1. Rum karşı taarruzları gece daha olasıdır.' },
   };
   R.DIFFICULTY = {
-    kolay: { label: 'Kolay', grAtk: 0.85, grRep: 1, trAir: 1 },
-    normal: { label: 'Normal', grAtk: 1, grRep: 1, trAir: 0 },
-    zor: { label: 'Zor', grAtk: 1.15, grRep: 2, trAir: -1 },
+    kolay: { label: 'Kolay', grAtk: 0.85, grRep: 1, trAir: 1, grMorale2: 0.9 },
+    normal: { label: 'Normal', grAtk: 1, grRep: 1, trAir: 0, grMorale2: 0.9 },
+    zor: { label: 'Zor', grAtk: 1.15, grRep: 2, trAir: -1, grMorale2: 1 },
   };
   R.TERRAIN_LABEL = { clear: 'Ova', forest: 'Ormanlık dağ', hills: 'Tepelik arazi / geçit', mountain: 'Sarp dağ', sea: 'Deniz', sba: 'İngiliz üs bölgesi' };
   R.SIDE_LABEL = { TR: 'Türk', GR: 'Rum/Yunan' };
@@ -158,7 +158,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const prev = new Int32Array(n).fill(-1);
     const dests = new Set();
     const res = { start: u.hex, cost: cost, prev: prev, dests: dests };
-    if (u.mpLeft <= 0 || u.attacked || u.acted || R.type(u).static) return res;
+    // Zırhlı yarma: tanklar saldırıdan sonra kalan hareketlerini kullanabilir
+    if (u.mpLeft <= 0 || (u.attacked && !R.type(u).armor) || u.acted || R.type(u).static) return res;
     const occ = R.occupancy(state);
     const ezoc = R.zoc(state, R.enemy(u.side));
     const fresh = !u.moved;
@@ -238,7 +239,15 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     if (u.entrench) { v *= R.ENTRENCH[u.entrench]; mods.push('Mevzi ' + u.entrench + ' ×' + String(R.ENTRENCH[u.entrench]).replace('.', ',')); }
     if (!u.inSupply) { v *= 0.75; mods.push('İkmalsiz ×0,75'); }
     if (u.disrupted) { v *= 0.7; mods.push('Sarsılmış ×0,7'); }
+    if (u.side === 'GR') {
+      const mo = R.grMorale(state);
+      if (mo !== 1) { v *= mo; mods.push('Rum cephesi dağınık ×' + String(mo).replace('.', ',')); }
+    }
     return { value: v, mods: mods };
+  };
+  // İkinci harekâtta Rum cephesinin dağınıklığı (Kolay/Normal)
+  R.grMorale = function (state) {
+    return state.stage === 2 ? (R.DIFFICULTY[state.difficulty].grMorale2 || 1) : 1;
   };
   R.attackStrength = function (state, u, defHex) {
     const T = R.type(u), h = O.MAP.hexes[defHex];
@@ -251,6 +260,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     if (u.side === 'GR') {
       const dm = R.DIFFICULTY[state.difficulty].grAtk;
       if (dm !== 1) { v *= dm; mods.push('Zorluk ×' + String(dm).replace('.', ',')); }
+      const mo = R.grMorale(state);
+      if (mo !== 1) { v *= mo; mods.push('Rum cephesi dağınık ×' + String(mo).replace('.', ',')); }
     }
     return { value: v, mods: mods };
   };
@@ -350,7 +361,10 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       survivors: [],
     };
     const attackerHexes = attackers.map(function (u) { return u.hex; });
-    for (const u of attackers) { u.attacked = true; u.mpLeft = 0; }
+    for (const u of attackers) {
+      u.attacked = true;
+      u.mpLeft = R.type(u).armor ? Math.max(0, u.mpLeft - 1) : 0; // tanklar yarma için hareket hakkı korur
+    }
 
     for (let k = 0; k < res.a; k++) {
       const living = attackers.filter(function (u) { return R.alive(state, u); });
@@ -397,7 +411,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     u.hex = hex;
     u.entrench = 0;
     u.moved = true;
-    u.mpLeft = 0;
+    if (!R.type(u).armor) u.mpLeft = 0;
     R.setOwner(state, hex, u.side);
     return { path: path };
   };
@@ -616,6 +630,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       state.deployHome[u.id] = hx;
     }
     for (const d of O.GR_START) {
+      if (d.diff && d.diff.indexOf(state.difficulty) < 0) continue;
       const u = R.makeUnit(state, d);
       let hx = d.at ? R.cityHex(d.at) : -1;
       if (hx < 0 || R.unitAt(state, hx)) {

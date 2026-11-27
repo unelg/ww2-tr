@@ -4,7 +4,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
 (function (O) {
   'use strict';
 
-  O.VERSION = '0.1.0';
+  O.VERSION = '0.2.0';
   O.GAME_ID = 'kibris-1974';
 
   // İki aşama: 1 = 20–22 Temmuz, 2 = 14–16 Ağustos
@@ -27,7 +27,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     tr_kom: { side: 'TR', nat: 'TR', label: 'Komando Taburu', atk: 5, def: 3, mp: 4, steps: 2, sym: 'mtn', mountain: true },
     tr_para: { side: 'TR', nat: 'TR', label: 'Paraşüt Taburu', atk: 4, def: 3, mp: 3, steps: 2, sym: 'para', drop: true },
     tr_inf: { side: 'TR', nat: 'TR', label: 'Piyade Alayı', atk: 5, def: 5, mp: 3, steps: 3, sym: 'inf' },
-    tr_arm: { side: 'TR', nat: 'TR', label: 'Tank Taburu (M48)', atk: 8, def: 5, mp: 6, steps: 2, sym: 'arm', motor: true, armor: true },
+    tr_arm: { side: 'TR', nat: 'TR', label: 'Tank Taburu (M48)', atk: 8, def: 5, mp: 7, steps: 2, sym: 'arm', motor: true, armor: true },
     tr_muc: { side: 'TR', nat: 'TM', label: 'Mücahit Sancağı', atk: 2, def: 3, mp: 2, steps: 2, sym: 'inf', militia: true },
     tr_muc_l: { side: 'TR', nat: 'TM', label: 'Mücahit Sancağı (kuşatılmış bölge)', atk: 2, def: 3, mp: 0, steps: 2, sym: 'gar', static: true, militia: true },
 
@@ -80,11 +80,14 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     { type: 'gr_mm', name: 'MM Taburu (Güzelyurt)', at: 'Güzelyurt' },
     { type: 'gr_res', name: 'Yedek Taburu (Lefke çevresi)', lat: 35.12, lon: 32.90 },
     { type: 'gr_res', name: 'Yedek Taburu (Erenköy çevresi)', lat: 35.15, lon: 32.68 },
-    { type: 'gr_mm', name: 'MM Taburu (Maraş)', at: 'Maraş' },
+    { type: 'gr_mm', name: 'MM Taburu (Maraş)', at: 'Maraş', diff: ['zor'] },
+    { type: 'gr_res', name: 'Yedek Taburu (Maraş)', at: 'Maraş', diff: ['kolay', 'normal'] },
     { type: 'gr_arm', name: 'Zırhlı Tabur (Mağusa)', lat: 35.15, lon: 33.88 },
-    { type: 'gr_res', name: 'Yedek Taburu (Mağusa)', lat: 35.16, lon: 33.93 },
-    { type: 'gr_mm', name: 'MM Taburu (Geçitkale)', at: 'Geçitkale' },
-    { type: 'gr_lok', name: 'LOK Komando (Kantara)', at: 'Kantara' },
+    { type: 'gr_res', name: 'Yedek Taburu (Mağusa)', lat: 35.16, lon: 33.93, diff: ['zor'] },
+    { type: 'gr_mm', name: 'MM Taburu (Geçitkale)', at: 'Geçitkale', diff: ['zor'] },
+    { type: 'gr_res', name: 'Yedek Taburu (Geçitkale)', at: 'Geçitkale', diff: ['kolay', 'normal'] },
+    { type: 'gr_lok', name: 'LOK Komando (Kantara)', at: 'Kantara', diff: ['zor'] },
+    { type: 'gr_res', name: 'Yedek Taburu (Kantara)', at: 'Kantara', diff: ['kolay', 'normal'] },
     { type: 'gr_mm', name: 'MM Taburu (Larnaka)', at: 'Larnaka' },
     { type: 'gr_mm', name: 'MM Taburu (Limasol)', at: 'Limasol' },
     { type: 'gr_res', name: 'Yedek Taburu (Baf)', at: 'Baf' },
@@ -109,10 +112,10 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     { turn: 2, type: 'gr_res', name: 'Yedek Taburu (Lapta)', lat: 35.30, lon: 33.12 },
     { turn: 3, type: 'gr_mm', name: 'MM Taburu (seferberlik)', lat: 35.12, lon: 33.40 },
     { turn: 4, type: 'gr_cdo', name: 'Yunan Komando Taburu (Niki)', at: 'Lefkoşa havaalanı' },
-    { turn: 6, type: 'gr_mm', name: 'MM Taburu (Mesarya)', lat: 35.18, lon: 33.60 },
+    { turn: 6, type: 'gr_mm', name: 'MM Taburu (Mesarya)', lat: 35.18, lon: 33.60, diff: ['zor'] },
     { turn: 6, type: 'gr_mm', name: 'MM Taburu (Güzelyurt yolu)', lat: 35.19, lon: 33.10 },
-    { turn: 6, type: 'gr_arm', name: 'Zırhlı Tabur (yedek)', lat: 35.10, lon: 33.50 },
-    { turn: 6, type: 'gr_res', name: 'Yedek Taburu (Akdoğan)', at: 'Akdoğan' },
+    { turn: 6, type: 'gr_arm', name: 'Zırhlı Tabur (yedek)', lat: 35.10, lon: 33.50, diff: ['zor'] },
+    { turn: 6, type: 'gr_res', name: 'Yedek Taburu (Akdoğan)', at: 'Akdoğan', diff: ['zor'] },
     { turn: 7, type: 'gr_res', name: 'Yedek Taburu (Larnaka)', lat: 34.98, lon: 33.55, diff: ['normal', 'zor'] },
     { turn: 3, type: 'gr_mm', name: 'MM Taburu (ek)', lat: 35.13, lon: 33.30, diff: ['zor'] },
     { turn: 6, type: 'gr_lok', name: 'LOK Komando (ek)', lat: 35.22, lon: 33.55, diff: ['zor'] },

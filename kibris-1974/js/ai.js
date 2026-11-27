@@ -220,7 +220,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     };
     for (const u of state.units) if (u.side === 'GR' && O.MAP.hexes[u.hex].city) ctx.garrisoned.add(u.hex);
     const movers = state.units.filter(function (u) {
-      return u.side === 'GR' && !u.attacked && !u.acted && u.mpLeft > 0 && !Rl.type(u).static;
+      return u.side === 'GR' && (!u.attacked || Rl.type(u).armor) && !u.acted && u.mpLeft > 0 && !Rl.type(u).static;
     });
     // Önce cepheye yakın olanlar, sonra yedekler
     movers.sort(function (a, b) { return ctx.front[a.hex] - ctx.front[b.hex]; });
@@ -271,7 +271,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     for (const c of O.MAP.cities) {
       if (!c.vp || state.owner[c.hex] === 'TR') continue;
       if (state.stage === 1 && c.stage === 2) continue;
-      push(c.hex, c.vp * 4 + (c.name === 'Girne' ? 8 : 0));
+      push(c.hex, c.vp * 4 + (c.name === 'Girne' ? 8 : 0) + (state.stage === 2 && c.stage === 2 ? 6 : 0));
     }
     if (!Rl.corridorOpen(state)) {
       for (const h of map.hexes) if (h.enclave === 'Lefkoşa' && state.owner[h.i] === 'TR') push(h.i, 16);
@@ -301,21 +301,28 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       return 2 + (h.city && h.city.vp ? h.city.vp * 1.5 : 0) + (Rl.type(t).steps - t.steps) * 0.8;
     } };
     replacements(state, 'TR');
-    await attackLoop(state, 'TR', hooks, opts);
-    const f = trObjectiveField(state);
-    const sup = Rl.computeSupply(state, 'TR', true);
-    const movers = state.units.filter(function (u) { return u.side === 'TR' && !u.attacked && !u.acted && u.mpLeft > 0 && !Rl.type(u).static; });
-    for (const u of movers) {
-      // Lefkoşa Türk kesimini savunan mücahitler yerinde kalır
-      if (Rl.type(u).militia && O.MAP.hexes[u.hex].enclave) continue;
-      const r = Rl.reachable(state, u);
-      let best = u.hex, bs = f[u.hex] - 0.05;
-      for (const hx of r.dests) {
-        const s = f[hx] + (sup[hx] ? 0 : 4) - (Rl.hasAdjacentEnemy(state, u) ? 0 : 0);
-        if (s < bs) { bs = s; best = hx; }
+    const moveAll = async function (filter) {
+      const f = trObjectiveField(state);
+      const sup = Rl.computeSupply(state, 'TR', true);
+      const movers = state.units.filter(function (u) {
+        return u.side === 'TR' && (!u.attacked || Rl.type(u).armor) && !u.acted && u.mpLeft > 0 && !Rl.type(u).static && filter(u);
+      });
+      for (const u of movers) {
+        if (!Rl.alive(state, u)) continue;
+        if (Rl.type(u).militia && O.MAP.hexes[u.hex].enclave) continue;
+        const r = Rl.reachable(state, u);
+        let best = u.hex, bs = f[u.hex] - 0.05;
+        for (const hx of r.dests) {
+          const sc = f[hx] + (sup[hx] ? 0 : 4);
+          if (sc < bs) { bs = sc; best = hx; }
+        }
+        if (best !== u.hex) { const mv = Rl.moveUnit(state, u, best, r); if (mv) await hooks.moved(u, mv.path); }
       }
-      if (best !== u.hex) { const mv = Rl.moveUnit(state, u, best, r); if (mv) await hooks.moved(u, mv.path); }
-    }
+    };
+    // İkinci harekâtta tanklar önce boşluklardan ilerler (yarma), sonra saldırılar
+    if (state.stage === 2) await moveAll(function (u) { return Rl.type(u).armor; });
+    await attackLoop(state, 'TR', hooks, opts);
+    await moveAll(function () { return true; });
     await attackLoop(state, 'TR', hooks, opts);
   };
 })(Oyun);

@@ -358,13 +358,13 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<div class="score-box"><div><div class="mods">Skor</div><div class="score-big">' + sc.total + '</div></div>' +
       '<div><div class="mods">Rütbe</div><div class="score-rank">' + esc(sc.rank) + '</div></div></div>' +
       bestLine +
-      '<div id="boardSlot" class="board-slot"></div>' +
       '<dl class="stats score-parts">' + parts + '</dl>' +
       '<dl class="stats">' +
       '<dt>Mihver zafer puanı</dt><dd>' + r.vp + '</dd>' +
       '<dt>Türk kayıpları</dt><dd>' + st.stats.lost.TR + ' kademe, ' + st.stats.destroyed.TR + ' birlik imha</dd>' +
       '<dt>Mihver kayıpları</dt><dd>' + st.stats.lost.DE + ' kademe, ' + st.stats.destroyed.DE + ' birlik imha</dd>' +
       '</dl>' +
+      '<div id="boardSlot" class="board-slot"></div>' +
       (canGoOn ? '<p class="hint">İsterseniz savaşı sürdürebilirsiniz: iki taraf da düzenli yedek alır, Mihver İstanbul\'u alana ya da siz bitirene kadar (en geç 1943 sonu) devam eder. Skor her hafta yeniden hesaplanır.</p>' : '') +
       '<div class="row end"><button id="mMap">Haritaya bak</button>' +
       (canGoOn ? '<button id="mGoOn" class="primary">Savaşa devam et ▶</button><button id="mNew">Yeni oyun</button>'
