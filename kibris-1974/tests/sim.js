@@ -120,8 +120,39 @@ async function extensionTest() {
   console.log(`Uzatma testi: TAMAM (16 Ağustos ${vp16} puan -> 31 Ağustos ${st.result.vp} puan, skor ${st.result16.score.total} -> ${st.result.score.total})`);
 }
 
+
+// Muharebe metni gerçek sonucu yansıtmalı (imha edilen birlik "geri çekildi" görünmemeli)
+function combatTextTest() {
+  const st = R.newGame({ seed: 5 });
+  R.finishDeploy(st);
+  const side = st.phase;
+  const att = st.units.filter((u) => u.side === side && R.type(u).atk > 0 && !R.type(u).static);
+  for (const a of att) {
+    const def = st.units.find((d) => d.side !== side && R.adjacent(a.hex, d.hex));
+    if (!def) continue;
+    def.steps = 1;
+    const col = R.attackOdds(st, [a], def.hex).col;
+    const die = R.CRT[col].findIndex((c) => R.RESULTS[c].d >= 1 && R.RESULTS[c].r) + 1;
+    if (die < 1) continue;
+    const res = R.resolveAttack(st, [a], def.hex, die);
+    assert.ok(res.destroyed, 'birlik imha olmalıydı');
+    assert.ok(/imha/.test(res.text) && !/geri çekildi/.test(res.text), 'yanlış muharebe metni: ' + res.text);
+    console.log('Muharebe metni testi: TAMAM (' + res.text + ')');
+    return;
+  }
+  // Komşu düşman yoksa yapay bir karşılaşma kur
+  const a = att[0];
+  const def = st.units.find((d) => d.side !== side && !R.type(d).static);
+  const nb = O.MAP.hexes[a.hex].nbrs.find((i) => R.passable(O.MAP.hexes[i]) && !R.unitAt(st, i));
+  def.hex = nb; def.steps = 1;
+  const res = R.resolveAttack(st, [a], def.hex, 6);
+  if (res.destroyed) assert.ok(/imha/.test(res.text) && !/geri çekildi/.test(res.text), 'yanlış muharebe metni: ' + res.text);
+  console.log('Muharebe metni testi: TAMAM (' + res.text + ')');
+}
+
 (async () => {
   structuralTests();
+  combatTextTest();
   await extensionTest();
   const n = Number(process.argv[2] || 8);
   if (process.argv[3] === 'trace') { await playGame(500, 'normal', true); return; }

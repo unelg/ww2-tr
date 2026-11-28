@@ -76,6 +76,7 @@ Kural motoru ve yapay zekâ, [Çakmak Hattı 1943](../README.md) oyununun motoru
 
 ## Sürüm geçmişi
 
+- **0.3.1** — Muharebe bildirimleri gerçek sonucu yazıyor (imha edilen birlik "geri çekildi" görünmüyor)
 - **0.3.0** — 16 Ağustos'tan sonra isteğe bağlı uzatma (en geç 31 Ağustos), uzatmada savaşı bitirme düğmesi
 - **0.2.0** — Normal seviye kolaylaştırıldı: zırhlı yarma kuralı, M48 hareketi 7, ikinci harekâtta Rum
   cephesinin dağınıklığı (Kolay/Normal ×0,9), doğudaki Rum garnizonları ve ateşkes takviyeleri azaltıldı

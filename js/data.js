@@ -5,7 +5,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   'use strict';
 
   // Oyunun sürümü: arayüzde, kayıtlarda ve ortak skor tablosunda görünür
-  O.VERSION = '0.4.1';
+  O.VERSION = '0.4.2';
 
   // atk: saldırı, def: savunma, mp: hareket puanı, steps: kademe (can) sayısı
   O.UNIT_TYPES = {

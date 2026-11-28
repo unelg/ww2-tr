@@ -391,10 +391,23 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     }
     out.vacated = !R.unitAt(state, defHex);
     out.survivors = attackers.filter(function (u) { return R.alive(state, u); });
+    out.text = R.describeCombat(out); // zar tablosunun ham sonucu değil, gerçekte olan
     const who = out.attackerNames.join(' + ');
-    out.summary = who + ' → ' + def.name + ' (' + R.placeName(defHex) + '): oran ' + odds.label + ', zar ' + die + '. ' + res.text + '.' + extra;
+    out.summary = who + ' → ' + def.name + ' (' + R.placeName(defHex) + '): oran ' + odds.label + ', zar ' + die + '. ' + out.text + '.' + extra;
     R.log(state, out.summary, out.side === 'TR' ? 'combat-tr' : 'combat-de');
     return out;
+  };
+
+  // Muharebenin gerçek sonucunu cümleye dök (imha, kayıp, geri çekilme)
+  R.describeCombat = function (out) {
+    let def = '';
+    if (out.destroyed) def = 'savunan imha edildi';
+    else if (out.defLost && out.retreatedTo >= 0) def = 'savunan ' + out.defLost + ' kademe kaybetti ve geri çekildi';
+    else if (out.defLost) def = 'savunan ' + out.defLost + ' kademe kaybetti';
+    else if (out.retreatedTo >= 0) def = 'savunan geri çekildi';
+    const att = out.attLost ? 'saldıran ' + out.attLost + ' kademe kaybetti' : '';
+    const t = [att, def].filter(Boolean).join(', ') || 'sonuçsuz çatışma';
+    return t.charAt(0).toUpperCase() + t.slice(1);
   };
 
   // Muharebe sonrası boşalan altıgene ilerleme
