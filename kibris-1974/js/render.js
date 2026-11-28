@@ -419,6 +419,19 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     }
   };
 
+  function arrow(ctx, from, to, color, width) {
+    const dx = to.x - from.x, dy = to.y - from.y, len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const a = { x: from.x + ux * 15, y: from.y + uy * 15 }, b = { x: to.x - ux * 9, y: to.y - uy * 9 };
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x - ux * 6, b.y - uy * 6); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y);
+    ctx.lineTo(b.x - ux * 10 - uy * 6, b.y - uy * 10 + ux * 6);
+    ctx.lineTo(b.x - ux * 10 + uy * 6, b.y - uy * 10 - ux * 6);
+    ctx.closePath(); ctx.fill();
+  }
+
   // ------------------------------------------------------------ çizim döngüsü
   V.draw = function () {
     const ctx = V.ctx, state = V.state, ui = V.ui || {};
@@ -490,6 +503,25 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       ctx.stroke();
     }
 
+    // Muharebe sonrası ilerleme: boşalan altıgen ve adaylardan oklar
+    const adv = ui.advance;
+    if (adv) {
+      const p = V.hexXY(adv.hex);
+      hexPath(ctx, p.x, p.y, PX - 1.5);
+      ctx.fillStyle = 'rgba(60,170,80,0.35)';
+      ctx.fill();
+      ctx.strokeStyle = '#2f9e44';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (const id of adv.ids) {
+        const u = R.unitById(state, id);
+        if (!u) continue;
+        const hot = id === adv.hoverId;
+        arrow(ctx, V.hexXY(u.hex), p, hot ? '#ffd23f' : 'rgba(47,158,68,0.95)', hot ? 4 : 2.5);
+      }
+    }
     const targets = ui.targets || new Set();
     const now = performance.now();
     const order = state.units.slice().sort(function (a, b) { return (V.anims.has(a.id) ? 1 : 0) - (V.anims.has(b.id) ? 1 : 0); });
@@ -511,6 +543,16 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       V.drawCounter(ctx, state, u, p.x, p.y, { selected: isSel, target: targets.has(u.id), dim: dim });
     }
     for (const [id, an] of V.anims) if (!R.unitById(state, id)) { V.anims.delete(id); an.done(); }
+    if (adv) {
+      for (const id of adv.ids) {
+        const u = R.unitById(state, id);
+        if (!u) continue;
+        const q = V.hexXY(u.hex), hot = id === adv.hoverId;
+        ctx.strokeStyle = hot ? '#ffd23f' : '#2f9e44';
+        ctx.lineWidth = hot ? 3.5 : 2.5;
+        ctx.beginPath(); ctx.arc(q.x, q.y, 19, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
 
     // efektler
     V.effects = V.effects.filter(function (e) { return now - e.start < e.dur; });

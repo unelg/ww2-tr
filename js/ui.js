@@ -442,33 +442,60 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     fxCombat(res);
     UI.lastCombatHex = defHex;
     if (st.phase === 'over') { refresh(); return showEnd(); }
-    if (res.vacated && res.survivors.length) {
-      const adv = res.survivors.filter(function (u) { return R.adjacent(u.hex, defHex); });
-      if (adv.length) {
-        openModal(
-          '<h2>' + esc(res.code === '-' ? 'Sonuç' : res.text) + '</h2>' +
-          '<p>' + esc(res.summary) + '</p>' +
-          '<p>Altıgen boşaldı. Bir birlikle ilerlemek ister misiniz?</p>' +
-          '<div class="row">' + adv.map(function (u) { return '<button data-id="' + u.id + '">' + esc(u.name) + ' ilerlesin</button>'; }).join('') +
-          '<button id="noAdv">Yerinde kal</button></div>',
-          function (el) {
-            el.querySelectorAll('button[data-id]').forEach(function (b) {
-              b.onclick = async function () {
-                const u = R.unitById(st, Number(b.getAttribute('data-id')));
-                closeModal();
-                const mv = R.advance(st, u, defHex);
-                if (mv) await V.animate(u.id, mv.path, 120);
-                afterAction();
-                if (st.phase === 'over') showEnd();
-              };
-            });
-            el.querySelector('#noAdv').onclick = function () { closeModal(); afterAction(); };
-          }
-        );
-      }
-    } else {
-      toast(res.text + ' (oran ' + res.odds.label + ', zar ' + res.die + ')', 2800);
+    const adv = res.vacated ? res.survivors.filter(function (u) { return R.adjacent(u.hex, defHex) && !R.type(u).static; }) : [];
+    if (adv.length) {
+      // Haritayı kapatmayan ilerleme seçimi: alt çubuk + haritada yeşil halka ve oklar
+      UI.advance = { hex: defHex, ids: adv.map(function (u) { return u.id; }), title: res.text, odds: res.odds.label, die: res.die, hoverId: null };
+      UI.sel = null; UI.reach = null;
+      afterAction();
+      renderAdvanceBar();
+      return;
     }
+    toast(res.text + ' (oran ' + res.odds.label + ', zar ' + res.die + ')', 2800);
+    afterAction();
+  }
+
+  function renderAdvanceBar() {
+    const bar = $('advBar');
+    const a = UI.advance;
+    const st = UI.state;
+    V.dirty = true;
+    if (!a || !st) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+    const units = a.ids.map(function (id) { return R.unitById(st, id); }).filter(Boolean);
+    bar.innerHTML =
+      '<div class="adv-head"><b>' + esc(a.title) + '</b> <span class="mods">oran ' + esc(a.odds) + ', zar ' + a.die + '</span></div>' +
+      '<div class="adv-text">' + esc(R.placeName(a.hex)) + ' boşaldı. İlerlemek için bir birlik seçin; haritada yeşil halkalı birliğe de tıklayabilirsiniz.</div>' +
+      '<div class="adv-row">' + units.map(function (u) {
+        return '<button data-id="' + u.id + '"><span class="unit-swatch" style="background:' + O.NATION[u.nat].fill + '"></span>' + esc(u.name) + ' ilerlesin</button>';
+      }).join('') + '<button id="advNo">Yerinde kal</button></div>';
+    bar.classList.remove('hidden');
+    bar.querySelectorAll('button[data-id]').forEach(function (b) {
+      const id = Number(b.getAttribute('data-id'));
+      const on = function () { if (UI.advance) { UI.advance.hoverId = id; V.dirty = true; } };
+      const off = function () { if (UI.advance && UI.advance.hoverId === id) { UI.advance.hoverId = null; V.dirty = true; } };
+      b.onmouseenter = on; b.onfocus = on; b.onmouseleave = off; b.onblur = off;
+      b.onclick = function () { doAdvance(id); };
+    });
+    $('advNo').onclick = cancelAdvance;
+  }
+  async function doAdvance(id) {
+    const st = UI.state;
+    const a = UI.advance;
+    if (!a || UI.busy) return;
+    const u = R.unitById(st, id);
+    UI.advance = null;
+    renderAdvanceBar();
+    const mv = u ? R.advance(st, u, a.hex) : null;
+    if (mv) { UI.busy = true; await V.animate(u.id, mv.path, 140); UI.busy = false; }
+    // Yarma hakkı olan tank seçili kalsın
+    if (u && R.alive(st, u) && u.mpLeft > 0 && R.type(u).armor) UI.sel = u;
+    afterAction();
+    if (st.phase === 'over') showEnd();
+  }
+  function cancelAdvance() {
+    if (!UI.advance) return;
+    UI.advance = null;
+    renderAdvanceBar();
     afterAction();
   }
 
@@ -514,6 +541,16 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   async function onHexClick(i) {
     const st = UI.state;
     if (!st || UI.busy || i < 0) return;
+    if (UI.advance) {
+      const c = R.unitAt(st, i);
+      if (c && UI.advance.ids.indexOf(c.id) >= 0) { doAdvance(c.id); return; }
+      if (i === UI.advance.hex) {
+        if (UI.advance.ids.length === 1) doAdvance(UI.advance.ids[0]);
+        else toast('Hangi birliğin ilerleyeceğini seçin: yeşil halkalı birliğe tıklayın.');
+        return;
+      }
+      cancelAdvance();
+    }
     const u = R.unitAt(st, i);
     if (st.phase === 'deploy') {
       if (u && u.side === 'TR') {
@@ -590,6 +627,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     UI.state = st;
     V.state = st;
     UI.sel = null; UI.reach = null; UI.mode = 'normal'; UI.lastCombatHex = -1; UI.busy = false;
+    UI.advance = null;
+    renderAdvanceBar();
     V.anims.clear(); V.effects = [];
     computeTargets();
     refresh();
@@ -642,6 +681,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   function endTurn() {
     const st = UI.state;
     if (!st || UI.busy) return;
+    if (UI.advance) cancelAdvance();
     if (st.phase === 'deploy') {
       R.finishDeploy(st);
       UI.sel = null; UI.reach = null;
@@ -850,6 +890,11 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       const p = V.clientToLogical(e.clientX, e.clientY);
       const i = V.pick(p.x, p.y);
       if (i !== UI.hover) { UI.hover = i; V.dirty = true; }
+      if (UI.advance && UI.state) {
+        const c = i >= 0 ? R.unitAt(UI.state, i) : null;
+        const hid = c && UI.advance.ids.indexOf(c.id) >= 0 ? c.id : null;
+        if (hid !== UI.advance.hoverId) { UI.advance.hoverId = hid; V.dirty = true; }
+      }
       if (i >= 0 && UI.state) {
         tip.innerHTML = tooltipFor(i);
         tip.classList.remove('hidden');
@@ -890,7 +935,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
         if (e.key === 'Escape' && UI.state && !$('modalCard').querySelector('#mStart')) closeModal();
         return;
       }
-      if (e.key === 'Escape') deselect();
+      if (e.key === 'Escape') { if (UI.advance) cancelAdvance(); else deselect(); }
       else if (e.key === 'Enter') endTurn();
       else if (e.key === 'n' || e.key === 'N') nextUnit();
       else if ((e.key === 'h' || e.key === 'H') && UI.state && UI.state.phase === 'TR' && UI.state.air.TR > 0 && !UI.busy) {

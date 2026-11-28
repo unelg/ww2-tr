@@ -96,6 +96,7 @@ karşı taarruz ve yedek kullanımıyla daha iyisi mümkündür.
 Sürüm numarası `js/data.js` içindeki `O.VERSION` değişkenindedir; üst çubukta, giriş ekranında ve
 skor kayıtlarında görünür.
 
+- **0.4.3** — İlerleme seçimi artık haritayı kapatan pencere yerine alttaki yarı saydam çubukta; aday birlikler haritada yeşil halka ve okla gösteriliyor, haritadan tıklanarak da seçilebiliyor
 - **0.4.2** — Muharebe bildirimleri gerçek sonucu yazıyor (imha edilen birlik "geri çekildi" görünmüyor)
 - **0.4.1** — Sonuç ekranında skor tablosu bölümü puan dökümünün altına taşındı
 - **0.4.0** — Sürüm numarası, ortak skor tablosu

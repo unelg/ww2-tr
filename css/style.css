@@ -150,6 +150,30 @@ button.active { outline: 2px solid var(--accent); }
   text-align: center;
 }
 
+#advBar {
+  position: fixed;
+  z-index: 25;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: calc(340px + 16px);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  max-width: 720px;
+  background: rgba(20, 22, 18, 0.8);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  border: 1px solid #2f9e44;
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: background 0.15s;
+}
+#advBar:hover { background: rgba(20, 22, 18, 0.94); }
+#advBar .adv-text { font-size: 13px; color: var(--muted); margin-top: 2px; }
+#advBar .adv-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#advBar .adv-row button { display: inline-flex; align-items: center; gap: 6px; }
+#advBar .unit-swatch { width: 12px; height: 12px; border-radius: 2px; }
+@media (max-width: 900px) { #advBar { right: max(16px, env(safe-area-inset-right, 0px)); } }
+
 #modal {
   position: fixed;
   inset: 0;
