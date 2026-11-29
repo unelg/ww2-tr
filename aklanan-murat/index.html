@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aklanan Murat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12161c;--panel:#1b2129;--panel2:#232b35;--ink:#eceff3;--muted:#9aa5b1;--red:#d64541;--green:#2f9e5f;--gold:#e0b04a;--line:#2e3742;--yan:0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Rubik,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg)}
+h1{margin:0;font-size:26px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+h1 .r{color:var(--red)} h1 .g{color:var(--green)}
+h1 small{font-size:13px;color:var(--muted);letter-spacing:0;font-weight:400;text-transform:none;margin-left:8px}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;max-width:1140px;margin:0 auto;padding:12px 16px}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+#day{font-variant-numeric:tabular-nums}
+#day.cuma{color:var(--green);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+canvas#map{width:100%;height:auto;display:block;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:#ddd8cc}
+#story{margin-top:12px;min-height:190px}
+#stitle{margin:0 0 6px;font-size:19px;font-weight:700}
+#stext{line-height:1.55;font-size:15.5px;max-width:70ch}
+#stext em{color:#f2cf7e;font-style:italic}
+#stext .q{color:#cfe3ff;font-style:italic}
+#choices{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+#choices button{text-align:left;font:inherit;font-size:14.5px;color:var(--ink);background:var(--panel2);border:1px solid #38424f;border-radius:7px;padding:8px 11px;cursor:pointer;transition:.15s}
+#choices button:hover:not(:disabled),#choices button:focus-visible{background:#2c3642;border-color:var(--gold);outline:none}
+#choices button:disabled{opacity:.45;cursor:not-allowed}
+#choices button.yan{border-color:#2b6b47;background:#1b2a22}
+#choices button.yan:hover:not(:disabled){background:#21382b;border-color:var(--green)}
+#choices button.kizil{border-color:#7a2f2c;background:#2a1c1d}
+#choices button.kizil:hover:not(:disabled){background:#3a2223;border-color:var(--red)}
+#side{display:flex;flex-direction:column;gap:12px}
+#pwrap{display:flex;gap:12px;align-items:center}
+canvas#portrait{width:130px;height:146px;border-radius:8px;border:2px solid var(--line);flex:none}
+#stage{font-size:20px;font-weight:900}
+#stagedesc{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4}
+.stat{margin:7px 0;font-size:14px}
+.stat .row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.bar{height:9px;background:#0d1015;border-radius:5px;overflow:hidden;margin-top:3px;border:1px solid #2a323c}
+.bar>i{display:block;height:100%;transition:width .4s}
+#bst>i{background:linear-gradient(90deg,#3d7fb8,#6fb3e8)}
+#bxp>i{background:linear-gradient(90deg,#8a6a1c,var(--gold))}
+#byan>i{background:linear-gradient(90deg,var(--red),#8c7a3c,var(--green))}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+#mission h3,#hof h3{margin:0 0 4px;font-size:15px;color:var(--gold)}
+#mission p{margin:0;font-size:13.5px;color:var(--muted)}
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:9;pointer-events:none;align-items:center;max-width:92vw}
+.toast{background:#1b2129ee;border:1px solid var(--gold);padding:6px 14px;border-radius:20px;font-size:14px;animation:tin .25s ease-out}
+.toast.big{font-size:17px;border-color:var(--green);background:#0f1a14ee;padding:10px 20px}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+#help{font-size:12.5px;color:var(--muted);line-height:1.45}
+button.small{font:inherit;font-size:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:3px 8px;cursor:pointer}
+.hofhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.tabs{display:flex;gap:4px}
+.tabs button{font:inherit;font-size:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:2px 8px;cursor:pointer}
+.tabs button.on{border-color:var(--gold);color:var(--ink)}
+#board ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
+#board li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:baseline;font-size:13.5px;padding:3px 4px;border-radius:5px}
+#board li.me{background:var(--panel2)}
+#board .rk{color:var(--muted);text-align:right}
+#board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board .nm small{display:block;color:var(--muted);font-size:11px}
+#board .sc{color:var(--gold);font-weight:700}
+.bnote{font-size:12px;color:var(--muted);margin:6px 0 0}
+.scorebox{display:flex;align-items:baseline;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--gold);border-radius:8px;background:#151b22;flex-wrap:wrap}
+.scorebox .big{font-size:34px;color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}
+.savebox{margin-top:10px;font-size:14px}
+.savebox input{font:inherit;font-size:14px;background:#0f1318;color:var(--ink);border:1px solid #38424f;border-radius:6px;padding:6px 8px;width:180px;max-width:100%}
+@media (max-width:860px){#wrap{grid-template-columns:1fr}#side{order:-1}}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+<div id="wrap">
+  <header>
+    <h1><span class="r">Aklanan</span> <span class="g">Murat</span> <small>bir girişimcinin “aklanma” hikâyesi</small></h1>
+    <span><span id="day"></span> &nbsp; <button class="small" id="btnNew">Yeni oyun</button></span>
+  </header>
+  <main>
+    <canvas id="map" width="760" height="500"></canvas>
+    <div id="story" class="panel">
+      <h2 id="stitle"></h2>
+      <div id="stext"></div>
+      <div id="choices"></div>
+    </div>
+  </main>
+  <aside id="side">
+    <div class="panel">
+      <div id="pwrap">
+        <canvas id="portrait" width="160" height="180"></canvas>
+        <div><div id="stage"></div><div id="stagedesc"></div></div>
+      </div>
+      <div class="stat"><div class="row"><span>Yandaşlık</span><span id="tyan"></span></div><div class="bar" id="byan"><i></i></div></div>
+    </div>
+    <div class="panel">
+      <div class="grid2">
+        <div>🎖️ Seviye <b id="tlv"></b></div>
+        <div>💰 <b id="tmo"></b></div>
+        <div>🤝 Nüfuz <b id="tpw"></b></div>
+        <div>📈 Günlük <b id="tin"></b></div>
+      </div>
+      <div class="stat"><div class="row"><span>⚡ Enerji</span><span id="tst"></span></div><div class="bar" id="bst"><i></i></div></div>
+      <div class="stat"><div class="row"><span>⭐ Tecrübe</span><span id="txp"></span></div><div class="bar" id="bxp"><i></i></div></div>
+    </div>
+    <div class="panel" id="mission"><h3 id="mtitle"></h3><p id="mhint"></p></div>
+    <div class="panel" id="hof">
+      <div class="hofhead"><h3>🏆 Şeref Kürsüsü</h3>
+        <div class="tabs"><button id="tabAll" class="on" hidden>Herkes</button><button id="tabLocal">Bu cihaz</button></div></div>
+      <div id="board"></div>
+      <p class="bnote">Skor = 10 × (100 − yandaşlık) + servet (bin ₺)</p>
+    </div>
+    <div class="panel" id="help">Haritada <b>yolu olan</b> yerlere tıkla. Yol enerji yer, şehirde başına her şey gelir. Altın halka = görev hedefi. Her yeni gün şirket geliri kasaya girer.<br><b>Cuma</b> günleri cami dolar, ihaleler de orada konuşulur…</div>
+  </aside>
+</div>
+
+<script>
+// ===================== yardımcılar =====================
+const $=s=>document.querySelector(s);
+const rnd=n=>1+Math.floor(Math.random()*n);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SAVE='aklanan_murat_save', CP='aklanan_murat_cp', NICK='aklanan_murat_nick', LOCAL='aklanan_murat_scores';
+const GUN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const gun=()=>GUN[(S.day-1)%7];
+const isCuma=()=>(S.day-1)%7===4;
+const tl=n=>n>=1000?(n/1000).toFixed(2).replace('.',',')+' milyon ₺':n+' bin ₺';
+
+const LOC={
+  ofis:{n:'Murat Yapı Ltd.',x:120,y:395,i:'💼'},
+  meyhane:{n:'Moda Meyhanesi',x:105,y:205,i:'🍷'},
+  santiye:{n:'Şantiye',x:300,y:95,i:'🏗️'},
+  cami:{n:'Merkez Camii',x:330,y:290,i:'🕌'},
+  belediye:{n:'Belediye Sarayı',x:505,y:150,i:'🏛️'},
+  vergi:{n:'Vergi Dairesi',x:530,y:400,i:'🧾'},
+  dergah:{n:'Nur Vakfı Dergâhı',x:680,y:265,i:'📿'},
+};
+const ROADS=[['ofis','meyhane'],['ofis','cami'],['ofis','vergi'],['meyhane','santiye'],['meyhane','cami'],['santiye','cami'],['santiye','belediye'],['cami','belediye'],['cami','vergi'],['belediye','dergah'],['vergi','dergah'],['belediye','vergi']];
+const adjacent=(a,b)=>ROADS.some(r=>(r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a));
+const travelCost=(a,b)=>Math.round(Math.hypot(LOC[a].x-LOC[b].x,LOC[a].y-LOC[b].y)/18);
+
+const STAGES=[
+  {n:'Kızıl Murat',d:'Rakı masasında devrim, cebinde Nâzım. Kimseye boyun eğmez… henüz.'},
+  {n:'Pembe Murat',d:'Cuma günleri “iş görüşmesi” var. Che posteri dolapta.'},
+  {n:'Tespihli Murat',d:'Tespih cebinde, telefonda ezan uygulaması. Eski dostlar aramıyor.'},
+  {n:'Hacı Murat',d:'Umre planları, ihaleler kendiliğinden geliyor. Aynadaki adam ise yabancı.'},
+];
+const stage=(y=S.yan)=>y<25?0:y<50?1:y<75?2:3;
+const effPow=()=>S.power+stage();
+const xpNeed=()=>S.level*70;
+
+let S=null, anim=null, hover=null;
+function newState(){
+  return {money:40,stamina:40,maxStamina:40,power:2,xp:0,level:1,yan:0,loc:'ofis',day:1,income:1,
+    m:0,step:-1,flags:{},deeds:[],inScene:false};
+}
+function save(){ try{ localStorage.setItem(SAVE,JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const t=localStorage.getItem(SAVE); return t?JSON.parse(t):null; }catch(e){ return null; } }
+function wipe(){ try{ localStorage.removeItem(SAVE); localStorage.removeItem(CP);}catch(e){} }
+
+// ===================== stat değişimleri =====================
+function toast(t,big){
+  const el=document.createElement('div'); el.className='toast'+(big?' big':''); el.innerHTML=t;
+  $('#toasts').appendChild(el); setTimeout(()=>el.remove(),big?4200:2400);
+}
+function addMoney(n){ S.money=Math.max(0,S.money+n); if(n) toast((n>0?'+':'')+tl(n)+' 💰'); }
+function addSt(n,silent){ S.stamina=clamp(S.stamina+n,0,S.maxStamina); if(n&&!silent) toast((n>0?'+':'')+n+' enerji ⚡'); }
+function addPow(n){ S.power=Math.max(0,S.power+n); toast((n>0?'+':'')+n+' nüfuz 🤝'); }
+function addIncome(n){ S.income=Math.max(0,S.income+n); toast(`📈 günlük gelir ${n>0?'+':''}${n} bin ₺`); }
+function addXP(n){
+  if(!n) return; S.xp+=n; toast('+'+n+' tecrübe ⭐');
+  while(S.xp>=xpNeed()){
+    S.xp-=xpNeed(); S.level++; S.maxStamina+=10; S.power+=1; S.stamina=S.maxStamina;
+    toast(`🎖️ SEVİYE ${S.level}! Enerji +10, Nüfuz +1`,true);
+  }
+}
+function addYan(n){
+  const before=stage(); S.yan=clamp(S.yan+n,0,100); const after=stage();
+  if(n>0) toast(`🟢 yandaşlık +${n}`); else if(n<0) toast(`🔴 yandaşlık ${n}`);
+  if(after>before) toast(`Murat biraz daha “aklandı”… artık <b>${STAGES[after].n.toUpperCase()}</b>`,true);
+  if(after<before) toast(`Eski Murat geri mi geliyor? Yeniden <b>${STAGES[after].n}</b>`,true);
+}
+const deed=t=>S.deeds.push(t);
+function newDay(){
+  S.day++; S.money+=S.income;
+  toast(`🗓️ ${gun()} — şirket geliri +${S.income} bin ₺`);
+  if(isCuma()) toast('🕌 Bugün Cuma! Ön saf, ihale safı…',true);
+}
+function rest(text,next){ newDay(); S.stamina=S.maxStamina; scene('💤 Uyku',text,[{t:'Uyan',go:next||locMenu}]); }
+
+// ===================== sahne motoru =====================
+function scene(title,html,choices,free){
+  S.inScene=!free;
+  $('#stitle').textContent=title; $('#stext').innerHTML=html;
+  const box=$('#choices'); box.innerHTML='';
+  choices.filter(c=>!c.hide).forEach(c=>{
+    const b=document.createElement('button'); b.innerHTML=c.t;
+    if(c.yan) b.className='yan'; else if(c.kizil) b.className='kizil';
+    let dis=c.dis;
+    if(!dis&&c.cost&&S.money<c.cost) dis='Kasada para yok';
+    if(!dis&&c.need&&S.stamina<c.need) dis='Enerjin yetmiyor';
+    if(dis){ b.disabled=true; b.innerHTML+=` <small>(${dis})</small>`; }
+    b.onclick=()=>{ c.go(); render(); };
+    box.appendChild(b);
+  });
+  render();
+}
+const back=(t='Geri')=>[{t,go:locMenu}];
+const Q=t=>`<span class="q">“${t}”</span>`;
+
+// ===================== restleşme (tartışma/pazarlık düellosu) =====================
+function bar(v,m,c){ return `<div class="bar" style="max-width:260px"><i style="width:${clamp(v/m*100,0,100)}%;background:${c}"></i></div>`; }
+function debate(en,win,lose,opts={}){
+  const e={...en,maxHp:en.hp}; let log=en.intro||'';
+  const loseF=()=>{ S.stamina=0; (lose||(()=>defaultLose()))(); };
+  // mode: 0 dürüst argüman, 1 dini referans, 2 torpil telefonu
+  const round=mode=>{
+    const pr=effPow()+rnd(6)+[0,3,5][mode], er=e.power+rnd(6);
+    if(mode) addYan(mode===2?4:2);
+    let pre='';
+    if(e.pressure){ e.hp-=3; pre=`<span style="color:#6fd39a">Masadaki telefon hâlâ “Başkan” yazıyor; ${e.name} terliyor (−3).</span> `; }
+    if(pr>=er){ const d=4+(pr-er)*2; e.hp-=d; if(mode===2) e.pressure=true;
+      log=pre+`Sen <b>${pr}</b> – ${e.name} <b>${er}</b>. ${['Rakamlarla ezdin!','“Hocamızın da dediği gibi…” diye başladın, karşı taraf sustu!','Telefonu açıp “Başkanım, bir saniye…” dedin. Ortam dondu!'][mode]} (−${d} ikna)`; }
+    else { const d=3+(er-pr)*2; S.stamina-=d; log=pre+`Sen <b>${pr}</b> – ${e.name} <b>${er}</b>. Lafı ağzına tıkadı! (−${d} enerji)`; }
+    if(e.hp<=0){ addXP(e.xp||20); return win(); }
+    if(S.stamina<=0) return loseF();
+    show();
+  };
+  const show=()=>scene('🗣️ Restleşme: '+e.name,
+    `<div>${e.name} — direnç ${e.power}${e.pressure?' <span style="color:#6fd39a">📞 baskı altında</span>':''}</div>${bar(e.hp,e.maxHp,'#d64541')}
+     <div style="margin-top:8px">Murat — nüfuz ${effPow()}</div>${bar(S.stamina,S.maxStamina,'#6fb3e8')}
+     <p>${log}</p>`,[
+    {t:'📊 Dürüst argüman',go:()=>round(0)},
+    {t:'🤲 Dini referans ver (“Hocamızın dediği gibi…” +3, yandaşlık +2)',yan:1,go:()=>round(1)},
+    {t:`📞 Başkan'ı arayıp telefonu masaya koy (+5, işe yararsa her tur −3 baskı, yandaşlık +4)${e.pressure?' — zaten baskıda':''}`,yan:1,go:()=>round(2)},
+    {t:'🚪 Masadan kalk',hide:opts.noFlee,go:()=>{
+      if(Math.random()<.5){ toast('Toparlanıp çıktın'); (opts.flee||locMenu)(); }
+      else { S.stamina-=4; log='Kalkamadın, “Otur otur, daha bitmedi!” (−4)'; if(S.stamina<=0) return loseF(); show(); }
+    }},
+  ]);
+  show();
+}
+function defaultLose(next){
+  const lost=Math.floor(S.money*.15); S.money-=lost; newDay(); S.stamina=Math.max(8,Math.floor(S.maxStamina*.3));
+  scene('😵 Ezildin',`Toplantıdan perişan çıktın. Bir gün yataktan çıkamadın, avukat ve kahve faturası: <b>${tl(lost)}</b>.`,[{t:'Toparlan',go:next||locMenu}]);
+}
+
+// ===================== görevler =====================
+const MISSIONS=[
+  {title:'İlk İhale',minLv:1,
+    brief:()=>`Gelen kutusunda belediyenin ilanı: <b>Çiçek Parkı yenileme ihalesi</b>. Şirketin kirası üç aydır gecikmiş; bu iş şart.<br>Altında bir de not: ${Q('Başkan Yardımcısı Nurettin Bey\'le görüşün. — Belediye')}`,
+    steps:[{loc:'belediye',hint:`Belediye'de Nurettin Bey'le görüş`,ev:'m1_bel'},{loc:'cami',hint:`Cuma günü Merkez Camii'ne git`,ev:'m1_cami'},{loc:'belediye',hint:`İhale sonucunu öğren`,ev:'m1_sonuc'}]},
+  {title:'Vergi Cezası',minLv:1,
+    brief:()=>`Kapıya tebligat gelmiş: ${Q('Geçmiş dönem incelemesi sonucunda 60 bin ₺ vergi cezası…')}<br>Muhasebecin telefonda fısıldıyor: ${Q('Murat, bu işler artık Vergi Dairesi\'nde çözülmüyor. Git bir konuş bakalım.')}`,
+    steps:[{loc:'vergi',hint:`Vergi Dairesi'nde müfettişle görüş`,ev:'m2_vergi'},{loc:'dergah',hint:`Nur Vakfı Dergâhı'na “uğra”`,ev:'m2_dergah'},{loc:'vergi',hint:`Vergi Dairesi'ne dön`,ev:'m2_sonuc'}]},
+  {title:'Eski Dostlar',minLv:2,
+    brief:()=>`Şantiye şefi arıyor: ${Q('Abi işçiler grevde! Başlarında senin üniversiteden arkadaşın, sendikacı Deniz var.')}<br>Hemen ardından Başkan'dan mesaj: ${Q('Murat Bey, şu solcu takımını temizleyin. Yoksa ihaleler… anlarsınız.')}`,
+    steps:[{loc:'santiye',hint:`Şantiyedeki grevi çöz`,ev:'m3_santiye'},{loc:'meyhane',hint:`Akşam Moda Meyhanesi'ne uğra`,ev:'m3_meyhane'}]},
+  {title:'İftar Çadırı',minLv:3,
+    brief:()=>`Ramazan geliyor. Başkan dev bir iftar çadırı kuracak ve sponsor olarak seni istiyor. ${Q('Önce dergâha uğrayın, Şeyh Efendi\'nin oğlu Bilal Bey organizasyonu yürütüyor.')}`,
+    steps:[{loc:'dergah',hint:`Dergâhta Bilal Bey'le görüş`,ev:'m4_dergah'},{loc:'belediye',hint:`Belediye'deki iftar çadırına git`,ev:'m4_iftar'}]},
+  {title:'Büyük İhale',minLv:4,
+    brief:()=>`Gelen kutusunda tek satır: ${Q('Şehir Hastanesi ihalesi. Başkan sizi bekliyor. Yalnız gelin.')}`,
+    steps:[{loc:'belediye',hint:`Başkan Hacı Rıfat Bey'in makam odası`,ev:'m5_final'}]},
+];
+const curStep=()=>{ const M=MISSIONS[S.m]; return M&&S.step>=0?M.steps[S.step]:null; };
+function doneStep(){
+  const M=MISSIONS[S.m]; S.step++;
+  if(S.step>=M.steps.length){ S.m++; S.step=-1; toast(`✅ Görev tamam: ${M.title}`,true); }
+}
+const finish=()=>{ S.step=MISSIONS[S.m].steps.length-1; doneStep(); locMenu(); };
+function runStep(){ const st=curStep(); if(st) EV[st.ev](); }
+
+function ajanda(){
+  const M=MISSIONS[S.m];
+  if(!M) return scene('📧 Ajanda','Gelen kutusu boş.',back());
+  if(S.step>=0) return scene('📧 Ajanda',`Yapılacaklar listesinde kırmızıyla: <b>${curStep().hint}</b>`,back());
+  if(S.level<M.minLv) return scene('📧 Ajanda',`Büyük işler kapıda ama kimse seni ciddiye almıyor.<br><small>(Bu iş için seviye ${M.minLv} gerekli. Sahada çalış, lobi yap, şehirde tanın.)</small>`,back());
+  scene(`📧 Yeni iş: ${M.title}`,M.brief(),[
+    {t:'✅ İşe giriş',go:()=>{ S.step=0; if(M.steps[0].loc===S.loc) runStep(); else locMenu(); }},
+    {t:'Sonra',go:locMenu},
+  ]);
+}
+
+// ===================== görev olayları =====================
+const EV={
+  m1_bel(){
+    scene('🏛️ Belediye Sarayı',`Başkan Yardımcısı Nurettin Bey, duvarda dev bir Başkan portresi, masada tespih. Teklif dosyana bakmıyor bile:<br>${Q('Murat Bey, dosyalar dosyadır. Asıl mesele gönül. Cuma namazında görüşelim; Hacı Rıfat Başkan\'ımız da hep ön safta olur.')}`,[
+      {t:'📊 “Teklifimiz en ucuz ve en kaliteli, dosyaya bakın lütfen”',kizil:1,go:()=>{addYan(-2);
+        scene('🏛️ Belediye',`Nurettin Bey gülümser: ${Q('Elbette elbette… Cuma\'ya bekleriz.')} Dosyan çekmeceye girer.`,[{t:'Çık',go:()=>{doneStep();locMenu();}}]);}},
+      {t:'🙂 “Anladım. Cuma\'da oradayım.”',yan:1,go:()=>{addYan(2);doneStep();locMenu();}},
+    ]);
+  },
+  m1_cami(){
+    if(!isCuma()) return scene('🕌 Merkez Camii',`Bugün ${gun()}. Cami neredeyse boş; İmam Hoca bahçedeki gülleri suluyor.<br>${Q(`Hoş geldin evlat. Cuma'ya mı bakmıştın? Cuma'ya ${(4-(S.day-1)%7+7)%7} gün var. Ama çayım her gün var.`)}`,[
+      {t:'🍵 Hocayla çay iç (+10 enerji)',go:()=>{addSt(10);locMenu();}},
+      {t:'Sonra gelirim',go:locMenu},
+    ]);
+    scene('🕌 Cuma Namazı',`Cami tıklım tıklım. Ön safta Başkan Hacı Rıfat Bey, yanında Nurettin Bey, arkada korumalar ve bir kameraman.<br>Sen en son dedenle bayram namazına gelmiştin, o da on beş yıl önce. Ezan bitiyor, saflar sıklaşıyor…`,[
+      {t:'🧎 Yanındakini taklit et',yan:1,go:()=>{addYan(8);
+        if(Math.random()<.55+S.level*.08){ S.flags.goruldu=true; deed('Cuma namazında yanındakini taklit etti');
+          scene('🕌 Cuma',`Bir rükû geç, bir secde erken… ama kimse fark etmedi. Çıkışta Başkan elini sıktı: ${Q('Maşallah genç, maşallah! Bizim çocuklar gibi.')} Kameraman da çekti.`,[{t:'Devam',go:EV.m1_hali}]); }
+        else { S.flags.goruldu=true; deed('Cuma namazında herkes secdedeyken ayakta kaldı');
+          scene('🕌 Cuma',`Herkes secdeye kapandığında sen ayakta kaldın. Bir saniye… iki saniye… Arka saftan biri kıkırdadı. Yine de Başkan çıkışta seni gördü: ${Q('Yeni başlayanlara Allah kolaylık versin!')}`,[{t:'Kıpkırmızı devam et',go:EV.m1_hali}]); }
+      }},
+      {t:'🚪 Avluda bekle, çıkışta Başkan\'ı yakala',go:()=>{addYan(3);S.flags.yarim=true;
+        scene('🕌 Avlu',`Ayakkabılıkların yanında bekledin. Başkan geçerken elini uzattın. ${Q('Namazda göremedik sizi, Murat Bey?')} Gülümsedi ama gözleri gülmedi.`,[{t:'Devam',go:EV.m1_hali}]);}},
+      {t:'✊ “Ben bu oyunu oynamam.” Çık git',kizil:1,go:()=>{addYan(-4);deed('Cuma namazına ihale için gitmeyi reddetti');
+        scene('🕌 Çıkış',`Cami kapısından döndün. İmam Hoca seni gördü, hafifçe başını salladı; ne kızgın ne kırgın.<br><em>İhale büyük ihtimalle gitti. Ama içinde tuhaf bir hafiflik var.</em>`,[{t:'Belediye\'ye git, sonucu öğren',go:()=>{doneStep();locMenu();}}]);}},
+    ]);
+  },
+  m1_hali(){
+    scene('🕌 Cami avlusu',`Nurettin Bey kolundan tutup kenara çeker: ${Q('Caminin halıları çok eskidi. Hayırlı bir iş… Başkan\'ımız da çok önem veriyor. Bağışçıların ismi kapıya yazılıyor.')}`,[
+      {t:'🧶 “Halıları ben yaptırırım” (15 bin ₺)',yan:1,cost:15,go:()=>{addMoney(-15);addYan(5);S.flags.hali=true;deed('İhale için caminin halılarını yaptırdı');doneStep();locMenu();}},
+      {t:'😬 “Düşüneyim…”',go:()=>{doneStep();locMenu();}},
+    ]);
+  },
+  m1_sonuc(){
+    const f=S.flags;
+    if(f.goruldu&&f.hali){ addMoney(70);addIncome(2);addXP(60);
+      scene('🏛️ İhale Sonucu',`İhale komisyonu “en uygun teklif” olarak seni seçti. Nurettin Bey göz kırptı: ${Q('Halılar çok güzel olmuş.')}<br>Avans: 70 bin ₺. Şirkete nefes aldıran ilk büyük iş.`,back('Çık'));
+    } else if(f.goruldu||f.hali){ addMoney(30);addIncome(1);addXP(50);
+      scene('🏛️ İhale Sonucu',`İhaleyi aldın… ama şartlı: işin yarısı “taşeron” olarak Başkan'ın bacanağının firmasına gidecek. Senin payın 30 bin ₺.<br><em>Yarım secde, yarım ihale.</em>`,back('Çık'));
+    } else { addXP(40);
+      scene('🏛️ İhale Sonucu',`İhaleyi <b>Bereket İnşaat</b> kazandı. Sahibi: Başkan'ın damadı. Teklifi seninkinden %40 pahalıydı.<br>${f.yarim?Q('Bir dahaki sefere saffa girersiniz artık, Murat Bey.'):Q('Gönül meselesi, Murat Bey. Gönül.')}`,[
+        {t:'Çık',go:locMenu},
+        {t:'⚖️ İhaleye itiraz et (restleş)',kizil:1,go:()=>debate({name:'İhale Komisyonu',power:4,hp:16,xp:30},()=>{addMoney(25);addYan(-3);deed('Usulsüz ihaleye itiraz edip kazandı');scene('⚖️ İtiraz',`Komisyon geri adım attı; işin küçük bir kısmı sana verildi. 25 bin ₺. Başkan'ın kara listesine de girdin tabii.`,back());},()=>defaultLose())},
+      ]);
+    }
+    doneStep();
+  },
+  m2_vergi(){
+    scene('🧾 Vergi Dairesi',`Müfettiş Kemal Bey dosyanı karıştırıyor:<br>${Q('60 bin ₺ ceza, Murat Bey. Kanun kanundur.')} Sonra sesini alçaltır: ${Q('Ama… Nur Vakfı\'yla aranız nasıl? Şeyh Efendi hazretlerinin duası bereketlidir. Bazı dosyalar hafifler.')}`,[
+      {t:'💸 Cezayı öde (60 bin ₺)',kizil:1,cost:60,go:()=>{addMoney(-60);addYan(-3);addXP(40);deed('Vergi cezasını kuruşu kuruşuna ödedi');
+        scene('🧾 Ödendi',`Kemal Bey şaşkın: ${Q('Ödüyor musunuz? Yani… direkt?')} Makbuzu verdi. Kasa boşaldı, vicdan dolu.`,[{t:'Çık',go:finish}]);}},
+      {t:'⚖️ Avukatla itiraz et (restleş)',go:()=>debate({name:'Müfettiş Kemal Bey',power:4+S.level,hp:18,xp:35},()=>{addMoney(-20);addYan(-2);addXP(20);
+        scene('🧾 İtiraz',`Belgeleri tek tek çürüttün. Ceza 20 bin ₺'ye indi. Kemal Bey dişlerinin arasından: ${Q('Bu sefer kurtardınız.')}`,[{t:'Çık',go:finish}]);},()=>defaultLose())},
+      {t:'📿 “Dergâha bir uğrayayım o zaman…”',yan:1,go:()=>{addYan(2);doneStep();locMenu();}},
+    ]);
+  },
+  m2_dergah(){
+    scene('📿 Nur Vakfı Dergâhı',`Bahçede siyah cipler. İçeride beyaz sakallı Şeyh Efendi, etrafında takım elbiseli “talebeler”, köşede iki milletvekili. Bir talebe kulağına eğilir:<br>${Q('Efendi hazretlerinin elini öpüp duasını alın, Murat Bey. Sonra vakfın hayır işlerinden konuşuruz.')}`,[
+      {t:'🤲 Elini öp, alnına koy',yan:1,go:()=>{addYan(12);S.flags.elOptu=true;deed('Vergi affı için Şeyh\'in elini öptü');
+        scene('📿 Dergâh',`Eğildin. Elin sıcaklığı, gül kokusu. Şeyh başını okşadı: ${Q('Mübarek evlat.')}<br><em>Üniversitede “Ne şeyh ne efendi!” diye yürümüştün. Hatırladın mı?</em>`,[{t:'Devam',go:EV.m2_bagis}]);}},
+      {t:'🤝 Elini sık',kizil:1,go:()=>{addYan(-2);
+        scene('📿 Dergâh',`Talebeler bir an dondu. Şeyh elini geri çekti, gülümsedi: ${Q('Modern çocuklar…')} Odanın sıcaklığı beş derece düştü.`,[{t:'Devam',go:EV.m2_bagis}]);}},
+    ]);
+  },
+  m2_bagis(){
+    scene('📿 Vakfın Hayır İşleri',`Talebe bir bağış makbuzu uzatır: ${Q('Vakfımızın yurt inşaatı var. Hayırseverlerimiz genelde 25 bin ₺ veriyor.')}`,[
+      {t:'💵 Bağış yap (25 bin ₺)',yan:1,cost:25,go:()=>{addMoney(-25);addYan(6);S.flags.bagis=true;doneStep();locMenu();}},
+      {t:'🙅 “Şu an nakit sıkıntım var”',go:()=>{doneStep();locMenu();}},
+    ]);
+  },
+  m2_sonuc(){
+    const f=S.flags; let ceza=60, t;
+    if(f.elOptu&&f.bagis){ ceza=0; t=`Kemal Bey dosyayı açmadan kapatır: ${Q('Bir yanlışlık olmuş Murat Bey, ceza iptal. Hatta KDV iadeniz de hızlandı.')}`; addMoney(10); }
+    else if(f.elOptu){ ceza=15; t=`${Q('Efendi hazretleri sizden bahsetti. 15 bin ₺\'ye indirdik.')}`; }
+    else if(f.bagis){ ceza=30; t=`${Q('Vakıf bağışınızı gördük. Ama… el öpmemişsiniz diye duyduk. 30 bin ₺.')}`; }
+    else t=`${Q('Gittiniz ama… pek bir şey olmamış galiba. Ceza 60 bin ₺.')}`;
+    addXP(70);
+    if(ceza>0){ if(S.money>=ceza) addMoney(-ceza); else { addMoney(-S.money); addPow(-1); t+=`<br>Kasada yeterli para yoktu: şirket hesabına <b>haciz</b> geldi.`; } }
+    scene('🧾 Vergi Dairesi',t,back('Çık'));
+    doneStep();
+  },
+  m3_santiye(){
+    scene('🏗️ Şantiye',`Pankartlar: <b>“İSG YOKSA İŞ YOK!”</b> Geçen ay iskeleden bir işçi düşmüştü. Deniz megafonla bağırıyor:<br>${Q('Murat! Üniversitede beraber yürüdük! Şimdi patron oldun diye mi kaskı unuttun?')}<br>Telefonun titriyor: Başkan arıyor.`,[
+      {t:'🦺 Talepleri kabul et: güvenlik + zam (35 bin ₺)',kizil:1,cost:35,go:()=>{addMoney(-35);addYan(-8);S.flags.isciDost=true;addXP(60);deed('Grevdeki işçilerin taleplerini kabul etti');
+        scene('🏗️ Şantiye',`İşçiler alkışladı. Deniz sarıldı: ${Q('Bu akşam Moda\'da rakılar benden!')}<br>Başkan'ın aramasını açmadın. <em>Bunun bir bedeli olacak.</em>`,[{t:'Devam',go:()=>{doneStep();locMenu();}}]);}},
+      {t:'🗣️ Deniz\'le restleş',go:()=>debate({name:'Sendikacı Deniz',power:5,hp:22,xp:40},()=>{addYan(4);addXP(20);
+        scene('🏗️ Şantiye',`İşçileri “şirket batarsa hepimiz batarız” diye ikna ettin. Güvenlik için küçük bir bütçe, zam yok. Deniz sessizce pankartı katladı.`,[{t:'Devam',go:()=>{doneStep();locMenu();}}]);},()=>defaultLose())},
+      {t:'📋 Grevcileri kov, yerine taşeron al',yan:1,go:()=>{addYan(12);addMoney(15);addXP(50);S.flags.kovdu=true;deed('Grevdeki işçileri kovup taşeron aldı');
+        scene('🏗️ Şantiye',`Ertesi sabah yeni taşeron işçiler geldi: sigortasız, kasksız, ucuz. Başkan mesaj attı: ${Q('👍 Helal olsun.')}`,[{t:'Devam',go:()=>{doneStep();locMenu();}}]);}},
+      {t:'📞 Deniz\'i Başkan\'a ihbar et',yan:1,go:()=>{addYan(20);addPow(1);addXP(50);S.flags.ihbar=true;deed('Eski dostu Deniz\'i ihbar etti');
+        scene('🏗️ Şantiye',`Bir telefon yetti. Öğleden sonra iki sivil polis geldi; Deniz'i “örgütlü kışkırtma”dan götürdüler. Ekip arabasının camından sana baktı. Bir şey demedi.`,[{t:'Devam',go:()=>{doneStep();locMenu();}}]);}},
+    ]);
+  },
+  m3_meyhane(){
+    const f=S.flags;
+    if(f.ihbar) return scene('🍷 Moda Meyhanesi',`Kapıdan girer girmez masa sustu. Elif ayağa kalktı, rakısını yüzüne çarptı: ${Q('Deniz içeride, sen burada mı rakı içeceksin?')}<br>Garson bile göz teması kurmuyor.`,[{t:'Çık',go:()=>{doneStep();locMenu();}}]);
+    if(f.isciDost) return scene('🍷 Moda Meyhanesi',`Masa kalabalık. Deniz kadehi kaldırdı: ${Q('Kızıl Murat yaşıyor!')} Eski şarkılar, eski kavgalar. Sabaha karşı Elif omzuna yaslandı.`,[{t:'Şerefe',go:()=>{addYan(-5);S.stamina=S.maxStamina;addXP(20);doneStep();locMenu();}}]);
+    scene('🍷 Moda Meyhanesi',`Eski masaya oturdun. Biri ${Q('Ooo patron!')} dedi; gülüştüler ama sohbet hep senin gelmediğin yerlerden açıldı. ${f.kovdu?'Deniz’in kovulan işçileri anlatınca herkes sana baktı.':''}`,[
+      {t:'🥃 Bir duble daha',go:()=>{addYan(-2);addSt(15);doneStep();locMenu();}},
+      {t:'💼 “Erken toplantım var” deyip kalk',yan:1,go:()=>{addYan(2);doneStep();locMenu();}},
+    ]);
+  },
+  m4_dergah(){
+    scene('📿 Bilal Bey',`Şeyh'in oğlu Bilal Bey, saatinin fiyatı senin arabanınkini geçer. ${Q('Çadırın kurulumunu bizim firmaya verin. Siz faturayı kesersiniz, belediye öder, aradaki fark… hayra gider. Size de 40 bin ₺ düşer.')}<br>Cebindeki telefonun ses kaydı uygulaması aklına geliyor.`,[
+      {t:'🤝 Anlaştık',yan:1,go:()=>{addYan(10);addMoney(40);deed('Şeyh\'in oğluyla örtülü komisyon anlaşması yaptı');doneStep();locMenu();}},
+      {t:'🎙️ Anlaş… ama cebindeki telefonla gizlice kaydet',go:()=>{addYan(5);addMoney(40);S.flags.kayit=true;deed('Bilal Bey\'in komisyon teklifini gizlice kaydetti');
+        scene('📿 Bilal Bey',`Bilal Bey tokalaşırken ${Q('Aramızda kalsın')} dedi. Kaldı. Telefonunun hafızasında. 🎙️`,[{t:'Çık',go:()=>{doneStep();locMenu();}}]);}},
+      {t:'🙅 Reddet',kizil:1,go:()=>{addYan(-6);addPow(-1);deed('Şeyh\'in oğlunun komisyon teklifini reddetti');
+        scene('📿 Bilal Bey',`Bilal Bey gülümsemesini bozmadı: ${Q('Peki. Babam üzülecek.')} Çıkarken bahçedeki talebeler seni fotoğrafladı.`,[{t:'Çık',go:()=>{doneStep();locMenu();}}]);}},
+    ]);
+  },
+  m4_iftar(){
+    scene('🌙 İftar Çadırı',`Dev çadır, uzun masalar, Başkan'ın dev afişi. Top atıldı; kameralar sana döndü. Muhabir mikrofonu uzatıyor:<br>${Q('Murat Bey, yeni dönemde iş dünyası için neler söylersiniz?')}`,[
+      {t:'📺 “Başkanımız ve devletimiz sayesinde bereket yağıyor…”',yan:1,go:()=>{addYan(12);addPow(1);addIncome(2);addMoney(50);addXP(120);deed('Canlı yayında Başkan\'a övgüler dizdi');
+        scene('🌙 İftar',`Başkan masadan kalkıp sana sarıldı. Ertesi gün üç yeni sözleşme imzaladın. Moda'daki eski arkadaşlar videoyu “Bu bizim Murat mı?” diye paylaştı.`,back('Çık'));}},
+      {t:'🍲 “Mercimek çorbası harika olmuş.”',go:()=>{addYan(2);addMoney(30);addXP(110);
+        scene('🌙 İftar',`Muhabir boş boş baktı, Başkan güldü: ${Q('Murat Bey esprili adamdır!')} Kimseyi kızdırmadın, kimseyi sevindirmedin.`,back('Çık'));}},
+      {t:'🎤 “Bu ülkenin temeli laikliktir ve liyakattir.”',kizil:1,go:()=>{addYan(-10);addPow(-1);addIncome(-1);addXP(120);S.flags.laik=true;deed('İftar çadırında canlı yayında liyakat ve laiklik dedi');
+        scene('🌙 İftar',`Yayın 3 saniye gecikmeli kesildi. Başkan'ın yüzü kireç. Sosyal medyada bir yarın kahraman oldun, öteki yarın hain. İki sözleşmen iptal edildi.`,back('Çık'));}},
+    ]);
+    doneStep();
+  },
+  m5_final(){
+    try{ localStorage.setItem(CP,JSON.stringify(S)); }catch(e){}
+    scene('🏛️ Başkan\'ın Makam Odası',`Hacı Rıfat Bey, arkasında kocaman bir hat levhası, önünde altın kaplama tespih:<br>${Q('Şehir Hastanesi, 2 milyar. Senin olabilir, evlat. Şartlarımız basit: Vakfa yüzde on, işin yarısı damadın firmasına. Bir de… şu sendikacı Deniz mahkemede şantiye kazası için tanıklık edecekmiş. Susması lazım.')}<br>Başkan gülümser: ${Q('Sonra beraber umreye gideriz.')}`,[
+      {t:'🎙️ Bilal Bey\'in kaydını gazetecilere ver',hide:!S.flags.kayit,kizil:1,go:()=>{
+        scene('📰 Basın Toplantısı',`Kayıt yayıldı. Ertesi gün Başkan'ın avukatları seni “iftira”dan dava etti. Duruşma salonu tıklım tıklım.`,[{t:'⚖️ Mahkemede restleş',go:()=>debate({name:'Başkan\'ın Avukatları',power:9,hp:34,xp:80},()=>ending(S.yan<50?'kizil':'donek'),()=>ending('cezaevi'),{noFlee:true})}]);
+      }},
+      {t:'🎤 Kanıtsız, canlı yayında her şeyi anlat',hide:!!S.flags.kayit,kizil:1,go:()=>ending('iflas')},
+      {t:'🕋 Kabul et. “Umreye beraber gideriz, Başkanım.”',yan:1,go:()=>{addYan(10);
+        scene('🏛️ Rakip',`Son engel: damadın firmasıyla “ortaklık” toplantısı. Damat Bereket Bey işin tamamını istiyor.`,[{t:'🗣️ Damatla restleş',go:()=>debate({name:'Damat Bereket Bey',power:9,hp:32,xp:80},()=>{
+          scene('🏛️ İmza',`Sözleşme önünde. Altın kalem elinde. Başkan omzuna dokunur: ${Q('Deniz meselesini de hallettik sayıyorum.')}`,[
+            {t:'🕋 Umreye git, milletvekili adayı ol',yan:1,dis:S.yan<75?'Henüz o kadar “aklanmadın”':null,go:()=>ending('haci')},
+            {t:'🖊️ İmzala, Başkan\'ın gölgesinde kal',go:()=>ending('yanci')},
+          ]);
+        },()=>ending('cezaevi'),{noFlee:true})}]);
+      }},
+      {t:'✈️ Şirketi sat, Berlin\'e taşın',go:()=>ending('gurbet')},
+    ]);
+  },
+};
+
+// ===================== skor & şeref kürsüsü =====================
+const calcScore=()=>10*(100-S.yan)+S.money;
+const escapeHtml=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getNick(){ try{ return localStorage.getItem(NICK)||''; }catch(e){ return ''; } }
+function localScores(){ try{ return JSON.parse(localStorage.getItem(LOCAL))||[]; }catch(e){ return []; } }
+function addLocalScore(r){ const l=localScores(); l.push(r); l.sort((a,b)=>b.score-a.score); try{ localStorage.setItem(LOCAL,JSON.stringify(l.slice(0,10))); }catch(e){} renderBoard(); }
+const HS={db:null,uid:null,rows:null,canWrite:true};
+async function initShared(){
+  if(!window.claude||!window.claude.use) return;
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db) return;
+    HS.db=db; boardTab='all'; HS.uid=user?await user.id():null;
+    if(user){ const c=await user.can('data.write'); if(c===false) HS.canWrite=false; }
+    db.collection('scores').orderBy('score','desc').limit(20).onSnapshot(
+      snap=>{ HS.rows=snap.docs.map(d=>({id:d.id,...d.data()})); renderBoard(); },
+      ()=>{ HS.db=null; renderBoard(); });
+    renderBoard();
+  }catch(e){}
+}
+async function submitShared(r){
+  if(!HS.db||!HS.uid||!HS.canWrite) return;
+  try{
+    const ref=HS.db.doc('scores/'+HS.uid), cur=await ref.get();
+    if(cur.exists&&(cur.data().score||0)>=r.score) return;
+    await ref.set(r);
+  }catch(e){ HS.canWrite=false; renderBoard(); }
+}
+let boardTab='all';
+function renderBoard(){
+  const el=$('#board'); if(!el) return;
+  const shared=!!HS.db; if(!shared) boardTab='local';
+  const rows=boardTab==='all'?(HS.rows||[]):localScores();
+  $('#tabAll').hidden=!shared;
+  $('#tabAll').classList.toggle('on',boardTab==='all'); $('#tabLocal').classList.toggle('on',boardTab==='local');
+  let note='';
+  if(boardTab==='all'&&!HS.canWrite) note='<p class="bnote">Bu listeye yazmak için sayfanın sahibi sana “Contributor” yetkisi vermeli. Skorların yine de “Bu cihaz” listesine yazılır.</p>';
+  el.innerHTML=(rows.length?`<ol>${rows.map((r,i)=>`<li class="${HS.uid&&r.id===HS.uid?'me':''}"><span class="rk">${i+1}</span><span class="nm">${escapeHtml(r.nick||'İsimsiz')}<small>${escapeHtml(r.ending||'')} · ${escapeHtml(r.stage||'')}</small></span><span class="sc">${r.score}</span></li>`).join('')}</ol>`
+    :`<p class="bnote">${boardTab==='all'&&HS.rows===null?'Yükleniyor…':'Henüz kimse oyunu bitirmedi. İlk sen ol.'}</p>`)+note;
+}
+
+// ===================== sonlar =====================
+function ending(k){
+  const E={
+    kizil:{t:'KIZIL MURAT',b:300,x:`Mahkeme kaydı delil saydı. Bilal Bey yurt dışına kaçtı, Başkan “sağlık sorunları” nedeniyle istifa etti. Şirketin küçük kaldı ama temiz; belediyenin yeni ihalelerine ilk kez gerçekten “en uygun teklif” kazanıyor.<br>Moda'da Deniz kadeh kaldırdı: ${Q('Kızıl Murat geri döndü!')}<br><em>Biraz pembeleşti, ama kızıl kalmayı başardı. Bu şehirde az bulunur.</em>`},
+    donek:{t:'DÖNEK MURAT',b:50,x:`Davayı kazandın ama kimse sana inanmadı. İktidarcılar “hain” dedi, eski dostlar “dün el öpüyordun” dedi. İki taraf da haklıydı.<br><em>Doğru şeyi yaptın. Çok geç, ve çok yeşil ellerle.</em>`},
+    haci:{t:'HACI MURAT',b:900,x:`Umreden döndün, milletvekili oldun. Hastane yapıldı (biraz eğri ama yapıldı), holdingin oldu, yatın oldu. Deniz'in tanıklığı “usul nedeniyle” dinlenmedi.<br>Bir gece Moda'dan geçerken eski meyhanenin camında kendini gördün: sakal, takke, altın tespih.<br><em>Bir zamanlar Che tişörtlü bir çocuk vardı. Kimse onu hatırlamıyor. Sen de.</em>`},
+    yanci:{t:'PARAVAN MURAT',b:300,x:`İhaleyi aldın, ama asıl kazananlar damat ve vakıf oldu. Sen sadece imzaydın. Üç yıl sonra rüzgâr döndü; soruşturmada bütün imzalar seninkiydi.<br><em>Ne kızıl ne yeşil: sadece kullanışlı.</em>`},
+    gurbet:{t:'BERLİN MURAT\'I',b:150,x:`Şirketi yarı fiyatına sattın. Kreuzberg'de küçük bir yazılım ofisi, sabahları bisiklet, akşamları Türk meyhanesi taklidi bir yerde pahalı rakı. Ne Cuma var ne Başkan.<br><em>Özgürsün. Bazen bu, kaçmakla aynı şey.</em>`},
+    iflas:{t:'BEŞ PARASIZ KIZIL',b:0,x:`Canlı yayında her şeyi anlattın; kanıtın yoktu ama sözün vardı. Ertesi gün vergi müfettişi, SGK, zabıta ve iş müfettişi aynı anda geldi. Şirket bir ayda battı.<br>Ama sabahları aynaya bakabiliyorsun. Deniz cezaevinden mektup yazdı: ${Q('İyi ki varsın.')}<br><em>Kasada sıfır, yüzde ar yok.</em>`,zero:true},
+    cezaevi:{t:'SON',b:0,x:`Mahkeme seni ezdi. “Kamu düzenini bozmak, iftira, şirket kayıtlarında usulsüzlük…” Hepsi aynı sabah, aynı dosyada.`},
+  }[k];
+  if(k!=='cezaevi') wipe(); else try{localStorage.removeItem(SAVE);}catch(e){}
+  if(E.zero) S.money=0; else S.money+=E.b;
+  const score=calcScore(), run={score,ending:E.t,stage:STAGES[stage()].n,yan:S.yan,money:S.money,day:S.day,level:S.level,at:Date.now()};
+  let saved=false;
+  const saveRun=()=>{ if(saved) return; saved=true; const nick=(($('#nick')||{}).value||'').trim().slice(0,20)||'İsimsiz Murat';
+    try{ localStorage.setItem(NICK,nick); }catch(e){}
+    run.nick=nick; addLocalScore(run); submitShared(run); toast('🏆 Skor kürsüye yazıldı',true);
+    $('#savebox').innerHTML=`<b>${escapeHtml(nick)}</b> — ${score} puan kaydedildi.`; };
+  const deeds=S.deeds.length?`<ul>${S.deeds.map(d=>`<li>${d}</li>`).join('')}</ul>`:'<p>Sicil tertemiz.</p>';
+  scene(`🏁 ${E.t}`,`${E.x}<hr style="border-color:#2e3742"><b>${STAGES[stage()].n}</b> — ${S.day}. gün, seviye ${S.level}, yandaşlık ${S.yan}, servet ${tl(S.money)}${E.b?` (son bonusu +${E.b} bin ₺ dahil)`:''}.<br><b>Murat'ın sicili:</b>${deeds}
+    <div class="scorebox"><div class="big">${score}</div><div>puan <small>= 10 × (100 − ${S.yan} yandaşlık) + ${S.money} bin ₺</small></div></div>
+    ${k==='cezaevi'?'<p><small>Cezaevi skoru kürsüye yazılmaz. Son toplantıyı tekrar dene.</small></p>':`<div id="savebox" class="savebox"><label for="nick">Adın:</label> <input id="nick" maxlength="20" value="${escapeHtml(getNick())}" placeholder="Takma ad"></div>`}`,[
+    {t:'🏆 Skoru kürsüye yaz',hide:k==='cezaevi',go:saveRun},
+    {t:'🔁 Son toplantıyı tekrar dene',hide:k!=='cezaevi',go:()=>{ try{ S=JSON.parse(localStorage.getItem(CP)); }catch(e){} runStep(); }},
+    {t:'🔄 Yeniden başla',go:newGame},
+  ]);
+}
+
+// ===================== şehir olayları =====================
+const ENC=[
+  {w:2,f:next=>scene('🚓 Trafik Çevirmesi',`Polis camı tıklatıyor: ${Q('Hız sınırını aştınız beyefendi. 3 bin ₺ ceza.')}`,[
+    {t:'💳 Cezayı öde (3 bin ₺)',cost:3,go:()=>{addMoney(-3);next();}},
+    {t:'📿 Tespihi göster: “Ben Başkan\'ın adamıyım”',yan:1,dis:stage()<2?'Kimse seni Başkan\'ın adamı sanmaz':null,go:()=>{addYan(3);scene('🚓 Çevirme',`Polis tespihe, sonra sakalına baktı. ${Q('Kusura bakmayın abi, iyi yolculuklar.')}`,[{t:'Devam',go:next}]);}},
+    {t:'🗣️ Tartış',go:()=>debate({name:'Trafik Polisi',power:2+S.level,hp:12,xp:20},()=>{scene('🚓 Çevirme','Radar kalibrasyon belgesini sordun. Polis sustu, sana sadece uyarı verdi.',[{t:'Devam',go:next}]);},()=>defaultLose(next),{flee:next})},
+  ])},
+  {w:2,f:next=>scene('🎥 Sokak Röportajı',`Bir YouTube muhabiri mikrofon uzatıyor: ${Q('Ekonomi hakkında ne düşünüyorsunuz?')}`,[
+    {t:'✊ “Enflasyon ateş gibi, halk inim inim inliyor.”',kizil:1,go:()=>{addYan(-4);addXP(15);if(stage()>=2&&Math.random()<.5){addPow(-1);toast('Video Başkan\'ın ekibine ulaştı…');}next();}},
+    {t:'🟢 “Her şey çok iyi, sorun dış güçler.”',yan:1,go:()=>{addYan(5);addXP(10);next();}},
+    {t:'🤐 “Yorum yok.”',go:next},
+  ])},
+  {w:2,f:next=>scene('🌳 Eski Yoldaş',`Üniversiteden Ayşe: ${Q('Murat! Pazar günü korudaki ağaçlar kesilecek, nöbet tutuyoruz. Gel!')}`,[
+    {t:'🌳 “Gelirim!” (−10 enerji)',kizil:1,need:10,go:()=>{addSt(-10);addYan(-5);addXP(15);if(stage()>=2){addPow(-1);toast('Nöbette fotoğrafın çekildi…');}next();}},
+    {t:'📅 “Ajandam dolu…”',go:()=>{addYan(1);next();}},
+    {t:'🏗️ “O koruya AVM ihalesine biz de giriyoruz.”',yan:1,go:()=>{addYan(5);deed('Korunun yerine yapılacak AVM ihalesine girdi');scene('🌳 Ayşe',`Ayşe bir şey demedi. Sadece telefonundan numaranı sildiğini gördün.`,[{t:'Devam',go:next}]);}},
+  ])},
+  {w:2,f:next=>scene('🏘️ Muhtar',`Mahalle muhtarı: ${Q('Murat Bey, Kuran kursumuza bağış topluyoruz. Bağışçıların adı mermer levhaya yazılıyor.')}`,[
+    {t:'🪧 Bağış yap, adın levhaya yazılsın (5 bin ₺)',yan:1,cost:5,go:()=>{addMoney(-5);addYan(4);if(Math.random()<.4)addPow(1);next();}},
+    {t:'📚 Aynı parayı köy okuluna isimsiz bağışla (5 bin ₺)',kizil:1,cost:5,go:()=>{addMoney(-5);addYan(-3);addXP(15);next();}},
+    {t:'🙂 Kibarca geç',go:next},
+  ])},
+  {w:1,f:next=>scene('📱 WhatsApp Grubu',`“Hayırlı Cumalar İş İnsanları” grubuna eklendin. Gül resimleri, Cuma mesajları… ve arada ihale fısıltıları.`,[
+    {t:'🌹 “Amin” yaz, gül at',yan:1,go:()=>{addYan(3);addMoney(5);scene('📱 Grup',`Grupta biri özelden yazdı: ${Q('Perşembe\'ye kadar okul kantini ihalesine girin, bizden.')} +5 bin ₺.`,[{t:'Devam',go:next}]);}},
+    {t:'🚪 Gruptan çık',kizil:1,go:()=>{addYan(-2);next();}},
+  ])},
+  {w:1,f:next=>scene('🚕 Taksici',`Taksici dikiz aynasından bakıyor: ${Q('Abi bu laikler ülkeyi sattı, değil mi? Sen de o taraftan mısın yoksa?')}`,[
+    {t:'😅 “Haklısın abi.”',yan:1,go:()=>{addYan(2);next();}},
+    {t:'🗣️ Tartış',go:()=>debate({name:'Taksici Cemil',power:2+S.level,hp:10,xp:15},()=>{scene('🚕 Taksi',`Cemil abi sustu, sonra güldü: ${Q('Ağzın iyi laf yapıyor be abi. Taksimetreyi kapattım.')}`,[{t:'Devam',go:next}]);},()=>defaultLose(next),{flee:next})},
+    {t:'🎧 Kulaklık tak',go:next},
+  ])},
+];
+function encounter(next){
+  const tot=ENC.reduce((a,e)=>a+e.w,0); let r=Math.random()*tot;
+  for(const e of ENC){ if((r-=e.w)<0) return e.f(next); }
+}
+
+// ===================== mekân menüleri =====================
+function hocaCay(){
+  const st=stage();
+  const txt=[`${Q('Gel evlat, otur. Namaz kılmasan da çayım var.')} Hoca bahçedeki güllerden bahsediyor, sen de şirketten. İkiniz de dinliyorsunuz.`,
+    `${Q('Cuma\'ları görüyorum seni evlat. Neden geldiğini Allah bilir, ben karışmam.')}`,
+    `Hoca tespihine bakar: ${Q('Bu tespih sana yakışmıyor evlat. Yanlış anlama; tespih kalbe takılır, cebe değil.')}`,
+    `Hoca uzun uzun yüzüne bakar: ${Q('Evlat, Allah kalplere bakar, cüzdanlara değil. Senin kalbin nerede kaldı?')}`][st];
+  scene('🍵 İmam Hoca',txt,[
+    {t:'🍵 Çayı iç (+10 enerji)',go:()=>{addSt(10);addXP(5);locMenu();}},
+    {t:'😔 Hocaya her şeyi itiraf et',kizil:1,hide:st<2,go:()=>{addYan(-6);addXP(15);deed('İmam Hoca\'ya ikiyüzlülüğünü itiraf etti');
+      scene('🍵 İmam Hoca',`Hoca dinledi, kızmadı. ${Q('İnanmıyorsan kılma evlat. Kandırdığın Allah değil, kendinsin. Bir de o işçilerin hakkını ver.')}`,back());}},
+  ]);
+}
+function ACTIONS(){
+  const st=stage(), f=S.flags;
+  const A={
+    ofis:[
+      {t:'📧 Ajandaya bak (yeni işler)',go:ajanda},
+      {t:'💻 Gece mesaisi (−20 enerji, +6 bin ₺)',need:20,go:()=>{addSt(-20,true);addMoney(6);addXP(12);locMenu();}},
+      {t:'🛋️ Ofiste kanepede uyu (ertesi gün)',go:()=>rest('Ofis kanepesinde, kahve kokusu arasında uyudun.')},
+    ],
+    meyhane:[
+      {t:'🍷 Rakı masası (3 bin ₺, +25 enerji)',cost:3,kizil:1,go:()=>{addMoney(-3);addSt(25);addYan(-2);
+        if(st>=2&&Math.random()<.35){addPow(-1);scene('🍷 Meyhane','Yan masada Başkan\'ın danışmanı oturuyordu. Kadehi elinde gördü, telefonunu çıkardı…',back());}
+        else scene('🍷 Meyhane','Beyaz peynir, kavun, eski şarkılar. Bir an için yine yirmi yaşındasın.',back());}},
+      {t:'🎸 Deniz\'le eski şarkıları söyle',hide:!!f.ihbar||S.m<2,go:()=>{if(f.denizGun===S.day)return scene('🍷 Meyhane','Deniz bugün sesini kaybetmiş, yarın gel.',back());f.denizGun=S.day;addYan(-3);addSt(15);addXP(10);scene('🍷 Meyhane',`“Gel gör beni aşk neyledi…” Deniz detone, sen detone, masa kahkaha.`,back());}},
+    ],
+    cami:[
+      {t:'🕌 Cuma namazına katıl (+nüfuz, yandaşlık +5)',yan:1,dis:isCuma()?(f.cumaGun===S.day?'Bugün zaten kıldın':null):`Bugün ${gun()}`,go:()=>{f.cumaGun=S.day;addYan(5);addXP(20);if(Math.random()<.6)addPow(1);
+        scene('🕌 Cuma',['Ön saftaki iş adamlarıyla tokalaştın, kartvizitler cebe girdi.','Çıkışta Nurettin Bey: “Maşallah, artık müdavimsiniz!”','Başkan seni yanına çağırdı, fotoğraf çekildi.'][rnd(3)-1],back());}},
+      {t:'🍵 İmam Hoca ile çay',go:hocaCay},
+    ],
+    belediye:[
+      {t:'🤝 Koridorlarda lobi yap (−15 enerji)',need:15,go:()=>{addSt(-15,true);addXP(15);addYan(1);const p=Math.random()<.4;if(p)addPow(1);scene('🏛️ Koridor',p?'Doğru müdürle doğru zamanda doğru çay. Bir kapı aralandı.':'Saatlerce bekledin, “Müdür Bey toplantıda.”',back());}},
+      {t:'📄 Küçük ihale bültenine bak',go:()=>{if(f.bultenGun===S.day)return scene('📄 Bülten','Bugünün ilanları bitti.',back());f.bultenGun=S.day;
+        if(st>=1&&Math.random()<.4+st*.15){addMoney(8);addXP(10);scene('📄 Bülten','Bir kaldırım tamiri işi “tesadüfen” sana çıktı. +8 bin ₺.',back());}
+        else scene('📄 Bülten','İlana baktın: şartnamede “son 5 yılda vakıf yurdu inşa etmiş olmak” şartı var. Senin için değil.',back());}},
+    ],
+    vergi:[
+      {t:'🧾 Defterleri düzenlet (2 bin ₺)',cost:2,go:()=>{addMoney(-2);addXP(10);scene('🧾 Muhasebe','Muhasebeci gözlüğünü çıkardı: “Temiz defter, uykuda huzur.”',back());}},
+      {t:'🥯 Memurlara çay-simit ısmarla (1 bin ₺)',cost:1,go:()=>{addMoney(-1);if(Math.random()<.3)addPow(1);scene('🧾 Daire','Memurlar adını öğrendi. Bir sonraki sırada öne alınabilirsin.',back());}},
+    ],
+    dergah:[
+      {t:'📿 Sohbete katıl (−10 enerji)',yan:1,need:10,go:()=>{addSt(-10,true);addYan(3);addXP(15);if(Math.random()<.4)addPow(1);scene('📿 Sohbet','Konu “helal kazanç”tı. Salonda üç müteahhit, iki bürokrat vardı. Sohbetten sonra kartvizitler değişildi.',back());}},
+      {t:'🤲 Şeyh\'in elini öp',yan:1,go:()=>{if(f.elGun===S.day)return scene('📿 Dergâh','Talebe kibarca: “Efendi hazretleri istirahatte.”',back());f.elGun=S.day;addYan(5);addPow(1);scene('📿 Dergâh','Eğildin, öptün, alnına koydun. Ellerin artık titremiyor.',back());}},
+    ],
+    santiye:[
+      {t:'👷 Sahayı denetle (−20 enerji, +6 bin ₺)',need:20,go:()=>{addSt(-20,true);addMoney(6);addXP(12);locMenu();}},
+      {t:'🦺 İş güvenliğine yatırım yap (8 bin ₺)',kizil:1,cost:8,hide:!!f.isg,go:()=>{f.isg=true;addMoney(-8);addYan(-3);addXP(25);deed('Şantiyeye iş güvenliği yatırımı yaptı');scene('🦺 Şantiye','Yeni iskeleler, kasklar, emniyet kemerleri. Ustabaşı elini sıktı.',back());}},
+    ],
+  }[S.loc]||[];
+  if(S.loc!=='ofis') A.push({t:'🏠 Eve git, uyu (taksi 1 bin ₺)',go:()=>{addMoney(-Math.min(1,S.money));rest('Kendi yatağında uyudun. Che posteri hâlâ duvarda mı? '+(stage()>=2?'Hayır, kaldırmışsın.':'Evet, duruyor.'));}});
+  return A;
+}
+function locMenu(){
+  const L=LOC[S.loc], st=curStep();
+  const ch=[];
+  if(st&&st.loc===S.loc) ch.push({t:`❗ Görev: ${st.hint}`,go:runStep});
+  ch.push(...ACTIONS());
+  const nb=ROADS.filter(r=>r.includes(S.loc)).map(r=>r[0]===S.loc?r[1]:r[0]);
+  scene(`${L.i} ${L.n}`,`Buradan gidebileceğin yerler: ${nb.map(n=>`<b>${LOC[n].n}</b> (${travelCost(S.loc,n)}⚡)`).join(', ')}.<br><small>Haritadan seç.</small>`,ch,true);
+  save();
+}
+
+// ===================== yolculuk =====================
+function travel(to){
+  if(S.inScene||anim||to===S.loc) return;
+  if(!adjacent(S.loc,to)) return toast('Oraya doğrudan yol yok');
+  const c=travelCost(S.loc,to);
+  if(S.stamina<c) return toast('Enerjin bitti! Önce dinlen.');
+  addSt(-c,true);
+  anim={from:S.loc,to,t0:performance.now(),dur:1000};
+  scene('🚗 Yolda…',`${LOC[to].n} yolundasın. Trafik her zamanki gibi.`,[]);
+}
+function arrive(){
+  const st=curStep();
+  if(st&&st.loc===S.loc) return runStep();
+  locMenu();
+}
+
+// ===================== çizim =====================
+const map=$('#map'), mc=map.getContext('2d'), pc=$('#portrait').getContext('2d');
+const bg=document.createElement('canvas'); bg.width=760; bg.height=500;
+(function paintBg(){
+  const c=bg.getContext('2d');
+  c.fillStyle='#dcd6c8'; c.fillRect(0,0,760,500);
+  // deniz
+  c.fillStyle='#5b87a6';
+  c.beginPath(); c.moveTo(0,250); c.bezierCurveTo(40,300,30,360,60,420); c.bezierCurveTo(80,470,60,490,70,500); c.lineTo(0,500); c.fill();
+  c.beginPath(); c.moveTo(760,430); c.bezierCurveTo(700,450,690,480,640,500); c.lineTo(760,500); c.fill();
+  // bloklar
+  for(let x=10;x<760;x+=38) for(let y=10;y<500;y+=34){
+    if(Math.random()<.18) continue;
+    const g=200+rnd(25); c.fillStyle=`rgb(${g},${g-6},${g-18})`; c.fillRect(x+3,y+3,30+rnd(4)-2,26+rnd(4)-2);
+  }
+  // parklar
+  c.fillStyle='#9fbf86';
+  [[360,330,60,40],[240,200,50,40],[600,60,70,45],[420,430,55,40]].forEach(([x,y,w,h])=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,8):c.rect(x,y,w,h);c.fill();});
+  // deniz tekrar üstte (bloklar taşmasın)
+  c.fillStyle='#5b87a6';
+  c.beginPath(); c.moveTo(0,250); c.bezierCurveTo(40,300,30,360,60,420); c.bezierCurveTo(80,470,60,490,70,500); c.lineTo(0,500); c.fill();
+  c.beginPath(); c.moveTo(760,430); c.bezierCurveTo(700,450,690,480,640,500); c.lineTo(760,500); c.fill();
+  c.font='italic 12px Rubik, sans-serif'; c.fillStyle='rgba(255,255,255,.75)'; c.textAlign='left'; c.fillText('Marmara',8,470);
+  // pusula
+  c.fillStyle='#4a4f57'; c.font='bold 13px Rubik, sans-serif'; c.textAlign='center'; c.fillText('K',725,34);
+  c.beginPath();c.moveTo(725,40);c.lineTo(719,62);c.lineTo(725,57);c.lineTo(731,62);c.closePath();c.fill();
+})();
+
+// kırmızı → yeşil
+function mrgb(t=S.yan/100){ const a=[200,52,48], b=[38,150,88]; return a.map((v,i)=>Math.round(v+(b[i]-v)*t)); }
+const mcol=(k=1)=>{ const c=mrgb().map(v=>Math.round(v*k)); return `rgb(${c[0]},${c[1]},${c[2]})`; };
+
+function drawMap(now){
+  mc.drawImage(bg,0,0);
+  ROADS.forEach(([a,b])=>{
+    const A=LOC[a],B=LOC[b], act=(a===S.loc||b===S.loc)&&!S.inScene;
+    mc.lineCap='round';
+    mc.strokeStyle='#8b8f96'; mc.lineWidth=act?11:9; mc.beginPath(); mc.moveTo(A.x,A.y); mc.lineTo(B.x,B.y); mc.stroke();
+    mc.strokeStyle=act?'#fff7dc':'#f2f0ea'; mc.lineWidth=act?7:5; mc.beginPath(); mc.moveTo(A.x,A.y); mc.lineTo(B.x,B.y); mc.stroke();
+  });
+  const st=curStep(), target=st?st.loc:(MISSIONS[S.m]?'ofis':null);
+  for(const k in LOC){
+    const L=LOC[k];
+    if(k===target){ const p=(Math.sin(now/300)+1)/2; mc.strokeStyle=`rgba(224,176,74,${.5+p*.5})`; mc.lineWidth=3.5; mc.beginPath(); mc.arc(L.x,L.y,27+p*6,0,6.28); mc.stroke(); }
+    const canGo=!S.inScene&&adjacent(S.loc,k);
+    mc.fillStyle=hover===k&&canGo?'#ffffff':'#f4f1ea'; mc.strokeStyle='#2b3038'; mc.lineWidth=2.5;
+    mc.beginPath(); mc.arc(L.x,L.y,22,0,6.28); mc.fill(); mc.stroke();
+    if(k==='cami'&&isCuma()){ mc.strokeStyle='#2f9e5f'; mc.lineWidth=3; mc.beginPath(); mc.arc(L.x,L.y,22,0,6.28); mc.stroke(); }
+    mc.font='22px serif'; mc.textAlign='center'; mc.textBaseline='middle'; mc.fillText(L.i,L.x,L.y+1);
+    mc.font='600 13px Rubik, sans-serif'; mc.fillStyle='#1d2229'; mc.textBaseline='top';
+    mc.lineWidth=4; mc.strokeStyle='rgba(244,241,234,.92)'; mc.strokeText(L.n,L.x,L.y+26); mc.fillText(L.n,L.x,L.y+26);
+  }
+  let mx=LOC[S.loc].x, my=LOC[S.loc].y;
+  if(anim){
+    const t=Math.min(1,(now-anim.t0)/anim.dur), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    const A=LOC[anim.from],B=LOC[anim.to]; mx=A.x+(B.x-A.x)*e; my=A.y+(B.y-A.y)*e;
+    if(t>=1){ S.loc=anim.to; anim=null; S.inScene=false; if(Math.random()<.3) encounter(arrive); else arrive(); }
+  } else { mx+=19; my-=19; }
+  mc.fillStyle=mcol(); mc.strokeStyle='#fff'; mc.lineWidth=3;
+  mc.beginPath(); mc.arc(mx,my,11,0,6.28); mc.fill(); mc.stroke();
+  mc.fillStyle='#fff'; mc.font='bold 11px Rubik, sans-serif'; mc.textBaseline='middle'; mc.fillText('M',mx,my+1);
+  if(hover&&!S.inScene&&adjacent(S.loc,hover)){
+    const L=LOC[hover], t=`${travelCost(S.loc,hover)} enerji`;
+    mc.font='12px Rubik, sans-serif'; const w=mc.measureText(t).width+14;
+    mc.fillStyle='rgba(20,24,30,.92)'; mc.fillRect(L.x-w/2,L.y-52,w,20); mc.fillStyle='#eceff3'; mc.fillText(t,L.x,L.y-42);
+  }
+}
+
+function drawPortrait(){
+  const c=pc, st=stage(), skin='#e2b48c', hair='#2a1d14', ol='#14181d';
+  const g=c.createRadialGradient(80,70,10,80,90,120);
+  g.addColorStop(0,mcol(.55)); g.addColorStop(1,'#0c0f13');
+  c.fillStyle=g; c.fillRect(0,0,160,180);
+  c.lineWidth=2.2; c.strokeStyle=ol; c.lineCap='round'; c.lineJoin='round';
+  // gövde
+  const body=()=>{ c.beginPath(); c.moveTo(22,180); c.quadraticCurveTo(26,120,80,113); c.quadraticCurveTo(134,120,138,180); c.closePath(); };
+  if(st===0){ c.fillStyle=mcol(); body(); c.fill(); c.stroke();
+    c.fillStyle='#f2c230'; star(c,80,150,11,5); }
+  else if(st===1){ c.fillStyle='#e9ecef'; body(); c.fill(); c.stroke();
+    c.fillStyle=skin; c.beginPath(); c.moveTo(70,114); c.lineTo(80,132); c.lineTo(90,114); c.fill();
+    c.beginPath(); c.moveTo(68,113); c.lineTo(80,132); c.lineTo(92,113); c.stroke(); c.beginPath(); c.moveTo(80,132); c.lineTo(80,180); c.stroke();
+    c.fillStyle=mcol(); c.beginPath(); c.arc(112,140,4,0,6.28); c.fill(); }
+  else { c.fillStyle=st===3?'#1c2026':'#2c323b'; body(); c.fill(); c.stroke();
+    c.fillStyle='#f1f1f1'; c.beginPath(); c.moveTo(68,114); c.lineTo(80,140); c.lineTo(92,114); c.closePath(); c.fill();
+    c.strokeStyle='#555'; c.beginPath(); c.moveTo(66,116); c.lineTo(80,160); c.moveTo(94,116); c.lineTo(80,160); c.stroke(); c.strokeStyle=ol;
+    c.fillStyle=mcol(); c.beginPath(); c.arc(112,136,3.5,0,6.28); c.fill(); }
+  // boyun + baş
+  c.fillStyle=skin; c.fillRect(72,98,16,18);
+  c.beginPath(); c.arc(80,78,26,0,6.28); c.fill(); c.stroke();
+  // saç
+  c.fillStyle=hair;
+  if(st===0){ c.beginPath(); c.moveTo(52,82); c.quadraticCurveTo(46,44,80,46); c.quadraticCurveTo(116,44,108,84); c.quadraticCurveTo(104,62,90,58); c.quadraticCurveTo(70,66,56,62); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(53,70); c.quadraticCurveTo(46,96,54,104); c.lineTo(56,80); c.fill(); c.beginPath(); c.moveTo(107,70); c.quadraticCurveTo(114,96,106,104); c.lineTo(104,80); c.fill(); }
+  else if(st===1){ c.beginPath(); c.moveTo(54,74); c.quadraticCurveTo(52,48,80,48); c.quadraticCurveTo(108,48,106,74); c.quadraticCurveTo(96,58,80,60); c.quadraticCurveTo(64,58,54,74); c.fill(); }
+  else { c.beginPath(); c.moveTo(55,70); c.quadraticCurveTo(56,50,80,50); c.quadraticCurveTo(104,50,105,70); c.quadraticCurveTo(92,58,80,58); c.quadraticCurveTo(66,58,55,70); c.fill(); }
+  // takke
+  if(st===3){ c.fillStyle='#f4f4f4'; c.beginPath(); c.ellipse(80,56,22,11,0,Math.PI,0); c.fill(); c.stroke();
+    c.strokeStyle='#cfcfcf'; c.lineWidth=1; for(let i=-16;i<=16;i+=6){ c.beginPath(); c.moveTo(80+i,56); c.lineTo(80+i*.6,47); c.stroke(); } c.lineWidth=2.2; c.strokeStyle=ol; }
+  // sakal
+  if(st>=2){ c.fillStyle=hair; c.globalAlpha=st===2?.7:.95;
+    c.beginPath(); c.moveTo(56,84); c.quadraticCurveTo(58,108,80,112); c.quadraticCurveTo(102,108,104,84); c.quadraticCurveTo(100,98,80,99); c.quadraticCurveTo(60,98,56,84); c.fill(); c.globalAlpha=1; }
+  else if(st===0){ c.fillStyle='rgba(42,29,20,.25)'; c.beginPath(); c.ellipse(80,96,18,9,0,0,Math.PI); c.fill(); }
+  // gözler
+  c.fillStyle=ol; [70,90].forEach(x=>{ c.beginPath(); c.arc(x,78,2.8,0,6.28); c.fill(); });
+  if(st<=1){ c.strokeStyle='#3a3a3a'; c.lineWidth=1.8; [70,90].forEach(x=>{ c.beginPath(); c.arc(x,78,7,0,6.28); c.stroke(); }); c.beginPath(); c.moveTo(77,78); c.lineTo(83,78); c.stroke(); c.lineWidth=2.2; c.strokeStyle=ol; }
+  // kaşlar
+  c.beginPath();
+  if(st===0){ c.moveTo(63,68); c.lineTo(76,66); c.moveTo(84,66); c.lineTo(97,68); }
+  else if(st===3){ c.moveTo(63,67); c.quadraticCurveTo(70,63,77,67); c.moveTo(83,67); c.quadraticCurveTo(90,63,97,67); }
+  else { c.moveTo(63,68); c.lineTo(76,68); c.moveTo(84,68); c.lineTo(97,68); }
+  c.stroke();
+  // ağız
+  c.beginPath();
+  if(st===0){ c.moveTo(72,92); c.quadraticCurveTo(82,96,89,90); }
+  else if(st===1){ c.arc(80,90,6,.2*Math.PI,.8*Math.PI); }
+  else if(st===2){ c.moveTo(73,94); c.lineTo(87,94); }
+  else { c.fillStyle='#fff'; c.moveTo(70,91); c.quadraticCurveTo(80,101,90,91); c.closePath(); c.fill(); }
+  c.stroke();
+  // bıyık (hacı)
+  if(st===3){ c.strokeStyle=hair; c.lineWidth=3; c.beginPath(); c.moveTo(72,88); c.quadraticCurveTo(80,85,88,88); c.stroke(); c.strokeStyle=ol; c.lineWidth=2.2; }
+  // tespih
+  if(st>=2){ const cx=126,cy=150; c.fillStyle=st===3?'#d4a52c':'#2f9e5f';
+    for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; c.beginPath(); c.arc(cx+Math.cos(a)*10,cy+Math.sin(a)*14,2.6,0,6.28); c.fill(); }
+    c.fillRect(cx-1.5,cy+14,3,12); }
+  // kitap (kızıl): cepte Nâzım
+  if(st===0){ c.fillStyle='#f4e6c4'; c.fillRect(110,150,16,22); c.strokeRect(110,150,16,22); c.fillStyle='#b02a26'; c.fillRect(112,154,12,3); }
+}
+function star(c,x,y,r,n){ c.beginPath(); for(let i=0;i<n*2;i++){ const a=i*Math.PI/n-Math.PI/2, rr=i%2?r*.45:r; c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } c.closePath(); c.fill(); }
+
+function render(){
+  if(!S) return;
+  const st=stage();
+  $('#day').textContent=`📅 ${S.day}. gün · ${gun()}`; $('#day').className=isCuma()?'cuma':'';
+  $('#stage').textContent=STAGES[st].n; $('#stage').style.color=mcol(1.15);
+  $('#stagedesc').textContent=STAGES[st].d;
+  $('#tyan').textContent=S.yan+'/100'; $('#byan>i').style.width=S.yan+'%';
+  $('#tlv').textContent=S.level; $('#tmo').textContent=tl(S.money); $('#tin').textContent='+'+S.income+' bin';
+  $('#tpw').innerHTML=S.power+(st?` <span style="color:var(--green)">(+${st})</span>`:'');
+  $('#tst').textContent=`${S.stamina}/${S.maxStamina}`; $('#bst>i').style.width=(S.stamina/S.maxStamina*100)+'%';
+  $('#txp').textContent=`${S.xp}/${xpNeed()}`; $('#bxp>i').style.width=(S.xp/xpNeed()*100)+'%';
+  const M=MISSIONS[S.m];
+  $('#mtitle').textContent=M?`📌 ${M.title}`:'📌 İş yok';
+  $('#mhint').textContent=M?(S.step>=0?M.steps[S.step].hint:`Ofise dön, ajandaya bak${S.level<M.minLv?` (seviye ${M.minLv} gerekli)`:''}`):'';
+  drawPortrait();
+}
+function loop(now){ if(S) drawMap(now); requestAnimationFrame(loop); }
+
+// ===================== giriş =====================
+function canvasPos(e){ const r=map.getBoundingClientRect(); return {x:(e.clientX-r.left)*map.width/r.width,y:(e.clientY-r.top)*map.height/r.height}; }
+function locAt(p){ for(const k in LOC){ if(Math.hypot(LOC[k].x-p.x,LOC[k].y-p.y)<28) return k; } return null; }
+map.addEventListener('mousemove',e=>{ hover=locAt(canvasPos(e)); map.style.cursor=hover&&!S.inScene&&adjacent(S.loc,hover)?'pointer':'default'; });
+map.addEventListener('mouseleave',()=>hover=null);
+map.addEventListener('click',e=>{ const k=locAt(canvasPos(e)); if(k) travel(k); });
+let newArm=0;
+$('#btnNew').onclick=()=>{ const b=$('#btnNew');
+  if(Date.now()-newArm<3000){ newArm=0; b.textContent='Yeni oyun'; wipe(); newGame(); }
+  else { newArm=Date.now(); b.textContent='Emin misin? Tekrar tıkla'; setTimeout(()=>{ if(Date.now()-newArm>=3000) b.textContent='Yeni oyun'; },3100); } };
+$('#tabAll').onclick=()=>{ boardTab='all'; renderBoard(); };
+$('#tabLocal').onclick=()=>{ boardTab='local'; renderBoard(); };
+
+function newGame(){
+  S=newState(); anim=null; wipe();
+  scene('💼 Murat Yapı Ltd.',`Adın Murat. Otuz yaşındasın. Üniversitede sendika bildirisi dağıttın, mezuniyette Che tişörtüyle kep attın. Şimdi küçük bir inşaat şirketin var: üç çalışan, bir kiralık ofis, 40 bin ₺ kasa.<br><br>Bu şehirde ihaleler dosyayla değil, “gönülle” kazanılıyor. Gönüller de Cuma günleri camide, el öpülen dergâhlarda, iftar çadırlarında…<br><em>Kıpkırmızı başlıyorsun. Ne kadar “aklanacağına” sen karar vereceksin.</em>`,[
+    {t:'📧 Ajandaya bak',go:ajanda},
+  ]);
+}
+
+(function init(){
+  renderBoard(); initShared();
+  const s=load();
+  if(s){ S=s; S.inScene=false; anim=null;
+    scene('💼 Aklanan Murat',`Kaldığın yerden devam: <b>${STAGES[stage()].n}</b>, ${S.day}. gün (${gun()}), ${LOC[S.loc].n}.`,[{t:'▶️ Devam et',go:locMenu},{t:'🔄 Yeni oyun',go:newGame}]);
+  } else newGame();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
