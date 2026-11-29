@@ -14,7 +14,7 @@ Meriç ve Ergene nehirleri, Istranca Dağları gerçek coğrafyadan altıgenlere
 (Çanakkale ve İstanbul boğazları okunabilsin diye bir altıgen genişliğinde, yani gerçeğinden geniş çizilmiştir);
 Çakmak, Çatalca ve Bolayır hatlarının güzergâhları yaklaşıktır.
 
-> Bu depoda başka oyunlar da var: **[Kıbrıs 1974](kibris-1974/README.md)** (`kibris-1974/index.html`) , **[Aklanan Murat](aklanan-murat/README.md)** (`aklanan-murat/index.html`) ve **[Kararan Murat](kararan-murat/README.md)** (`kararan-murat/index.html`).
+> Bu depoda başka oyunlar da var: **[Kıbrıs 1974](kibris-1974/README.md)** (`kibris-1974/index.html`), **[Aklanan Murat](aklanan-murat/README.md)** (`aklanan-murat/index.html`) ve **[Kararan Murat](kararan-murat/README.md)** (`kararan-murat/index.html`).
 
 ## Nasıl oynanır
 
