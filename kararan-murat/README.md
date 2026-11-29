@@ -1,0 +1,20 @@
+# Kararan Murat
+
+Bir saray oğlanının “kararış” hikâyesi: Osmanlı sarayında geçen, haritalı ve seçimli bir macera oyunu.
+Enderun'un bembeyaz yüzlü oğlanı Murat olarak Vezir Hüsrev Paşa'nın görevlerini yaparsınız;
+fermanlar, vergiler, eşkıyalar ve saray entrikaları arasında ne kadar “kararacağınıza” siz karar verirsiniz.
+Birden çok son ve bir şeref defteri vardır.
+
+## Nasıl oynanır
+
+`index.html` dosyasını bir tarayıcıda açın; kurulum ve internet gerekmez (tek bir HTML dosyası).
+
+- Haritada yolu olan yerlere tıklayarak gezin; yolculuk stamina harcar, yolda olaylar çıkabilir.
+- Saraydaki Vezir'den görev alın; altın halka görev hedefini gösterir.
+- Dövüşlerde kirli hamleler güç verir ama karanlığı artırır.
+- Skor = 10 × (100 − karanlık) + akçe.
+
+Kayıt ve “Bu cihaz” skor listesi tarayıcıda saklanır. Oyun claude.ai'de yayınlanmış
+sayfasında açıldığında “Herkes” sekmesi ortak şeref defterini gösterir.
+
+Kaynak dosya: `index_v1.html` (sürüm 1).
