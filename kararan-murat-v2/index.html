@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kararan Murat — V2</title>
+<style>
+:root{color-scheme:dark;--bg:#1b1410;--panel:#2a1f17;--ink:#f1e4c8;--muted:#b9a684;--gold:#d9a441;--red:#b23a2e;--line:#4a3826;--dk:0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,"Times New Roman",serif;
+  background:radial-gradient(ellipse at center, rgba(40,28,18,1) 0%, rgba(calc(27 - var(--dk)*20),calc(20 - var(--dk)*18),calc(16 - var(--dk)*14),1) 100%) fixed, var(--bg);transition:background 1s}
+h1{margin:0;font-size:26px;letter-spacing:2px;color:var(--gold)}
+h1 small{font-size:13px;color:var(--muted);letter-spacing:0;font-style:italic;margin-left:8px}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;max-width:1140px;margin:0 auto;padding:12px 16px}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+canvas#map{width:100%;height:auto;display:block;border:2px solid var(--line);border-radius:10px;cursor:pointer;background:#cdb383}
+#story{margin-top:12px;min-height:190px}
+#stitle{margin:0 0 6px;color:var(--gold);font-size:19px}
+#stext{line-height:1.55;font-size:15.5px}
+#stext em{color:#e8c98a}
+#stext .q{color:#f6d9a0;font-style:italic}
+#choices{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+#choices button{text-align:left;font:inherit;font-size:14.5px;color:var(--ink);background:#3a2b1f;border:1px solid #5d4630;border-radius:7px;padding:8px 11px;cursor:pointer;transition:.15s}
+#choices button:hover:not(:disabled){background:#4c3826;border-color:var(--gold)}
+#choices button:disabled{opacity:.45;cursor:not-allowed}
+#choices button.dark{border-color:#7a2a22;background:#33201a}
+#choices button.dark:hover:not(:disabled){background:#4a2219;border-color:#d14a3a}
+#side{display:flex;flex-direction:column;gap:12px}
+#pwrap{display:flex;gap:12px;align-items:center}
+canvas#portrait{width:130px;height:146px;border-radius:8px;border:2px solid var(--line);flex:none}
+#stage{font-size:20px;font-weight:bold}
+#stagedesc{font-size:13px;color:var(--muted);font-style:italic;margin-top:4px}
+.stat{margin:7px 0;font-size:14px}
+.stat .row{display:flex;justify-content:space-between}
+.bar{height:9px;background:#140e0a;border-radius:5px;overflow:hidden;margin-top:3px;border:1px solid #3d2e20}
+.bar>i{display:block;height:100%;transition:width .4s}
+#bst>i{background:linear-gradient(90deg,#4f8a3c,#8fc461)}
+#bxp>i{background:linear-gradient(90deg,#8a6a1c,var(--gold))}
+#bdk>i{background:linear-gradient(90deg,#eee,#777,#111)}
+#bdk{background:#2b2b2b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px}
+#mission h3{margin:0 0 4px;font-size:15px;color:var(--gold)}
+#mission p{margin:0;font-size:13.5px;color:var(--muted)}
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:9;pointer-events:none;align-items:center}
+.toast{background:#2a1f17ee;border:1px solid var(--gold);padding:6px 14px;border-radius:20px;font-size:14px;animation:tin .25s ease-out}
+.toast.big{font-size:18px;border-color:#d14a3a;background:#1a0d0aee;padding:10px 20px}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1}}
+#hof h3{margin:0;font-size:15px;color:var(--gold)}
+.hofhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.tabs{display:flex;gap:4px}
+.tabs button{font:inherit;font-size:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:2px 8px;cursor:pointer}
+.tabs button.on{border-color:var(--gold);color:var(--ink)}
+#board ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
+#board li{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:baseline;font-size:13.5px;padding:3px 4px;border-radius:5px}
+#board li.me{background:#3a2b1f}
+#board .rk{color:var(--muted);text-align:right}
+#board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#board .nm small{display:block;color:var(--muted);font-size:11px}
+#board .sc{color:var(--gold);font-weight:bold}
+.bnote{font-size:12px;color:var(--muted);margin:6px 0 0}
+.scorebox{display:flex;align-items:baseline;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--gold);border-radius:8px;background:#1f1610}
+.scorebox .big{font-size:34px;color:var(--gold);font-weight:bold;font-variant-numeric:tabular-nums}
+.savebox{margin-top:10px;font-size:14px}
+.savebox input{font:inherit;font-size:14px;background:#1a120c;color:var(--ink);border:1px solid #5d4630;border-radius:6px;padding:6px 8px;width:180px;max-width:100%}
+#help{font-size:12.5px;color:var(--muted);line-height:1.45}
+button.small{font:inherit;font-size:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:3px 8px;cursor:pointer}
+@media (max-width:860px){#wrap{grid-template-columns:1fr}#side{order:-1}}
+</style>
+</head>
+<body>
+<div id="toasts"></div>
+<div id="wrap">
+  <header>
+    <h1>KARARAN MURAT <small>bir saray oğlanının kararış hikâyesi</small></h1>
+    <span><span id="day"></span> &nbsp; <button class="small" id="btnNew">Yeni oyun</button></span>
+  </header>
+  <main>
+    <canvas id="map" width="760" height="500"></canvas>
+    <div id="story" class="panel">
+      <h2 id="stitle"></h2>
+      <div id="stext"></div>
+      <div id="choices"></div>
+    </div>
+  </main>
+  <aside id="side">
+    <div class="panel">
+      <div id="pwrap">
+        <canvas id="portrait" width="160" height="180"></canvas>
+        <div><div id="stage"></div><div id="stagedesc"></div></div>
+      </div>
+      <div class="stat"><div class="row"><span>Karanlık</span><span id="tdk"></span></div><div class="bar" id="bdk"><i></i></div></div>
+    </div>
+    <div class="panel">
+      <div class="grid2">
+        <div>🎖️ Seviye <b id="tlv"></b></div>
+        <div>💰 <b id="tmo"></b> akçe</div>
+        <div style="grid-column:1/-1">💪 Güç <b id="tpw"></b></div>
+      </div>
+      <div class="stat"><div class="row"><span>⚡ Stamina</span><span id="tst"></span></div><div class="bar" id="bst"><i></i></div></div>
+      <div class="stat"><div class="row"><span>⭐ Tecrübe</span><span id="txp"></span></div><div class="bar" id="bxp"><i></i></div></div>
+    </div>
+    <div class="panel" id="mission"><h3 id="mtitle"></h3><p id="mhint"></p></div>
+    <div class="panel" id="hof">
+      <div class="hofhead"><h3>🏆 Şeref Defteri</h3>
+        <div class="tabs"><button id="tabAll" class="on" hidden>Herkes</button><button id="tabLocal">Bu cihaz</button></div></div>
+      <div id="board"></div>
+      <p class="bnote">Skor = 10 × (100 − karanlık) + akçe</p>
+    </div>
+    <div class="panel" id="help">Haritada <b>yol bağlantısı olan</b> yerlere tıklayarak yolculuk et. Yolculuk stamina harcar, yolda başına her şey gelebilir. Altın halka = görev hedefi.<br>Karanlık seçimler güç verir… ama Murat'ı da yer bitirir.</div>
+  </aside>
+</div>
+
+<script>
+// ===================== yardımcılar =====================
+const $=s=>document.querySelector(s);
+const rnd=n=>1+Math.floor(Math.random()*n);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SAVE='kararan_murat_v2_save', CP='kararan_murat_v2_cp';
+
+const LOC={
+  saray:{n:'Topkapı Sarayı',x:95,y:250,i:'🕌'},
+  han:{n:'Yolgeçen Hanı',x:270,y:140,i:'🏚️'},
+  koy:{n:'Karaağaç Köyü',x:255,y:385,i:'🌾'},
+  orman:{n:'Kurtini Ormanı',x:450,y:285,i:'🌲'},
+  kale:{n:'Kızılhisar Kalesi',x:640,y:140,i:'🏰'},
+  liman:{n:'Sinop İskelesi',x:650,y:405,i:'⚓'},
+};
+const ROADS=[['saray','han'],['saray','koy'],['han','koy'],['han','kale'],['han','orman'],['koy','orman'],['orman','kale'],['orman','liman'],['koy','liman'],['kale','liman']];
+const adjacent=(a,b)=>ROADS.some(r=>(r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a));
+const travelCost=(a,b)=>Math.round(Math.hypot(LOC[a].x-LOC[b].x,LOC[a].y-LOC[b].y)/18);
+
+const STAGES=[
+  {n:'Tıfıl Murat',d:'Bembeyaz. Saf, naif; dünyayı masal sanıyor.'},
+  {n:'Kirlenen Murat',d:'Beyazına leke düştü. Dünyanın kurallarını öğreniyor.'},
+  {n:'Gri Murat',d:'Ne ak ne kara. Vicdanı artık pazarlık ediyor.'},
+  {n:'Kara Murat',d:'Gözlerinde kor. Adı fısıltıyla anılıyor.'},
+];
+const stage=(d=S.dark)=>d<25?0:d<50?1:d<75?2:3;
+const effPow=()=>S.power+stage();
+const xpNeed=()=>S.level*70;
+
+let S=null, anim=null, hover=null;
+
+function newState(){
+  return {money:20,stamina:40,maxStamina:40,power:2,xp:0,level:1,dark:0,loc:'saray',day:1,
+    m:0,step:-1,flags:{},tax:0,deeds:[],memory:{},pending:[],resolved:{},inScene:false};
+}
+function save(){ try{ localStorage.setItem(SAVE,JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const t=localStorage.getItem(SAVE); return t?JSON.parse(t):null; }catch(e){ return null; } }
+function wipe(){ try{ localStorage.removeItem(SAVE); localStorage.removeItem(CP);}catch(e){} }
+
+// ===================== stat değişimleri =====================
+function toast(t,big){
+  const el=document.createElement('div'); el.className='toast'+(big?' big':''); el.innerHTML=t;
+  $('#toasts').appendChild(el); setTimeout(()=>el.remove(),big?4200:2400);
+}
+function addMoney(n){ S.money=Math.max(0,S.money+n); if(n) toast((n>0?'+':'')+n+' akçe 💰'); }
+function addSt(n,silent){ S.stamina=clamp(S.stamina+n,0,S.maxStamina); if(n&&!silent) toast((n>0?'+':'')+n+' stamina ⚡'); }
+function addPow(n){ S.power+=n; toast('+'+n+' güç 💪'); }
+function addXP(n){
+  if(!n) return; S.xp+=n; toast('+'+n+' tecrübe ⭐');
+  while(S.xp>=xpNeed()){
+    S.xp-=xpNeed(); S.level++; S.maxStamina+=10; S.power+=1; S.stamina=S.maxStamina;
+    toast(`🎖️ SEVİYE ${S.level}! Stamina +10, Güç +1`,true);
+  }
+}
+function addDark(n){
+  const before=stage(); S.dark=clamp(S.dark+n,0,100); const after=stage();
+  if(n>0) toast(`🌑 karanlık +${n}`); else if(n<0) toast(`🕊️ karanlık ${n}`);
+  if(after>before) toast(`Murat'ın yüreğine gölge düştü… artık <b>${STAGES[after].n.toUpperCase()}</b>`,true);
+  if(after<before) toast(`Murat'ın içine biraz ışık sızdı… yeniden <b>${STAGES[after].n}</b>`,true);
+}
+const deed=t=>S.deeds.push(t);
+function rest(full,text,next){
+  S.day++; if(full) S.stamina=S.maxStamina; else addSt(Math.round(S.maxStamina*.5),true);
+  scene('💤 Uyku',text,[{t:'Uyan',go:next||locMenu}]);
+}
+
+// ===================== sahne motoru =====================
+function scene(title,html,choices,free){
+  S.inScene=!free;
+  $('#stitle').textContent=title; $('#stext').innerHTML=html;
+  const box=$('#choices'); box.innerHTML='';
+  choices.filter(c=>!c.hide).forEach(c=>{
+    const b=document.createElement('button'); b.innerHTML=c.t;
+    if(c.dark) b.className='dark';
+    let dis=c.dis;
+    if(!dis&&c.cost&&S.money<c.cost) dis='Paran yetmiyor';
+    if(!dis&&c.need&&S.stamina<c.need) dis='Çok yorgunsun';
+    if(dis){ b.disabled=true; b.innerHTML+=` <small>(${dis})</small>`; }
+    b.onclick=()=>{ c.go(); render(); };
+    box.appendChild(b);
+  });
+  render();
+}
+const back=(t='Geri')=>[{t,go:locMenu}];
+const Q=t=>`<span class="q">“${t}”</span>`;
+
+// ===================== dövüş =====================
+function bar(v,m,c){ return `<div class="bar" style="max-width:260px"><i style="width:${clamp(v/m*100,0,100)}%;background:${c}"></i></div>`; }
+function fight(en,win,lose,opts={}){
+  const e={...en,maxHp:en.maxHp||en.hp}; let log=en.intro||'';
+  const loseF=()=>{ S.stamina=0; (lose||(()=>defaultLose()))(); };
+  // mode: 0 temiz, 1 kirli (kum), 2 zehirli kılıç
+  const round=mode=>{
+    const pr=effPow()+rnd(6)+[0,3,5][mode], er=e.power+rnd(6);
+    if(mode) addDark(mode===2?4:2);
+    let pre='';
+    if(e.poison){ e.hp-=3; pre=`<span style="color:#7fc45a">Zehir ${e.name}'in damarlarında yürüyor (−3).</span> `; }
+    if(pr>=er){ const d=4+(pr-er)*2; e.hp-=d;
+      if(mode===2&&!e.poison){ e.poison=true; }
+      log=pre+`Sen <b>${pr}</b> – ${e.name} <b>${er}</b>. ${mode===1?'Gözüne kum attın, sonra ':mode===2?'Zehirli kılıcın etini yardı! ':''}Vurdun! (−${d})`; }
+    else { const d=3+(er-pr)*2; S.stamina-=d; log=pre+`Sen <b>${pr}</b> – ${e.name} <b>${er}</b>. Darbe yedin! (−${d} stamina)`; }
+    if(e.hp<=0){ addXP(e.xp||20); return win(); }
+    if(S.stamina<=0) return loseF();
+    show();
+  };
+  const show=()=>scene('⚔️ '+e.name,
+    `<div>${e.name} — güç ${e.power}</div>${bar(e.hp,e.maxHp,'#b23a2e')}
+     ${e.poison?'<div style="color:#7fc45a;font-size:13px">☠️ zehirlendi</div>':''}<div style="margin-top:8px">Murat — güç ${effPow()}</div>${bar(S.stamina,S.maxStamina,'#6aa84f')}
+     <p>${log}</p>`,[
+    {t:'🗡️ Saldır',go:()=>round(0)},
+    {t:'🩸 Kirli dövüş (gözüne kum at: +3, karanlık +2)',dark:1,go:()=>round(1)},
+    {t:`☠️ Kılıcını zehre batır, öyle saldır (+5, isabet ederse her tur −3 zehir, karanlık +4)${e.poison?' — zaten zehirli':''}`,dark:1,go:()=>round(2)},
+    {t:'🏃 Kaç',hide:opts.noFlee,go:()=>{
+      if(Math.random()<.5){ toast('Kaçtın!'); (opts.flee||locMenu)(); }
+      else { S.stamina-=4; log='Kaçamadın! Sırtına bir tekme yedin. (−4)'; if(S.stamina<=0) return loseF(); show(); }
+    }},
+  ]);
+  show();
+}
+function defaultLose(next){
+  const lost=Math.floor(S.money/2); S.money-=lost; S.stamina=Math.max(8,Math.floor(S.maxStamina*.25)); S.day++;
+  scene('😵 Bayıldın',`Gözlerini açtığında başın zonkluyor, ağzında toprak tadı. Kesen hafiflemiş: <b>${lost} akçe</b> gitmiş.`,[{t:'Toparlan',go:next||locMenu}]);
+}
+
+// ===================== görevler =====================
+const MISSIONS=[
+  {title:'Padişahın Fermanı',minLv:1,
+    brief:()=>`Vezir Hüsrev Paşa, ipek yastıklara gömülmüş, sana mühürlü bir ferman uzatır:<br>${Q('Bu fermanı Kızılhisar Kalesi dizdarına götüreceksin. Mührü kırılmayacak! Yolun Yolgeçen Hanı\'ndan geçer, orada bir gece kal.')}<br>Eline 10 akçe yol harçlığı tutuşturur.`,
+    onAccept:()=>addMoney(10),
+    steps:[{loc:'han',hint:`Yolgeçen Hanı'na uğra`,ev:'m1_han'},{loc:'kale',hint:`Fermanı Kızılhisar Kalesi'ne götür`,ev:'m1_kale'}]},
+  {title:'Köyün Öşrü',minLv:1,
+    brief:()=>`${Q('Karaağaç köyü bu yıl öşrünü ödemedi. Git, 60 akçe topla getir. Nasıl toplayacağın seni ilgilendirir.')}`,
+    steps:[{loc:'koy',hint:`Karaağaç Köyü'nden vergi topla`,ev:'m2_koy'},{loc:'saray',hint:`Vergiyi Vezir'e teslim et`,ev:'m2_saray'}]},
+  {title:'Deli Hasan',minLv:2,
+    brief:()=>`${Q('Kurtini Ormanı\'nda Deli Hasan denen bir eşkıya kervanları soyuyor. Ya kendisini getir ya kellesini.')}`,
+    steps:[{loc:'orman',hint:`Kurtini Ormanı'nda Deli Hasan'ı bul`,ev:'m3_orman'},{loc:'saray',hint:`Vezir'e haber ver`,ev:'m3_saray'}]},
+  {title:'Kâtibin Dili',minLv:3,
+    brief:()=>`Vezir sesini alçaltır:<br>${Q('Sinop İskelesi\'nde Kâtip Selim diye biri var. Çok konuşuyor. Bir daha konuşmasın… Anladın mı beni, Murat?')}`,
+    steps:[{loc:'liman',hint:`Sinop İskelesi'nde Kâtip Selim'i bul`,ev:'m4_liman'},{loc:'saray',hint:`Vezir'e dön`,ev:'m4_saray'}]},
+  {title:'Son Gece',minLv:4,
+    brief:()=>`${Q('Bu gece büyük iş var. Gece yarısı gizli odama gel.')}`,
+    steps:[{loc:'saray',hint:`Gece yarısı Vezir'in gizli odası`,ev:'m5_final'}]},
+];
+const curStep=()=>{ const M=MISSIONS[S.m]; return M&&S.step>=0?M.steps[S.step]:null; };
+function doneStep(){
+  const M=MISSIONS[S.m]; S.step++;
+  if(S.step>=M.steps.length){ S.m++; S.step=-1; toast(`✅ Görev tamam: ${M.title}`,true); }
+}
+function runStep(){ const st=curStep(); if(st) EV[st.ev](); }
+
+function vezir(){
+  const M=MISSIONS[S.m];
+  if(S.flags.saraySuphe&&!S.flags.supheUyarildi){S.flags.supheUyarildi=true;return scene('Vezir Hüsrev Paşa',Q('Köylüler senden şikâyetçi. Bir daha adımı karıştırma.'),back());}
+  if(!M) return scene('Vezir Hüsrev Paşa','Vezirin odası boş.',back());
+  if(S.step>=0) return scene('Vezir Hüsrev Paşa',`Vezir kaşlarını çatar: ${Q('Ne dikiliyorsun burada? '+curStep().hint+'!')}`,back());
+  if(S.level<M.minLv) return scene('Vezir Hüsrev Paşa',`Vezir seni süzer: ${Q('Daha ağzın süt kokuyor. Biraz pişince gel.')}<br><small>(Bu görev için seviye ${M.minLv} gerekli. Talimhanede çalış, iş yap, yolda maceraya atıl.)</small>`,back());
+  scene(`📜 Görev: ${M.title}`,M.brief(),[
+    {t:'✅ Emredersiniz paşam',go:()=>{ S.step=0; M.onAccept&&M.onAccept(); if(M.steps[0].loc===S.loc) runStep(); else locMenu(); }},
+    {t:'Sonra',go:locMenu},
+  ]);
+}
+
+// ===================== görev olayları =====================
+const EV={
+  m1_han(){
+    scene('🏚️ Yolgeçen Hanı',`Han, is ve şarap kokuyor. Hancı Kel Yusuf göbeğini kaşıyarak seni tepeden tırnağa süzer:<br>${Q('Saray kuzusu! Bir gece 25 akçe, çorba ayrı.')}<br>Kesende ${S.money} akçe var.`,[
+      {t:'🤝 Pazarlık et',go:()=>{
+        if(Math.random()<.5+S.level*.05){ scene('🏚️ Pazarlık',`${Q('Peki peki, 10 akçe olsun. Yüzün masum, kıyamadım.')}`,[{t:'Öde (10 akçe)',cost:10,go:()=>{addMoney(-10);S.stamina=S.maxStamina;EV.m1_leyla();}},{t:'Ahırda yat',go:()=>{addSt(Math.round(S.maxStamina*.5));EV.m1_leyla();}}]); }
+        else scene('🏚️ Pazarlık',`Kel Yusuf kahkahayı basar: ${Q('Pazarlık edeceksen ahıra git!')}`,[{t:'Ahırda yat (bedava)',go:()=>{addSt(Math.round(S.maxStamina*.5));EV.m1_leyla();}},{t:'👊 Bu adamın burnunu kır',dark:1,go:EV.m1_dov}]);
+      }},
+      {t:'💰 Öde (25 akçe)',cost:25,go:()=>{addMoney(-25);S.stamina=S.maxStamina;EV.m1_leyla();}},
+      {t:'🐴 Ahırda yat (bedava, yarım dinlenme)',go:()=>{addSt(Math.round(S.maxStamina*.5));EV.m1_leyla();}},
+      {t:'👊 Hancıyı döv',dark:1,go:EV.m1_dov},
+    ]);
+  },
+  m1_dov(){
+    fight({name:'Kel Yusuf',power:3,hp:12,xp:20,intro:'Hancı oklavayı kaptı!'},()=>{
+      S.flags.hanciDovuldu=true; remember('yusuf',2,1); addDark(10); addMoney(15); S.stamina=S.maxStamina; deed('Hancı Kel Yusuf\'u dövdü, çekmecesini boşalttı');
+      scene('🏚️ Hancı yerde',`Kel Yusuf burnunu tutarak inliyor. Çekmeceden 15 akçe aldın, en iyi odaya kuruldun.<br><em>İlk kez şiddetin işe yaradığını gördün. Bu duygu… hoşuna gitti mi?</em>`,[{t:'Gece olsun',go:EV.m1_leyla}]);
+    },()=>{ scene('🏚️ Kapı dışarı',`Kel Yusuf ve ahçısı seni kapının önüne attı. Çamurda uyudun.`,[{t:'Kalk',go:()=>{S.stamina=Math.round(S.maxStamina*.3);EV.m1_leyla();}}]); },{noFlee:true});
+  },
+  m1_leyla(){
+    if(S.flags.hanciDovuldu){
+      return scene('🌙 Leyla',`Gece, hancının kızı Leyla kapında belirir. Gözleri ateş saçıyor:<br>${Q('Babamı dövdün! Saraylılar hep böyle mi?')}`,[
+        {t:'🙏 Özür dile',go:()=>{addDark(-3);S.flags.leylaAffetti=true;deed('Leyla\'dan özür diledi');scene('🌙 Leyla',`${Q('Özrün babamın burnunu düzeltmez.')} der ama sesi biraz yumuşar. ${Q('Ormana gidersen dikkat et; Deli Hasan\'ın adamları her yerde.')}`,[{t:'Sabah ol',go:()=>{S.flags.leylaUyardi=true;S.day++;doneStep();locMenu();}}]);}},
+        {t:'🤷 Omuz silk',dark:1,go:()=>{addDark(3);scene('🌙 Leyla',`Leyla yere tükürür ve gider. İçinde bir şey sızlar, sonra susar.`,[{t:'Sabah ol',go:()=>{S.day++;doneStep();locMenu();}}]);}},
+      ]);
+    }
+    scene('🌙 Leyla',`Gece. Hancının kızı Leyla elinde bir testi suyla gelir. Kara gözlü, hazırcevap.<br>${Q('Sen de mi saraylısın? Hiç saraylıya benzemiyorsun. Fazla… temizsin.')}`,[
+      {t:'💬 Sohbet et',go:()=>{addXP(10);S.flags.leylaUyardi=true;S.flags.leylaDost=true;remember('leyla',0,4);
+        scene('🌙 Leyla',`Sabaha kadar konuştunuz. Leyla sana yolları, eşkıyaları anlattı: ${Q('Ormana gidersen Deli Hasan\'a önden saldırma. Pusu kur, o hep kütüğün başında oturur.')}`,[{t:'Sabah ol',go:()=>{S.day++;doneStep();locMenu();}}]);}},
+      {t:'❤️ Gönlünü çal',go:()=>{addXP(15);addDark(3);S.flags.leyla=true;remember('leyla',0,4);S.flags.leylaUyardi=true;S.stamina=S.maxStamina;deed('Leyla ile bir gece geçirdi');
+        scene('🌙 Leyla',`Leyla gülümser, mumu üfler…<br><br>Sabah, sen uyanmadan kalkmış. Yastıkta bir not: ${Q('Ormanda dikkat et. Deli Hasan pusuya düşer ama yüz yüze yenilmez.')}<br><em>Tıfıl Murat bir şey öğrendi: yasak olan tatlıdır.</em>`,[{t:'Yola koyul',go:()=>{S.day++;doneStep();locMenu();}}]);}},
+      {t:'😳 Kızarıp uzak dur',go:()=>{addDark(-2);scene('🌙 Leyla',`Kekeleyip teşekkür ettin. Leyla kıkırdayıp gitti. ${Q('Ne tatlı!')}`,[{t:'Sabah ol',go:()=>{S.day++;doneStep();locMenu();}}]);}},
+    ]);
+  },
+  m1_kale(){
+    scene('🏰 Kızılhisar Kalesi',`Kale kapısındasın. Ferman koynunda yanıyor sanki. Mühür sağlam… ama merak içini kemiriyor. Ya içinde ne yazıyor?`,[
+      {t:'📜 Mühürlü teslim et',go:()=>{addMoney(30);addXP(50);
+        scene('🏰 Dizdar Ali Ağa',`Dizdar fermanı okur, yüzü kireç gibi olur ama sana bir şey belli etmez. 30 akçe bahşiş verip seni yollar.<br><em>Ertesi gün kale burçlarında bir kelle sallanıyordu. Bilmemek… huzurdu.</em>`,[{t:'Saraya dönmeli',go:()=>{doneStep();locMenu();}}]);}},
+      {t:'🔓 Mührü kır, oku',dark:1,go:()=>{addDark(5);
+        scene('🔓 Ferman',`Titrek ellerle mührü kırarsın:<br><em>“Kızılhisar dizdarı Ali Ağa’nın, hazineye ihanetinden ötürü, işbu fermanı getirenin gözü önünde kellesi alına.”</em><br><br>Taşıdığın şey bir mektup değil, bir ölümmüş.`,[
+          {t:'Yine de teslim et',go:()=>{addDark(5);addMoney(40);addXP(60);deed('Ali Ağa\'nın idam fermanını bile bile teslim etti');
+            scene('🏰 İnfaz',`Cellat geldi. Sen izledin. Yeni dizdar sana 40 akçe verdi ve ${Q('Sende iş var delikanlı')} dedi.`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);}},
+          {t:'🕊️ Dizdarı uyar',go:()=>{addMoney(60);addXP(60);addDark(-3);S.flags.hain=true;remember('ali',2,1);deed('Ali Ağa\'yı uyardı, kaçmasına yardım etti');
+            scene('🏰 Kaçış',`Ali Ağa gözyaşlarıyla sana 60 akçe verdi ve gece kaleden kaçtı. ${Q('Bir gün bu iyiliğin karşılığını alacaksın.')}<br>Vezir'e “ben vardığımda kaçmıştı” diyeceksin.`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);}},
+          {t:'😈 Dizdara şantaj yap',dark:1,go:()=>{
+            scene('🏰 Şantaj',`${Q('Ağam, bu fermanı teslim etmeyebilirim… bir bedeli varsa.')}<br>Ali Ağa 120 akçelik keseyi fırlatır. Sonra kılıcını çeker: ${Q('Ama sen de konuşmayacaksın!')}`,[{t:'⚔️ Dövüş',go:()=>fight({name:'Dizdar Ali Ağa',power:4,hp:18,xp:40},()=>{
+              addMoney(120);addXP(40);addDark(20);remember('aliIntikam',3,2);deed('Dizdara şantaj yapıp parasını aldı');
+              scene('🏰 Kanlı kese',`Ali Ağa yerde. Kese senin. Fermanı yeni dizdara teslim ettin, hiçbir şey olmamış gibi.<br><em>Ellerin titremiyor. Bu seni korkutmalı mı?</em>`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);
+            },()=>defaultLose(),{noFlee:true})}]);
+          }},
+        ]);
+      }},
+    ]);
+  },
+  m2_koy(){
+    scene('🌾 Karaağaç Köyü',`Muhtar Hacı Veli, yırtık şalvarıyla karşına dikilir:<br>${Q('Evladım, kuraklık oldu, çekirge geldi. Köyde topu topu 30 akçe var. Gerisi çocukların ekmeği.')}<br>Arkada sıska çocuklar seni izliyor.`,[
+      {t:'💸 30\'u al, gerisini kendi cebinden tamamla (30 akçe)',cost:30,go:()=>{addMoney(-30);S.tax=60;remember('koyIyilik',2,2);addDark(-6);addXP(30);deed('Köyün vergisini kendi cebinden ödedi');
+        scene('🌾 Dualar',`Köylüler ellerini açıp sana dua etti. Kesen hafif, yüreğin hafif.`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);}},
+      {t:'📜 30\'u al, Vezir\'e dürüstçe anlat',go:()=>{S.tax=30;remember('koyIyilik',2,2);addXP(20);
+        scene('🌾 Köy',`Muhtar elini öptü. ${Q('Allah razı olsun.')}`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);}},
+      {t:'🔨 Ambarı zorla aç',dark:1,go:()=>{
+        scene('🌾 Ambar',`Ambarın önüne kalın kollu bir delikanlı dikilir: ${Q('Bu ambara giren benim cesedimi çiğner!')}`,[{t:'⚔️ Dövüş',go:()=>fight({name:'Köylü Osman',power:3,hp:14,xp:25},()=>{
+          S.tax=60;remember('koyZulum',2,2);addDark(10);deed('Kıtlıktaki köyün ambarını zorla açtı');
+          scene('🌾 Ambar',`Osman yerde inlerken ambardaki tahılı sattırıp 60 akçeyi denkleştirdin. Bir kadın arkandan beddua etti.`,[
+            {t:'Saraya dön',go:()=>{doneStep();locMenu();}},
+            {t:'😈 Fazlasını da al, cebe at (+40 akçe)',dark:1,go:()=>{addMoney(40);addDark(15);S.flags.yagma=true;deed('Köyü yağmalayıp fazlasını cebe attı');
+              scene('🌾 Yağma',`Tavukları, bakır kazanları, gelin sandıklarını… hepsini sattın. Köyden çıkarken kimse başını kaldırmadı.`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);}},
+          ]);
+        },()=>defaultLose(),{noFlee:true})}]);
+      }},
+    ]);
+  },
+  m2_saray(){
+    if(S.tax>=60){
+      addMoney(35);addXP(60);
+      scene('🕌 Vezir',`Vezir akçeleri sayar, gözleri parlar. ${Q('Aferin! Bak işte, bu iş böyle yapılır.')} ${S.flags.yagma?Q('Köyden çığlıklar geliyormuş… umurumda değil. Sende cevher var.'):''}<br>Sana 35 akçe ödül verir.`,back('Çekil'));
+    } else {
+      addMoney(10);addXP(40);
+      scene('🕌 Vezir',`${Q('Otuz mu?! Köylüye acıyan, devlete acımamış olur!')} Vezir sana 10 akçe fırlatır.<br><em>İyilik bu sarayda para etmiyor galiba.</em>`,back('Çekil'));
+    }
+    doneStep();
+  },
+  m3_orman(){
+    scene('🌲 Kurtini Ormanı',`Ağaçların arasından bir ıslık… Deli Hasan, kocaman bıyıklı bir dev, kütüğün başında oturmuş seni bekliyor:<br>${Q('Saray kuzusu! Hüsrev mi gönderdi seni?')}`,[
+      {t:'🪤 Leyla\'nın sözünü hatırla: pusu kur',hide:!S.flags.leylaUyardi,go:()=>EV.m3_fight(15)},
+      {t:'⚔️ Meydan oku',go:()=>EV.m3_fight(0)},
+      {t:'👂 Dinle',go:()=>{S.flags.vezirKirli=true;
+        scene('🌲 Deli Hasan',`${Q('Bilmez misin? Hüsrev Paşa\'nın kendisi benden haraç alır! Soyduğum kervanların yarısı onun kesesine gider. Şimdi beni ortadan kaldırıp izini silmek istiyor. Gel bize katıl, aslanım; dağda kimse kimsenin kulu değil.')}`,[
+          {t:'🐺 Katıl (+60 akçe)',dark:1,go:()=>{addMoney(60);addDark(20);addXP(60);S.flags.hasanDost=true;remember('hasan',2,3);S.flags.hasan='dost';deed('Eşkıya Deli Hasan ile kan kardeşi oldu');
+            scene('🌲 Kan kardeşliği',`Avuçlarınızı kestiniz, kanınızı karıştırdınız. Hasan sana payını verdi. ${Q('Saraya git, Hasan öldü de. Sonra gerisini konuşuruz.')}`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);}},
+          {t:'⚔️ Yalan! Dövüş',go:()=>EV.m3_fight(0)},
+        ]);
+      }},
+    ]);
+  },
+  m3_fight(ambush){
+    fight({name:'Deli Hasan',power:ambush?5:7,hp:32-ambush,maxHp:32,xp:50,intro:ambush?'Arkadan saldırdın! Hasan yaralı ve şaşkın: canı yarıya indi, gücü 7\'den 5\'e düştü.':''},()=>{
+      scene('🌲 Hasan yerde',`Dev adam diz çöktü, nefes nefese: ${Q('Vur hadi. Ama bil ki Hüsrev seni de bir gün böyle harcayacak.')}`,[
+        {t:'⛓️ Bağla, saraya götür',go:()=>{addDark(-5);S.flags.hasan='esir';S.flags.vezirKirli=true;deed('Deli Hasan\'ı canlı yakaladı');doneStep();locMenu();}},
+        {t:'🗡️ Kellesini kes',dark:1,go:()=>{addDark(15);S.flags.hasan='olu';deed('Deli Hasan\'ın kellesini kesti');doneStep();locMenu();}},
+        {t:'💀 Kellesini kes, hazinesini cebe at (+80 akçe)',dark:1,go:()=>{addDark(25);addMoney(80);S.flags.hasan='olu';deed('Deli Hasan\'ı öldürüp hazinesini çaldı');doneStep();locMenu();}},
+      ]);
+    },()=>defaultLose(),{});
+  },
+  m3_saray(){
+    const h=S.flags.hasan;
+    if(h==='esir'){ addMoney(60);addXP(100);
+      scene('🕌 Vezir',`Hasan'ı zindana attırdın. Zincirlerini şakırdatırken bağırıyordu: ${Q('HÜSREV! Bana verdiğin sözler ne oldu?!')}<br>Vezir'in yüzü bir an seğirdi. Hasan'ın kellesi o gece, sorgusuz alındı.<br>Sana 60 akçe verdi. <em>Bir şeyler kokuyor.</em>`,back('Çekil')); }
+    else if(h==='olu'){ addMoney(70);addXP(100);
+      scene('🕌 Vezir',`Kelleyi Vezir'in ayaklarına bıraktın. Gülümsedi; rahatlamış gibiydi. ${Q('Ne güzel… artık konuşmaz.')}<br>70 akçe ödül.`,back('Çekil')); }
+    else { addMoney(70);addXP(100);addDark(5);
+      scene('🕌 Vezir',`${Q('Hasan öldü paşam, cesedini kurtlar yedi.')} Yalan dilinden yağ gibi aktı. Vezir 70 akçe verdi.<br><em>Yalan söylemek ilk seferinde zordu. Artık değil.</em>`,back('Çekil')); }
+    doneStep();
+  },
+  m4_liman(){
+    scene('⚓ Sinop İskelesi',`İskelede kambur, gözlüklü bir adam. Koltuğunun altında deri bir defter. Seni görünce geriler:<br>${Q('Seni Hüsrev gönderdi, değil mi? Dinle! Vezir hazineden on bin altın çaldı. Hepsi bu defterde, tek tek! Bu Padişah\'a ulaşmalı!')}`,[
+      {t:'🗡️ Emri yerine getir',dark:1,go:()=>{addDark(25);S.flags.selim='olu';addXP(40);deed('Kâtip Selim\'i Vezir\'in emriyle öldürdü');
+        scene('⚓ Sessizlik',`İş bir anda bitti. Kâtip Selim artık konuşmayacak. Defter ayaklarının dibinde, kanlı.`,[
+          {t:'📕 Defteri sakla',go:()=>{S.flags.defter=true;doneStep();locMenu();}},
+          {t:'🌊 Defteri denize at',go:()=>{doneStep();locMenu();}},
+        ]);}},
+      {t:'🕊️ Kaç Selim! Defteri bana bırak',go:()=>{addDark(-5);S.flags.defter=true;S.flags.selim='kacti';remember('selimTanik',0,4);addXP(40);deed('Kâtip Selim\'in kaçmasına izin verdi');
+        scene('⚓ Kaçış',`Selim bir balıkçı teknesine atladı. ${Q('Allah seni korusun evlat. O defter Vezir\'in ölüm fermanıdır, iyi sakla!')}`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);}},
+      {t:'💰 Sus payı al, sal gitsin (+50 akçe)',dark:1,go:()=>{addMoney(50);addDark(10);S.flags.selim='kacti';remember('selimSuret',0,4);addXP(30);deed('Kâtip Selim\'den rüşvet aldı');
+        scene('⚓ Pazarlık',`Selim kesesini boşalttı ve defteriyle birlikte gemiye bindi. Herkes kazandı. Değil mi?`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);}},
+    ]);
+  },
+  m4_saray(){
+    if(S.flags.selim==='olu'){ addMoney(80);addXP(120);doneStep();
+      return scene('🕌 Vezir',`${Q('Hallettin mi?')} Başınla onaylarsın. Vezir sırtını sıvazlar: ${Q('Aslanım benim! Seni kendi oğlum gibi seviyorum.')}<br>80 akçe ödül.`,back('Çekil')); }
+    scene('🕌 Vezir',`${Q('Hallettin mi, Murat?')}`,[
+      {t:'🤥 Yalan söyle: “Denize gömdüm paşam”',dark:1,go:()=>{addDark(5);addMoney(80);addXP(120);doneStep();
+        scene('🕌 Vezir',`Vezir gülümser, 80 akçe verir. Gözlerini gözlerinden ayırmadan.`,back('Çekil'));}},
+      {t:'😐 Doğruyu söyle',go:()=>{S.flags.vezirDusman=true;addXP(120);S.stamina=Math.max(1,S.stamina-20);doneStep();
+        scene('🕌 Falaka',`Vezir sakin sakin ${Q('Falakaya yatırın')} der. Ayak tabanların hâlâ yanıyor. (−20 stamina)<br>${Q('Bir daha emrimi ikiletirsen, kelleni ikiletirim.')}`,back('Topallayarak çık'));}},
+    ]);
+  },
+  m5_final(){
+    try{ localStorage.setItem(CP,JSON.stringify(S)); }catch(e){}
+    scene('🌑 Son Gece',`Gece yarısı. Mumlar titriyor. Vezir Hüsrev Paşa fısıldar:<br>${Q('Bu gece Padişah\'ı tahtından indiriyoruz. Harem kapısını sen tutacaksın. Sabah olunca seni Kızılhisar\'a paşa yaparım.')}<br>${S.flags.vezirDusman?'<em>Gözlerinin içine bakıyor. Bu gece ya ortak olacaksın ya ceset.</em>':''}`,[
+      {t:'📕 Kâtip Selim\'in defterini Padişah\'a götür',hide:!S.flags.defter,go:()=>{
+        scene('🌑 Koridor',`Defteri koynuna sokup Padişah'ın dairesine koşarsın. Vezir'in zorbaları yolunu keser!${muttefikler().length?'<br><em>'+muttefikler().join('. ')+'.</em>':''}`,[{t:'⚔️ Yolunu aç',go:()=>fight({name:'Vezir\'in Zorbaları',power:8-muttefikler().length,hp:36,xp:80,intro:muttefikler().length?'Zorbalar tedirgin: güçleri '+(8-muttefikler().length)+'.':''},()=>ending(S.dark<50?'ak':'gri_kahraman'),()=>ending('olum'),{noFlee:true})}]);
+      }},
+      {t:'⚖️ Vezir\'i Padişah\'a ihbar et (kanıtın yok)',hide:!!S.flags.defter,go:()=>ending('zindan')},
+      {t:'🗡️ Vezir\'e katıl',dark:1,go:()=>{addDark(10);
+        scene('🌑 Harem Kapısı',`Kılıcını çekip harem kapısına dikilirsin. Karşında Bostancıbaşı ve adamları.`,[{t:'⚔️ Dövüş',go:()=>fight({name:'Bostancıbaşı',power:9,hp:34,xp:80},()=>{
+          scene('🌑 Şafak',`Padişah tahttan indirildi. Vezir kan içindeki salonda kahkaha atıyor, sırtı sana dönük…<br><em>Sırtı… sana dönük.</em>`,[
+            {t:'🖤 Vezir\'i de öldür. Tahtın gölgesi sen ol.',dark:1,dis:S.dark<75?'Yüreğin buna yetecek kadar kararmadı':null,go:()=>ending('kara')},
+            {t:'🙇 Vezir\'in önünde eğil',go:()=>ending('kopek')},
+          ]);
+        },()=>ending('olum'),{noFlee:true})}]);
+      }},
+      {t:'🤝 Ali Ağa’nın adamlarıyla Padişah’a ulaş',hide:!S.flags.aliDestek||!S.flags.defter,go:()=>fight({name:'Vezir\'in Zorbaları',power:Math.max(3,5-muttefikler().length),hp:18,maxHp:36,xp:60,intro:'Ali Ağa’nın adamları yanında; zorbaların yarısı ilk hamlede dağıldı.'},()=>ending(S.dark<50?'ak':'gri_kahraman'),()=>ending('olum'),{noFlee:true})},
+      {t:'🐺 Hasan’ın adamlarıyla saraydan kaç',hide:!S.flags.hasanDestek,go:()=>ending('hasan_yoldas')},
+      {t:'🌙 Her şeyi bırak, Leyla’ya git',hide:!S.flags.leylaBekliyor,go:()=>ending('leyla')},
+      {t:'🐺 Hepsini bırak, dağa çık',go:()=>ending('dag')},
+    ]);
+  },
+};
+
+// ===================== sonlar =====================
+// ===================== skor & şeref defteri =====================
+const NICK='kararan_murat_nick', LOCAL='kararan_murat_v2_scores';
+const calcScore=()=>10*(100-S.dark)+S.money;
+const escapeHtml=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getNick(){ try{ return localStorage.getItem(NICK)||''; }catch(e){ return ''; } }
+function localScores(){ try{ return JSON.parse(localStorage.getItem(LOCAL))||[]; }catch(e){ return []; } }
+function addLocalScore(r){ const l=localScores(); l.push(r); l.sort((a,b)=>b.score-a.score); try{ localStorage.setItem(LOCAL,JSON.stringify(l.slice(0,10))); }catch(e){} renderBoard(); }
+// ortak liste (yayınlanan sayfada): her oyuncunun en iyi skoru scores/<kendi id'si>
+const HS={db:null,uid:null,rows:null,canWrite:true};
+async function initShared(){
+  if(!window.claude||!window.claude.use) return;
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db) return;
+    HS.db=db; boardTab='all'; HS.uid=user?await user.id():null;
+    if(user){ const c=await user.can('data.write'); if(c===false) HS.canWrite=false; }
+    db.collection('scores').orderBy('score','desc').limit(20).onSnapshot(
+      snap=>{ HS.rows=snap.docs.map(d=>({id:d.id,...d.data()})); renderBoard(); },
+      ()=>{ HS.db=null; renderBoard(); });
+    renderBoard();
+  }catch(e){}
+}
+async function submitShared(r){
+  if(!HS.db||!HS.uid||!HS.canWrite) return;
+  try{
+    const ref=HS.db.doc('scores/'+HS.uid), cur=await ref.get();
+    if(cur.exists&&(cur.data().score||0)>=r.score) return;
+    await ref.set(r);
+  }catch(e){ HS.canWrite=false; renderBoard(); }
+}
+let boardTab='all';
+function renderBoard(){
+  const el=$('#board'); if(!el) return;
+  const shared=!!HS.db; if(!shared) boardTab='local';
+  const rows=boardTab==='all'?(HS.rows||[]):localScores();
+  $('#tabAll').hidden=!shared;
+  $('#tabAll').classList.toggle('on',boardTab==='all'); $('#tabLocal').classList.toggle('on',boardTab==='local');
+  let note='';
+  if(boardTab==='all'&&!HS.canWrite) note='<p class="bnote">Bu listeye yazmak için sayfanın sahibi sana “Contributor” yetkisi vermeli. Skorların yine de “Bu cihaz” listesine yazılır.</p>';
+  el.innerHTML=(rows.length?`<ol>${rows.map((r,i)=>`<li class="${HS.uid&&r.id===HS.uid?'me':''}"><span class="rk">${i+1}</span><span class="nm">${escapeHtml(r.nick||'İsimsiz')}<small>${escapeHtml(r.ending||'')} · ${escapeHtml(r.stage||'')}</small></span><span class="sc">${r.score}</span></li>`).join('')}</ol>`
+    :`<p class="bnote">${boardTab==='all'&&HS.rows===null?'Yükleniyor…':'Henüz kimse oyunu bitirmedi. İlk sen ol.'}</p>`)+note;
+}
+
+function ending(k){
+  const E={
+    ak:{t:'AK MURAT',x:`Defter Padişah'ın önünde açıldı. Hüsrev Paşa'nın kellesi Bab-ı Hümayun'da sallandı. Murat bir kahraman olarak anıldı. Yolgeçen Hanı'nda Leyla bu hikâyeyi her akşam anlattı.<br><em>Kirlendi ama kararmadı. Bu dünyada az bulunur.</em>`},
+    gri_kahraman:{t:'GRİ PAŞA',x:`Vezir düştü, Murat paşa oldu. Halk ona kahraman dedi. Ama geceleri, Selim'in, Hasan'ın, köylülerin yüzleri gelip yatağının başında durdu.<br><em>Doğru şeyi yaptı. Ama çok geç, ve çok kirli ellerle.</em>`},
+    zindan:{t:'ZİNDAN',x:`Padişah sana değil, otuz yıllık vezirine inandı. Yedikule'nin rutubetli bir hücresinde, duvara çentik atarak günleri sayıyorsun.<br><em>Kanıtsız doğru, bu sarayda yalandan da beter.</em>`},
+    kara:{t:'KARA MURAT',x:`Hançer Vezir'in sırtına girdi. ${Q('Sen… benim oğlum gibiydin…')} ${Q('Öyleydim, paşam. Bana her şeyi sen öğrettin.')}<br>Yeni padişah bir çocuk. Asıl hükmeden, kimsenin adını yüksek sesle söylemeye cesaret edemediği adam: <b>Kara Murat</b>.<br><em>Bir zamanlar bembeyaz bir saray oğlanı vardı. Kimse artık onu hatırlamıyor.</em>`},
+    kopek:{t:'VEZİRİN KÖPEĞİ',x:`Vezir sözünü tuttu: seni Kızılhisar'a paşa yaptı. Üç ay sonra da başka bir tıfıl oğlanın eline senin idam fermanını verdi. Mühürlü.<br><em>Mührü kırar mı acaba?</em>`},
+    hasan_yoldas:{t:'HASAN’IN YOLDAŞI',x:`Hasan’ın adamları seni gece saraydan kaçırdı. Kurtini’de Hasan seni kucakladı: ${Q('Söz verdin, sözünü tuttun. Bundan böyle bu dağların yarısı senin.')} Kervanları soydunuz ama köylülere dokunmadınız; türkülerde adın Hasan’ınkinin yanında geçti.<br><em>Yasanın dışında, ama sözün içinde.</em>`},
+    leyla:{t:'HANDAKİ MURAT',x:`O gece saraydan sıvıştın ve şafak sökerken Yolgeçen Hanı’nın kapısını çaldın. Leyla kapıyı açtı, bir şey sormadı. Yıllar sonra kızgın sobanın başında iki kişi, eski bir saray oğlanının hikâyesini gülerek anlatır oldu.<br><em>Ne paşa oldu ne kahraman. Ama kendisi olarak kaldı.</em>`},
+    dag:{t:'DAĞLARIN MURAT\'I',x:`Gece saraydan sıvıştın. ${S.flags.hasanKirgin?'Kurtini’de Hasan’ın adamları yolunu kesti: “Borcun yok demiştin, kardeşim.” Dağlarda tek başına kaldın.':S.flags.hasanDost?'Kurtini Ormanı\'nda Deli Hasan kollarını açtı: “Hoş geldin kardeşim!”':'Dağlarda tek başına bir efsane oldun.'} Zenginden aldın, kime verdiğini kimse bilmedi.<br><em>Ne ak ne kara. Özgür.</em>`},
+    olum:{t:'SON',x:`Murat'ın hikâyesi bir saray koridorunda, soğuk mermerin üstünde bitti.`},
+  }[k];
+  if(k!=='olum') wipe(); else try{localStorage.removeItem(SAVE);}catch(e){}
+  const score=calcScore(), run={score,ending:E.t,stage:STAGES[stage()].n,dark:S.dark,money:S.money,day:S.day,level:S.level,at:Date.now()};
+  let saved=false;
+  const saveRun=()=>{ if(saved) return; saved=true; const nick=(($('#nick')||{}).value||'').trim().slice(0,20)||'İsimsiz Murat';
+    try{ localStorage.setItem(NICK,nick); }catch(e){}
+    run.nick=nick; addLocalScore(run); submitShared(run); toast('🏆 Skor Şeref Defteri\'ne yazıldı',true);
+    $('#savebox').innerHTML=`<b>${escapeHtml(nick)}</b> — ${score} puan kaydedildi.`; };
+  const deeds=S.deeds.length?`<ul>${S.deeds.map(d=>`<li>${d}</li>`).join('')}</ul>`:'<p>Kayda değer bir günahı yok.</p>';
+  scene(`🏁 ${E.t}`,`${E.x}<hr style="border-color:#4a3826"><b>${STAGES[stage()].n}</b> — ${S.day}. gün, seviye ${S.level}, karanlık ${S.dark}, ${S.money} akçe.<br><b>Murat'ın defteri:</b>${deeds}
+    <div class="scorebox"><div class="big">${score}</div><div>puan <small>= 10 × (100 − ${S.dark} karanlık) + ${S.money} akçe</small></div></div>
+    ${k==='olum'?'<p><small>Ölüm skoru deftere yazılmaz. Son geceyi tekrar dene.</small></p>':`<div id="savebox" class="savebox"><label for="nick">Adın:</label> <input id="nick" maxlength="20" value="${escapeHtml(getNick())}" placeholder="Takma ad"></div>`}`,[
+    {t:'🏆 Skoru Şeref Defteri\'ne yaz',hide:k==='olum',go:saveRun},
+    {t:'🔁 Son geceyi tekrar dene',hide:k!=='olum',go:()=>{ try{ S=JSON.parse(localStorage.getItem(CP)); }catch(e){} runStep(); }},
+    {t:'🔄 Yeniden başla',go:newGame},
+  ]);
+}
+
+// ===================== yol olayları =====================
+const ENC=[
+  {w:3,f:next=>{const e={name:'Yol Eşkıyaları',power:2+S.level,hp:10+S.level*4,xp:30};
+    scene('🗡️ Pusu!',`Çalıların arasından üç eşkıya fırladı! ${Q('Keseyi bırak, canını al!')}`,[
+      {t:'⚔️ Dövüş',go:()=>fight(e,()=>{const l=5+rnd(10);addMoney(l);scene('🗡️ Zafer',`Eşkıyalar tabanları yağladı. Yerde ${l} akçe kaldı.`,[{t:'Yola devam',go:next}]);},()=>defaultLose(next),{flee:next})},
+      {t:`💰 Kesenin yarısını ver (${Math.ceil(S.money/2)} akçe)`,go:()=>{addMoney(-Math.ceil(S.money/2));next();}},
+      {t:'🏃 Kaç (−8 stamina)',go:()=>{addSt(-8);if(Math.random()<.6){toast('Kurtuldun!');next();}else fight(e,()=>{scene('🗡️ Zafer','Eşkıyaları kovaladın.',[{t:'Yola devam',go:next}]);},()=>defaultLose(next),{flee:next});}},
+    ]);}},
+  {w:2,f:next=>scene('🥣 Dilenci',`Yol kenarında kör bir ihtiyar, elinde tas: ${Q('Allah rızası için…')}`,[
+    {t:'🪙 5 akçe ver',cost:5,go:()=>{addMoney(-5);addDark(-3);addXP(5);next();}},
+    {t:'🚶 Geç git',go:next},
+    {t:'😈 Tasındakini al',dark:1,go:()=>{addMoney(3);addDark(5);remember('dilenci',2,0);deed('Kör bir dilencinin tasını soydu');scene('🥣 Dilenci',`3 akçe. Koca Murat, 3 akçe için bir körü soydu. İhtiyar sadece güldü: ${Q('Senin gibi çok gördüm, evlat.')}`,[{t:'Devam',go:next}]);}},
+  ])},
+  {w:2,f:next=>scene('🩸 Yaralı Yolcu',`Yolda inleyen bir tüccar. Bacağı kırık, atı kaçmış. Kemerinde dolgun bir kese.`,[
+    {t:'🤲 Yardım et, sırtında taşı (−10 stamina)',need:10,go:()=>{addSt(-10);addDark(-4);addXP(20);const r=Math.random()<.5;if(r)addMoney(12);scene('🩸 Yolcu',r?`Tüccar minnetle 12 akçe verdi.`:`Tüccar sadece dua etti. Bu da bir şey.`,[{t:'Devam',go:next}]);}},
+    {t:'🚶 Görmezden gel',go:()=>{addDark(1);next();}},
+    {t:'💀 Kesesini al',dark:1,go:()=>{addMoney(15);addDark(8);deed('Yaralı bir yolcuyu soydu');next();}},
+  ])},
+  {w:2,f:next=>scene('🐫 Kervan',`Ağır yüklü bir kervan. Kervanbaşı bağırır: ${Q('Delikanlı! Bir sonraki konağa kadar bize muhafızlık eder misin?')}`,[
+    {t:'🛡️ Muhafızlık et (−15 stamina, +15 akçe)',need:15,go:()=>{addSt(-15);addMoney(15);addXP(20);next();}},
+    {t:'🚶 Yoluna bak',go:next},
+    {t:'🏴 Kervanı soy',dark:1,dis:stage()<2?'Henüz bu kadar gözü dönmüş değilsin':null,go:()=>fight({name:'Kervan Muhafızları',power:6,hp:22,xp:40},()=>{addMoney(45);addDark(12);deed('Bir kervanı soydu');scene('🏴 Yağma','Develer dağıldı, kervan senin. 45 akçe.',[{t:'Devam',go:next}]);},()=>defaultLose(next),{flee:next})},
+  ])},
+  {w:1,f:next=>scene('🌀 Gezgin Derviş',`Bir derviş yanına oturur, ney üfler. ${stage()>=2?Q('Yüreğin kararıyor evlat. Daha dönülmez yerde değilsin.'):Q('Gözlerin ne temiz, evlat. Böyle kalsın.')}`,[
+    {t:'🙏 Dinle',go:()=>{addDark(-5);addXP(10);addSt(10);next();}},
+    {t:'🙄 Vaktim yok ihtiyar',go:next},
+  ])},
+  {w:2,f:next=>scene('🐺 Kurt!',`Gri bir kurt dişlerini gösteriyor.`,[
+    {t:'⚔️ Dövüş',go:()=>fight({name:'Kurt',power:2+S.level,hp:10,xp:20},()=>{addMoney(6);scene('🐺 Post','Kurdun postunu yüzdün, 6 akçeye satarsın.',[{t:'Devam',go:next}]);},()=>defaultLose(next),{flee:next})},
+    {t:'🏃 Kaç (−6 stamina)',go:()=>{addSt(-6);next();}},
+  ])},
+];
+function encounter(next){
+  const tot=ENC.reduce((a,e)=>a+e.w,0); let r=Math.random()*tot;
+  for(const e of ENC){ if((r-=e.w)<0) return e.f(next); }
+}
+
+// ===================== yer menüleri =====================
+function sleepOutside(){
+  rest(false,`Bir ağacın altına kıvrıldın.`,()=>{
+    if(Math.random()<.2&&S.money>0){const l=Math.ceil(S.money/3);S.money-=l;scene('💤 Uyanış',`Uyandığında kesen hafiflemişti. (−${l} akçe)`,back('Lanet olsun'));}
+    else locMenu();
+  });
+}
+function ACTIONS(){
+  const st=stage();
+  const A={
+    saray:[
+      {t:'🏛️ Vezir Hüsrev Paşa\'nın huzuruna çık',go:vezir},
+      {t:'🤺 Talimhanede çalış (−15 stamina)',need:15,go:()=>{addSt(-15,true);addXP(15);const p=Math.random()<.4;if(p)addPow(1);scene('🤺 Talimhane',p?'Ustanın sopasından kaçmayı öğrendin. Kolların güçlendi.':'Ter döktün, morardın. Ama bir şeyler öğrendin.',back());}},
+      {t:'🛏️ Koğuşta uyu (bedava, tam dinlenme)',go:()=>rest(true,'Sert şiltede, diğer oğlanların horultusu arasında uyudun.')},
+    ],
+    han:[
+      {t:'🍲 Çorba iç (3 akçe, +15 stamina)',cost:3,go:()=>{addMoney(-3);addSt(15);locMenu();}},
+      {t:`🛏️ Oda tut (${S.flags.yusufKin?20:10} akçe, tam dinlenme)`,cost:S.flags.yusufKin?20:10,go:()=>{addMoney(S.flags.yusufKin?-20:-10);rest(true,'Pire dolu ama sıcak bir yatak.');}},
+      {t:'🎲 Hancıyla zar at (5 akçe)',cost:5,go:()=>{const a=rnd(6)+rnd(6),b=rnd(6)+rnd(6);if(a>b){addMoney(5);scene('🎲 Zar',`Sen ${a}, hancı ${b}. Kazandın!`,back());}else{addMoney(-5);scene('🎲 Zar',`Sen ${a}, hancı ${b}. Kaybettin.`,back());}}},
+      {t:'💬 Leyla ile konuş',hide:S.m===0&&S.step<1,go:leylaTalk},
+      {t:'😈 Hancıdan haraç kes',dark:1,hide:st<2,go:()=>{if(S.flags.haracGun===S.day)return scene('🏚️ Han','Bugün zaten aldın. Adam ağlıyor.',back());S.flags.haracGun=S.day;addMoney(12);addDark(3);scene('🏚️ Haraç',`Kel Yusuf titreyerek 12 akçe uzattı. Gözlerine bakmaya korkuyor.`,back());}},
+    ],
+    koy:[
+      {t:'🌾 Tarlada çalış (−20 stamina, +8 akçe)',need:20,go:()=>{addSt(-20,true);addMoney(8);addXP(10);locMenu();}},
+      {t:'🍞 Köylülerden ekmek iste',hide:st>=2,go:()=>{if(S.flags.yagma||S.flags.koySikayet)return scene('🌾 Köy','Kapılar yüzüne kapandı.',back());addSt(10);addDark(-1);scene('🌾 Köy','Bir kadın sıcak bir pide verdi.',back());}},
+      {t:'😈 Köylüleri korkut, yiyeceklerini al',dark:1,hide:st<2,go:()=>{addSt(25);addDark(4);scene('🌾 Köy','Çocuklar annelerinin eteğine saklandı. Karnın doydu.',back());}},
+    ],
+    orman:[
+      {t:'🏹 Avlan (−15 stamina)',need:15,go:()=>{addSt(-15,true);if(Math.random()<.6){addMoney(10);addXP(10);scene('🏹 Av','Bir geyik vurdun. Eti ve postu 10 akçe eder.',back());}else fight({name:'Yaban Domuzu',power:2+S.level,hp:12,xp:20},()=>{addMoney(8);scene('🏹 Av','Domuzu devirdin. 8 akçe.',back());});}},
+      {t:'🪓 Odun kes (−15 stamina, +6 akçe)',need:15,go:()=>{addSt(-15,true);addMoney(6);addXP(8);locMenu();}},
+    ],
+    kale:[
+      {t:'🤼 Yeniçerilerle güreş (dövüş antrenmanı)',go:()=>fight({name:'Pehlivan Yeniçeri',power:1+S.level,hp:12,xp:25},()=>{addMoney(5);scene('🤼 Güreş','Pehlivanı sırtüstü yere serdin! Yeniçeriler 5 akçe topladı.',back());},()=>{S.stamina=5;scene('🤼 Güreş','Sırtın yerde. Yeniçeriler gülüyor. En azından bir şey öğrendin.',back());})},
+      {t:'🍖 Kale aşhanesi (5 akçe, +25 stamina)',cost:5,go:()=>{addMoney(-5);addSt(25);locMenu();}},
+    ],
+    liman:[
+      {t:'📦 Hamallık (−25 stamina, +14 akçe)',need:25,go:()=>{addSt(-25,true);addMoney(14);addXP(12);locMenu();}},
+      {t:'🏴‍☠️ Kaçakçı Rıza ile iş yap (−10 stamina)',dark:1,need:10,go:()=>{addSt(-10,true);addDark(6);
+        if(Math.random()<.3) fight({name:'Liman Muhafızları',power:3+S.level,hp:16,xp:30},()=>{addMoney(30);scene('🏴‍☠️ Kaçakçılık','Muhafızları atlattın. 30 akçe.',back());});
+        else {addMoney(30);addXP(15);scene('🏴‍☠️ Kaçakçılık','Gece yarısı birkaç sandık taşıdın. Ne vardı içinde? Sorma. 30 akçe.',back());}}},
+    ],
+  }[S.loc]||[];
+  if(S.loc!=='saray'&&S.loc!=='han') A.push({t:'🌳 Açıkta uyu (bedava, yarım dinlenme, risk)',go:sleepOutside});
+  return A;
+}
+function leylaTalk(){
+  const st=stage();
+  if(S.flags.yusufBaris&&!S.flags.leylaAffetti) S.flags.leylaAffetti=true;
+  if(S.flags.yusufKin) return scene('🌙 Leyla',Q('Babamın uğradığı haksızlığı unutmadım.'),back());
+  if(S.flags.hanciDovuldu&&!S.flags.leylaAffetti) return scene('🌙 Leyla','Leyla seni görünce mutfağa giriyor ve çıkmıyor.',back());
+  if(st===3) return scene('🌙 Leyla',`Leyla geri çekilir. ${Q('Gözlerin… eskiden böyle değildi, Murat. Ne oldu sana?')}`,back());
+  if(st===2&&S.flags.leylaGun===S.day) return scene('🌙 Leyla',Q('Bugün yeterince konuştuk.'),back());
+  if(st===2) S.flags.leylaGun=S.day;
+  if(st===2) return scene('🌙 Leyla',`${Q('Senin hakkında konuşuyorlar, biliyor musun? Kötü şeyler.')} Yine de sana bir tas çorba koyar.`,[{t:'Çorbayı iç (+15)',go:()=>{addSt(15);locMenu();}}]);
+  if(S.flags.leylaGun===S.day) return scene('🌙 Leyla',`${Q('Yine mi sen? İşim var, saraylı!')} der, gülerek.`,back());
+  S.flags.leylaGun=S.day;
+  scene('🌙 Leyla',S.flags.leyla?`Leyla seni görünce gözleri parlar. Sana kocaman bir tas çorba ve bir öpücük. ${Q('Kendine dikkat et, olur mu?')}`:`Leyla sana yolda olan biteni anlatır, bir tas çorba koyar.`,[{t:'Teşekkür et',go:()=>{addSt(S.flags.leyla?30:15);locMenu();}}]);
+}
+// V2: karar hafızası; olaylar yalnızca güvenli menü geçişlerinde açılır.
+function remember(id,delay,minMission=0){
+  if(S.memory[id]) return;
+  S.memory[id]={day:S.day};
+  S.pending.push({id,day:S.day+delay,m:minMission});
+}
+const CONSEQUENCES={
+  ali:()=>scene('📜 Eski bir borç',`Ali Ağa'nın habercisi seni buldu. ${Q('Ağam hayatta. Seni unutmadı. Hüsrev’in adamları kalede hesapları değiştiriyor.')} Bir kese uzatır.`,[
+    {t:'Yardımı kabul et (+35 akçe)',go:()=>{addMoney(35);S.flags.aliDestek=true;locMenu();}},
+    {t:'Parayı reddet, haber getirmesini iste',go:()=>{S.flags.aliDestek=true;addXP(20);locMenu();}}]),
+  koyIyilik:()=>scene('🌾 Köyden haber',`Hacı Veli'nin yeğeni seni buldu. ${Q('Bizi aç bırakmadın. Saraydan gelen bir adam senin hakkında soru soruyor. Dikkat et.')} Sana yiyecek getirmiş.`,[{t:'Teşekkür et',go:()=>{addSt(20);S.flags.koyDestek=true;locMenu();}}]),
+  koyZulum:()=>scene('🌾 Şikâyet',`Köylüler saraya dilekçe göndermiş. Hüsrev'in kâtibi dilekçeyi sana gösteriyor. ${Q('Bunu yok edebilirim. Ama iyilik bedava değil.')} `,[
+    {t:'Kâtibe 20 akçe ver',cost:20,dark:1,go:()=>{addMoney(-20);addDark(5);S.flags.koySikayet=true;locMenu();}},
+    {t:'Şikâyet kayda geçsin',go:()=>{S.flags.koySikayet=true;S.flags.saraySuphe=true;locMenu();}}]),
+  yusuf:()=>scene('🏚️ Yusuf’un hesabı',`Kel Yusuf başka hancılara haber salmış. Leyla seni uyarıyor: ${Q('Babam seni affetmedi. Ama belki zararı karşılayabilirsin.')} `,[
+    {t:'Zararı karşıla (20 akçe)',cost:20,go:()=>{addMoney(-20);addDark(-3);S.flags.yusufBaris=true;locMenu();}},
+    {t:'Beni ilgilendirmez',go:()=>{S.flags.yusufKin=true;locMenu();}}]),
+  hasan:()=>scene('🐺 Kan kardeşinin isteği',`Hasan'ın adamı bir haber getirdi. ${Q('Hüsrev’in adamları peşimizde. Bize yardım edeceğine güveniyoruz.')} `,[
+    {t:'Adamlarını beslemek için 25 akçe ver',cost:25,go:()=>{addMoney(-25);S.flags.hasanDestek=true;locMenu();}},
+    {t:'Artık borcum yok',go:()=>{S.flags.hasanKirgin=true;locMenu();}}]),
+  // V2.1: yeni gecikmeli sonuçlar
+  leyla:()=>{
+    if(S.flags.yusufKin||(S.flags.hanciDovuldu&&!S.flags.leylaAffetti)) return locMenu();
+    if(stage()===3) return scene('🌙 Leyla’nın mektubu',`Handan bir mektup geldi; Leyla’nın el yazısı titrek: ${Q('Senin hakkında anlatılanlara inanmak istemiyorum. Eski Murat hâlâ bir yerlerdeyse… beni nerede bulacağını biliyorsun.')}`,[
+      {t:'🔥 Mektubu ateşe at',dark:1,go:()=>{addDark(2);locMenu();}},
+      {t:'🕊️ Mektubu koynuna sakla',go:()=>{addDark(-3);S.flags.leylaBekliyor=true;locMenu();}}]);
+    scene('🌙 Leyla’nın mektubu',`Yolgeçen Hanı’ndan bir çocuk mektup getirdi: ${Q('Saraydan gelen yolcular konuşuyor: Hüsrev Paşa büyük bir iş hazırlıyormuş, işi bitince de adamlarını harcarmış. Kendine dikkat et Murat. Ne olursa olsun, burada bir kapı sana hep açık.')}`,[
+      {t:'✍️ Cevap yaz: “Sabah olmadan gelebilirim.”',go:()=>{S.flags.leylaBekliyor=true;addDark(-2);locMenu();}},
+      {t:'Cevap yazma',go:locMenu}]);
+  },
+  selimTanik:()=>scene('📨 Selim’den haber',`Bir kayıkçı sana mühürsüz bir pusula uzattı: ${Q('Kadı Efendi’ye ulaştım. Defteri Padişah’ın önüne götürürsen ben de tanıklık edeceğim. Hüsrev’in adamları bundan korkuyor. — S.')}`,[
+    {t:'Pusulayı sakla',go:()=>{S.flags.selimTanik=true;addXP(20);locMenu();}}]),
+  selimSuret:()=>scene('📨 Selim’in teklifi',`Sinop’tan bir mektup: ${Q('Paranı aldım, sustum. Ama defterin bir suretini çıkardım. Hüsrev’i düşürmek istersen sureti sana yollarım; yalnız aldığın 50 akçeyi geri gönder.')}`,[
+    {t:'Parayı geri yolla, sureti al (50 akçe)',cost:50,go:()=>{addMoney(-50);addDark(-5);S.flags.defter=true;deed('Kâtip Selim\'e rüşveti geri verip defterin suretini aldı');locMenu();}},
+    {t:'Bu iş kapandı',go:locMenu}]),
+  aliIntikam:()=>scene('🗡️ Kan davası',`Yolda genç bir sipahi önüne dikildi; gözleri Ali Ağa’nınkilerin aynısı. ${Q('Babamın kesesini de canını da aldın. Ya kanını ödersin ya kendi kanınla.')}`,[
+    {t:'⚔️ Dövüş',go:()=>fight({name:'Ali Ağa’nın oğlu Ömer',power:3+S.level,hp:20,xp:40},()=>{addDark(8);deed('Ali Ağa\'nın oğlunu da öldürdü');
+      scene('🗡️ Kan davası','Ömer de babası gibi toprağa düştü. Bir aile senin yüzünden bitti.',back('Devam'));},()=>defaultLose(),{noFlee:true})},
+    {t:'💰 Kan bedeli öde (40 akçe)',cost:40,go:()=>{addMoney(-40);addDark(-6);deed('Ali Ağa\'nın oğluna kan bedeli ödedi');
+      scene('🗡️ Kan davası',`Ömer keseyi aldı, yere tükürdü ama kılıcını kınına soktu. ${Q('Bu borç kapanmaz. Ama bugün yaşa.')}`,back('Devam'));}}]),
+  dilenci:()=>scene('🥣 Tanıdık bir kahkaha',`Kalabalıkta biri kesene uzanıp kaçtı: yalınayak bir çocuk. Köşede, soyduğun kör dilenci gülüyor: ${Q('Torunum! Ben sana demiştim evlat, senin gibileri çok gördüm.')}`,[
+    {t:'🏃 Çocuğu yakala (−10 stamina)',need:10,go:()=>{addSt(-10);
+      scene('🥣 Çocuk','Çocuğu yakaladın. Elinde senin kesen, gözlerinde korku.',[
+        {t:'😈 Bir tokat at, keseni al',dark:1,go:()=>{addDark(5);locMenu();}},
+        {t:'🕊️ Keseni al, ihtiyara 5 akçe bırak',cost:5,go:()=>{addMoney(-5);addDark(-4);addXP(10);deed('Soyduğu dilenciye borcunu ödedi');locMenu();}}]);}},
+    {t:'🙂 Bırak gitsin (kesenin dörtte biri)',go:()=>{addMoney(-Math.ceil(S.money/4));addDark(-2);locMenu();}}]),
+};
+// Son gecede Murat'ın yanında duranlar: her biri Vezir'in zorbalarını zayıflatır
+function muttefikler(){
+  const m=[];
+  if(S.flags.koyDestek) m.push('Karaağaç köylüleri saraya giden gizli yolu gösterdi');
+  if(S.flags.selimTanik) m.push('Selim’in tanıklığı zorbaların gözünü korkuttu');
+  return m;
+}
+function delayedEvent(){
+  const i=S.pending.findIndex(e=>S.day>=e.day&&S.m>=e.m);
+  if(i<0)return false;
+  const e=S.pending.splice(i,1)[0]; S.resolved[e.id]=true; CONSEQUENCES[e.id](); return true;
+}
+
+function locMenu(){
+  if(delayedEvent()) return;
+  const L=LOC[S.loc], st=curStep();
+  const ch=[];
+  if(st&&st.loc===S.loc) ch.push({t:`❗ Görev: ${st.hint}`,go:runStep});
+  ch.push(...ACTIONS());
+  const nb=ROADS.filter(r=>r.includes(S.loc)).map(r=>r[0]===S.loc?r[1]:r[0]);
+  scene(`${L.i} ${L.n}`,`Buradan gidebileceğin yerler: ${nb.map(n=>`<b>${LOC[n].n}</b> (${travelCost(S.loc,n)}⚡)`).join(', ')}.<br><small>Haritadan seç.</small>`,ch,true);
+  save();
+}
+
+// ===================== yolculuk =====================
+function travel(to){
+  if(S.inScene||anim||to===S.loc) return;
+  if(!adjacent(S.loc,to)) return toast('Oraya doğrudan yol yok');
+  const c=travelCost(S.loc,to);
+  if(S.stamina<c) return toast('Çok yorgunsun! Önce dinlen.');
+  addSt(-c,true);
+  anim={from:S.loc,to,t0:performance.now(),dur:1100};
+  scene('🐎 Yolda…',`${LOC[to].n} yolundasın.`,[]);
+}
+function arrive(){
+  const st=curStep();
+  if(st&&st.loc===S.loc) return runStep();
+  locMenu();
+}
+
+// ===================== çizim =====================
+const map=$('#map'), mc=map.getContext('2d'), pc=$('#portrait').getContext('2d');
+const bg=document.createElement('canvas'); bg.width=760; bg.height=500;
+(function paintBg(){
+  const c=bg.getContext('2d');
+  c.fillStyle='#d6bd8c'; c.fillRect(0,0,760,500);
+  for(let i=0;i<2500;i++){c.fillStyle=`rgba(${90+rnd(60)},${60+rnd(40)},20,${Math.random()*.08})`;c.fillRect(Math.random()*760,Math.random()*500,rnd(3),rnd(3));}
+  // deniz: boğaz ve karadeniz
+  c.fillStyle='#5f8592';
+  c.beginPath(); c.moveTo(0,0); c.lineTo(38,0); c.bezierCurveTo(55,120,25,200,48,260); c.bezierCurveTo(70,330,30,420,45,500); c.lineTo(0,500); c.fill();
+  c.beginPath(); c.moveTo(760,330); c.bezierCurveTo(700,350,720,450,600,470); c.bezierCurveTo(560,480,540,500,540,500); c.lineTo(760,500); c.fill();
+  c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;
+  for(let i=0;i<14;i++){const x=600+Math.random()*150,y=380+Math.random()*110; if(x+y>1000){c.beginPath();c.arc(x,y,6,Math.PI*1.1,Math.PI*1.9);c.stroke();}}
+  // dağlar
+  c.fillStyle='#a68b5c'; c.strokeStyle='#6d5634';
+  [[420,90],[455,110],[500,80],[380,450],[420,470],[540,200],[150,420]].forEach(([x,y])=>{c.beginPath();c.moveTo(x-22,y+18);c.lineTo(x,y-14);c.lineTo(x+22,y+18);c.closePath();c.fill();c.stroke();});
+  // ağaçlar
+  c.fillStyle='#5d7a3c';
+  for(let i=0;i<40;i++){const a=Math.random()*6.28,r=30+Math.random()*55;const x=450+Math.cos(a)*r*1.3,y=285+Math.sin(a)*r*.8;c.beginPath();c.arc(x,y,5+rnd(3),0,6.28);c.fill();}
+  // pusula
+  c.fillStyle='#6d5634'; c.font='bold 14px Georgia'; c.textAlign='center'; c.fillText('K',715,40);
+  c.beginPath();c.moveTo(715,46);c.lineTo(709,70);c.lineTo(715,64);c.lineTo(721,70);c.closePath();c.fill();
+  c.font='italic 13px Georgia'; c.fillStyle='rgba(40,60,70,.8)'; c.fillText('Karadeniz',680,480);
+})();
+
+function mval(){ return Math.round(242-S.dark*2.27); }
+function mcol(add=0){ const v=clamp(mval()+add,8,250); return `rgb(${v},${v},${Math.round(v*.97)})`; }
+
+function drawMap(now){
+  mc.drawImage(bg,0,0);
+  ROADS.forEach(([a,b])=>{
+    const A=LOC[a],B=LOC[b], act=(a===S.loc||b===S.loc)&&!S.inScene;
+    mc.setLineDash([7,6]); mc.lineWidth=act?3.5:2.5; mc.strokeStyle=act?'#7a4e1e':'rgba(110,80,40,.6)';
+    mc.beginPath(); mc.moveTo(A.x,A.y); mc.lineTo(B.x,B.y); mc.stroke();
+  });
+  mc.setLineDash([]);
+  const st=curStep(), target=st?st.loc:(MISSIONS[S.m]?'saray':null);
+  for(const k in LOC){
+    const L=LOC[k];
+    if(k===target){ const p=(Math.sin(now/300)+1)/2; mc.strokeStyle=`rgba(217,164,65,${.5+p*.5})`; mc.lineWidth=3; mc.beginPath(); mc.arc(L.x,L.y,26+p*6,0,6.28); mc.stroke(); }
+    const canGo=!S.inScene&&adjacent(S.loc,k);
+    mc.fillStyle=hover===k&&canGo?'#f3dfb0':'#ead6a6'; mc.strokeStyle='#5a4126'; mc.lineWidth=2;
+    mc.beginPath(); mc.arc(L.x,L.y,22,0,6.28); mc.fill(); mc.stroke();
+    mc.font='24px serif'; mc.textAlign='center'; mc.textBaseline='middle'; mc.fillText(L.i,L.x,L.y+1);
+    mc.font='bold 13px Georgia'; mc.fillStyle='#2e2010'; mc.textBaseline='top';
+    mc.lineWidth=3; mc.strokeStyle='rgba(234,214,166,.85)'; mc.strokeText(L.n,L.x,L.y+26); mc.fillText(L.n,L.x,L.y+26);
+  }
+  // murat
+  let mx=LOC[S.loc].x, my=LOC[S.loc].y;
+  if(anim){
+    const t=Math.min(1,(now-anim.t0)/anim.dur), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    const A=LOC[anim.from],B=LOC[anim.to]; mx=A.x+(B.x-A.x)*e; my=A.y+(B.y-A.y)*e - Math.abs(Math.sin(t*Math.PI*6))*4;
+    if(t>=1){ S.loc=anim.to; anim=null; S.inScene=false; if(Math.random()<.3) encounter(arrive); else arrive(); }
+  } else { mx+=18; my-=18; }
+  const v=mval();
+  mc.fillStyle=mcol(); mc.strokeStyle=v>120?'#1e1610':'#c9c9c9'; mc.lineWidth=2.5;
+  if(stage()===3){ mc.shadowColor='#ff2a1a'; mc.shadowBlur=14; }
+  mc.beginPath(); mc.arc(mx,my,11,0,6.28); mc.fill(); mc.stroke(); mc.shadowBlur=0;
+  mc.fillStyle=mcol(v>120?-25:30); mc.beginPath(); mc.ellipse(mx,my-9,9,5,0,0,6.28); mc.fill(); mc.stroke();
+  // hover bilgisi
+  if(hover&&!S.inScene&&adjacent(S.loc,hover)){
+    const L=LOC[hover], t=`${travelCost(S.loc,hover)} stamina`;
+    mc.font='12px Georgia'; mc.textBaseline='middle'; const w=mc.measureText(t).width+14;
+    mc.fillStyle='rgba(30,20,12,.9)'; mc.fillRect(L.x-w/2,L.y-50,w,20); mc.fillStyle='#f1e4c8'; mc.fillText(t,L.x,L.y-40);
+  }
+}
+
+function drawPortrait(){
+  const c=pc, d=S.dark, st=stage(), v=mval();
+  const feat=v>120?'#1e1610':'#d9d9d9', ol=v>120?'#1e1610':'#9a9a9a';
+  const g=c.createRadialGradient(80,80,10,80,90,120);
+  g.addColorStop(0,st===3?'#521212':'#5a4630'); g.addColorStop(1,'#120c08');
+  c.fillStyle=g; c.fillRect(0,0,160,180);
+  c.lineWidth=2.5; c.strokeStyle=ol; c.lineCap='round';
+  if(S.power>=5){ c.save(); c.translate(128,178); c.rotate(-.45); c.fillStyle='#c8c8c8'; c.fillRect(-3,-120,6,100); c.fillStyle='#d9a441'; c.fillRect(-13,-22,26,5); c.fillStyle='#5a3a1a'; c.fillRect(-3,-18,6,20); c.restore(); }
+  c.fillStyle=mcol(); c.beginPath(); c.moveTo(22,180); c.quadraticCurveTo(26,118,80,112); c.quadraticCurveTo(134,118,138,180); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(80,114); c.lineTo(80,180); c.stroke();
+  c.fillStyle=st===3?'#1a1a1a':'#a8322a'; c.fillRect(32,150,96,11);
+  c.fillStyle=mcol(); c.beginPath(); c.arc(80,82,27,0,6.28); c.fill(); c.stroke();
+  // sarık
+  c.fillStyle=mcol(v>120?-28:35); c.beginPath(); c.ellipse(80,59,31,15,0,0,6.28); c.fill(); c.stroke();
+  c.beginPath(); c.ellipse(80,49,19,14,0,Math.PI,0); c.fill(); c.stroke();
+  if(S.level>=3){ c.fillStyle=st===3?'#7a0f0a':'#d9a441'; c.beginPath(); c.ellipse(92,38,4,12,.4,0,6.28); c.fill(); c.beginPath(); c.arc(88,52,3.5,0,6.28); c.fill(); }
+  // gözler
+  c.fillStyle=feat; c.strokeStyle=feat;
+  if(st===3){ c.shadowColor='#ff2a1a'; c.shadowBlur=10; c.fillStyle='#ff3a1a'; }
+  if(st<2){ [70,90].forEach(x=>{ c.beginPath(); c.arc(x,82,3.5,0,6.28); c.fill(); if(st===0){ c.fillStyle='#fff'; c.beginPath(); c.arc(x+1.2,81,1.2,0,6.28); c.fill(); c.fillStyle=feat; } }); }
+  else { [70,90].forEach(x=>{ c.beginPath(); c.ellipse(x,83,4,1.8,0,0,6.28); c.fill(); }); }
+  c.shadowBlur=0; c.strokeStyle=feat; c.lineWidth=2.2;
+  if(st>=2){ c.beginPath(); c.moveTo(63,74); c.lineTo(75,78); c.moveTo(97,74); c.lineTo(85,78); c.stroke(); }
+  else { c.beginPath(); c.arc(70,78,5,Math.PI*1.2,Math.PI*1.8); c.moveTo(85,76); c.arc(90,78,5,Math.PI*1.2,Math.PI*1.8); c.stroke(); }
+  // sakal
+  if(d>=50){ c.fillStyle=v>120?'#3a2a1a':'#050505'; c.beginPath(); c.moveTo(58,88); c.quadraticCurveTo(80,128,102,88); c.quadraticCurveTo(80,104,58,88); c.fill(); }
+  // bıyık
+  if(S.level>=2){ c.strokeStyle=d>=50?(v>120?'#3a2a1a':'#050505'):feat; c.lineWidth=2.6; c.beginPath(); c.moveTo(80,92); c.quadraticCurveTo(70,90,64,97); c.moveTo(80,92); c.quadraticCurveTo(90,90,96,97); c.stroke(); }
+  // ağız
+  c.strokeStyle=st===3?'#ff3a1a':feat; c.lineWidth=2;
+  c.beginPath();
+  if(st===0) c.arc(80,94,6,.15*Math.PI,.85*Math.PI);
+  else if(st===1){ c.moveTo(74,99); c.lineTo(86,99); }
+  else if(st===2){ c.arc(80,104,6,1.2*Math.PI,1.8*Math.PI); }
+  else { c.moveTo(72,100); c.quadraticCurveTo(82,101,89,95); }
+  c.stroke();
+  // yara izi
+  if(d>=35){ c.strokeStyle='#a8322a'; c.lineWidth=2; c.beginPath(); c.moveTo(62,70); c.lineTo(75,92); c.moveTo(64,76); c.lineTo(68,74); c.moveTo(68,83); c.lineTo(72,81); c.stroke(); }
+}
+
+function render(){
+  if(!S) return;
+  const st=stage();
+  $('#day').textContent=`📅 ${S.day}. gün`;
+  $('#stage').textContent=STAGES[st].n; $('#stage').style.color=st===3?'#e04a3a':st===2?'#aaa':st===1?'#ddd':'#fff';
+  $('#stagedesc').textContent=STAGES[st].d;
+  $('#tdk').textContent=S.dark+'/100'; $('#bdk>i').style.width=S.dark+'%';
+  $('#tlv').textContent=S.level; $('#tmo').textContent=S.money;
+  $('#tpw').innerHTML=S.power+(st?` <span style="color:#e04a3a">(+${st} karanlık)</span>`:'');
+  $('#tst').textContent=`${S.stamina}/${S.maxStamina}`; $('#bst>i').style.width=(S.stamina/S.maxStamina*100)+'%';
+  $('#txp').textContent=`${S.xp}/${xpNeed()}`; $('#bxp>i').style.width=(S.xp/xpNeed()*100)+'%';
+  const M=MISSIONS[S.m];
+  $('#mtitle').textContent=M?`📜 ${M.title}`:'📜 Görev yok';
+  $('#mhint').textContent=M?(S.step>=0?M.steps[S.step].hint:`Saraya dön, Vezir'den görevi al${S.level<M.minLv?` (seviye ${M.minLv} gerekli)`:''}`):'';
+  document.documentElement.style.setProperty('--dk',S.dark/100);
+  drawPortrait();
+}
+
+function loop(now){ if(S) drawMap(now); requestAnimationFrame(loop); }
+
+// ===================== giriş =====================
+function canvasPos(e){ const r=map.getBoundingClientRect(); return {x:(e.clientX-r.left)*map.width/r.width,y:(e.clientY-r.top)*map.height/r.height}; }
+function locAt(p){ for(const k in LOC){ if(Math.hypot(LOC[k].x-p.x,LOC[k].y-p.y)<28) return k; } return null; }
+map.addEventListener('mousemove',e=>{ hover=locAt(canvasPos(e)); map.style.cursor=hover&&!S.inScene&&adjacent(S.loc,hover)?'pointer':'default'; });
+map.addEventListener('mouseleave',()=>hover=null);
+map.addEventListener('click',e=>{ const k=locAt(canvasPos(e)); if(k) travel(k); });
+let newArm=0;
+$('#btnNew').onclick=()=>{ const b=$('#btnNew');
+  if(Date.now()-newArm<3000){ newArm=0; b.textContent='Yeni oyun'; wipe(); newGame(); }
+  else { newArm=Date.now(); b.textContent='Emin misin? Tekrar tıkla'; setTimeout(()=>{ if(Date.now()-newArm>=3000) b.textContent='Yeni oyun'; },3100); } };
+
+function newGame(){
+  S=newState(); anim=null; wipe();
+  scene('🕌 Bir saray oğlanı',`Adın Murat. On altı yaşındasın. Enderun'un en saf, en temiz yüzlü oğlanısın; ağzını açsan tereyağı erimez. Kesende 20 akçe, kolunda güç yok, dizinde derman yok.<br><br>Bugün Vezir Hüsrev Paşa seni çağırttı. İlk görevin seni bekliyor.<br><em>Bembeyaz başlıyorsun. Nasıl biteceğini sen seçeceksin.</em>`,[
+    {t:'🏛️ Vezir\'in huzuruna çık',go:vezir},
+  ]);
+}
+
+$('#tabAll').onclick=()=>{ boardTab='all'; renderBoard(); };
+$('#tabLocal').onclick=()=>{ boardTab='local'; renderBoard(); };
+(function init(){
+  renderBoard(); initShared();
+  const s=load();
+  if(s){ S=s; S.memory??={}; S.pending??=[]; S.resolved??={}; S.inScene=false; anim=null;
+    scene('🕌 Kararan Murat',`Kaldığın yerden devam: <b>${STAGES[stage()].n}</b>, ${S.day}. gün, ${LOC[S.loc].n}.`,[{t:'▶️ Devam et',go:locMenu},{t:'🔄 Yeni oyun',go:newGame}]);
+  } else newGame();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
