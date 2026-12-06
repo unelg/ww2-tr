@@ -309,11 +309,11 @@ const EV={
   },
   m1_kale(){
     scene('🏰 Kızılhisar Kalesi',`Kale kapısındasın. Ferman koynunda yanıyor sanki. Mühür sağlam… ama merak içini kemiriyor. Ya içinde ne yazıyor?`,[
-      {t:'📜 Mühürlü teslim et',go:()=>{addMoney(30);addXP(50);
+      {t:'📜 Mühürlü teslim et',go:()=>{addMoney(30);addXP(50);remember('kaleDizdar',3,2);
         scene('🏰 Dizdar Ali Ağa',`Dizdar fermanı okur, yüzü kireç gibi olur ama sana bir şey belli etmez. 30 akçe bahşiş verip seni yollar.<br><em>Ertesi gün kale burçlarında bir kelle sallanıyordu. Bilmemek… huzurdu.</em>`,[{t:'Saraya dönmeli',go:()=>{doneStep();locMenu();}}]);}},
       {t:'🔓 Mührü kır, oku',dark:1,go:()=>{addDark(5);
         scene('🔓 Ferman',`Titrek ellerle mührü kırarsın:<br><em>“Kızılhisar dizdarı Ali Ağa’nın, hazineye ihanetinden ötürü, işbu fermanı getirenin gözü önünde kellesi alına.”</em><br><br>Taşıdığın şey bir mektup değil, bir ölümmüş.`,[
-          {t:'Yine de teslim et',go:()=>{addDark(5);addMoney(40);addXP(60);deed('Ali Ağa\'nın idam fermanını bile bile teslim etti');
+          {t:'Yine de teslim et',go:()=>{addDark(5);addMoney(40);addXP(60);remember('kaleDizdar',3,2);deed('Ali Ağa\'nın idam fermanını bile bile teslim etti');
             scene('🏰 İnfaz',`Cellat geldi. Sen izledin. Yeni dizdar sana 40 akçe verdi ve ${Q('Sende iş var delikanlı')} dedi.`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);}},
           {t:'🕊️ Dizdarı uyar',go:()=>{addMoney(60);addXP(60);addDark(-3);S.flags.hain=true;remember('ali',2,1);deed('Ali Ağa\'yı uyardı, kaçmasına yardım etti');
             scene('🏰 Kaçış',`Ali Ağa gözyaşlarıyla sana 60 akçe verdi ve gece kaleden kaçtı. ${Q('Bir gün bu iyiliğin karşılığını alacaksın.')}<br>Vezir'e “ben vardığımda kaçmıştı” diyeceksin.`,[{t:'Saraya dön',go:()=>{doneStep();locMenu();}}]);}},
@@ -413,19 +413,19 @@ const EV={
   m5_final(){
     try{ localStorage.setItem(CP,JSON.stringify(S)); }catch(e){}
     scene('🌑 Son Gece',`Gece yarısı. Mumlar titriyor. Vezir Hüsrev Paşa fısıldar:<br>${Q('Bu gece Padişah\'ı tahtından indiriyoruz. Harem kapısını sen tutacaksın. Sabah olunca seni Kızılhisar\'a paşa yaparım.')}<br>${S.flags.vezirDusman?'<em>Gözlerinin içine bakıyor. Bu gece ya ortak olacaksın ya ceset.</em>':''}`,[
-      {t:'📕 Kâtip Selim\'in defterini Padişah\'a götür',hide:!S.flags.defter,go:()=>{
+      {t:S.flags.defter?'📕 Kâtip Selim\'in defterini Padişah\'a götür':'📒 Kale hesap defterini Padişah\'a götür',hide:!S.flags.defter&&!S.flags.kaleDefteri,go:()=>{
         scene('🌑 Koridor',`Defteri koynuna sokup Padişah'ın dairesine koşarsın. Vezir'in zorbaları yolunu keser!${muttefikler().length?'<br><em>'+muttefikler().join('. ')+'.</em>':''}`,[{t:'⚔️ Yolunu aç',go:()=>fight({name:'Vezir\'in Zorbaları',power:8-muttefikler().length,hp:36,xp:80,intro:muttefikler().length?'Zorbalar tedirgin: güçleri '+(8-muttefikler().length)+'.':''},()=>ending(S.dark<50?'ak':'gri_kahraman'),()=>ending('olum'),{noFlee:true})}]);
       }},
-      {t:'⚖️ Vezir\'i Padişah\'a ihbar et (kanıtın yok)',hide:!!S.flags.defter,go:()=>ending('zindan')},
+      {t:'⚖️ Vezir\'i Padişah\'a ihbar et (kanıtın yok)',hide:!!S.flags.defter||!!S.flags.kaleDefteri,go:()=>ending('zindan')},
       {t:'🗡️ Vezir\'e katıl',dark:1,go:()=>{addDark(10);
-        scene('🌑 Harem Kapısı',`Kılıcını çekip harem kapısına dikilirsin. Karşında Bostancıbaşı ve adamları.`,[{t:'⚔️ Dövüş',go:()=>fight({name:'Bostancıbaşı',power:9,hp:34,xp:80},()=>{
+        scene('🌑 Harem Kapısı',`Kılıcını çekip harem kapısına dikilirsin. Karşında Bostancıbaşı ve adamları.`,[{t:'⚔️ Dövüş',go:()=>fight({name:'Bostancıbaşı',power:S.flags.dizdarOrtak?8:9,hp:34,xp:80,intro:S.flags.dizdarOrtak?'Bayram Ağa’nın sipahileri yanında; Bostancıbaşı’nın adamları ikiye bölündü (güç 9 → 8).':''},()=>{
           scene('🌑 Şafak',`Padişah tahttan indirildi. Vezir kan içindeki salonda kahkaha atıyor, sırtı sana dönük…<br><em>Sırtı… sana dönük.</em>`,[
             {t:'🖤 Vezir\'i de öldür. Tahtın gölgesi sen ol.',dark:1,dis:S.dark<75?'Yüreğin buna yetecek kadar kararmadı':null,go:()=>ending('kara')},
             {t:'🙇 Vezir\'in önünde eğil',go:()=>ending('kopek')},
           ]);
         },()=>ending('olum'),{noFlee:true})}]);
       }},
-      {t:'🤝 Ali Ağa’nın adamlarıyla Padişah’a ulaş',hide:!S.flags.aliDestek||!S.flags.defter,go:()=>fight({name:'Vezir\'in Zorbaları',power:Math.max(3,5-muttefikler().length),hp:18,maxHp:36,xp:60,intro:'Ali Ağa’nın adamları yanında; zorbaların yarısı ilk hamlede dağıldı.'},()=>ending(S.dark<50?'ak':'gri_kahraman'),()=>ending('olum'),{noFlee:true})},
+      {t:'🤝 Ali Ağa’nın adamlarıyla Padişah’a ulaş',hide:!S.flags.aliDestek||(!S.flags.defter&&!S.flags.kaleDefteri),go:()=>fight({name:'Vezir\'in Zorbaları',power:Math.max(3,5-muttefikler().length),hp:18,maxHp:36,xp:60,intro:'Ali Ağa’nın adamları yanında; zorbaların yarısı ilk hamlede dağıldı.'},()=>ending(S.dark<50?'ak':'gri_kahraman'),()=>ending('olum'),{noFlee:true})},
       {t:'🐺 Hasan’ın adamlarıyla saraydan kaç',hide:!S.flags.hasanDestek,go:()=>ending('hasan_yoldas')},
       {t:'🌙 Her şeyi bırak, Leyla’ya git',hide:!S.flags.leylaBekliyor,go:()=>ending('leyla')},
       {t:'🐺 Hepsini bırak, dağa çık',go:()=>ending('dag')},
@@ -575,6 +575,7 @@ function ACTIONS(){
       {t:'🪓 Odun kes (−15 stamina, +6 akçe)',need:15,go:()=>{addSt(-15,true);addMoney(6);addXP(8);locMenu();}},
     ],
     kale:[
+      {t:'❗ Yan görev: Kale hesapları',hide:!S.flags.kaleGorev||S.flags.kaleBitti,go:kaleYanGorev},
       {t:'🤼 Yeniçerilerle güreş (dövüş antrenmanı)',go:()=>fight({name:'Pehlivan Yeniçeri',power:1+S.level,hp:12,xp:25},()=>{addMoney(5);scene('🤼 Güreş','Pehlivanı sırtüstü yere serdin! Yeniçeriler 5 akçe topladı.',back());},()=>{S.stamina=5;scene('🤼 Güreş','Sırtın yerde. Yeniçeriler gülüyor. En azından bir şey öğrendin.',back());})},
       {t:'🍖 Kale aşhanesi (5 akçe, +25 stamina)',cost:5,go:()=>{addMoney(-5);addSt(25);locMenu();}},
     ],
@@ -609,8 +610,11 @@ function remember(id,delay,minMission=0){
 }
 const CONSEQUENCES={
   ali:()=>scene('📜 Eski bir borç',`Ali Ağa'nın habercisi seni buldu. ${Q('Ağam hayatta. Seni unutmadı. Hüsrev’in adamları kalede hesapları değiştiriyor.')} Bir kese uzatır.`,[
-    {t:'Yardımı kabul et (+35 akçe)',go:()=>{addMoney(35);S.flags.aliDestek=true;locMenu();}},
-    {t:'Parayı reddet, haber getirmesini iste',go:()=>{S.flags.aliDestek=true;addXP(20);locMenu();}}]),
+    {t:'Yardımı kabul et (+35 akçe)',go:()=>{addMoney(35);S.flags.aliDestek=true;kaleDavet('ali');}},
+    {t:'Parayı reddet, haber getirmesini iste',go:()=>{S.flags.aliDestek=true;addXP(20);kaleDavet('ali');}}]),
+  kaleDizdar:()=>{ if(S.flags.kaleGorev) return locMenu();
+    scene('📨 Kızılhisar’dan çağrı',`Kaleden bir sipahi geldi. ${Q('Dizdar Bayram Ağa seni bekliyor. Fermanı getiren delikanlıda iş varmış, öyle dedi.')}`,[
+      {t:'Haberi aldım',go:()=>{S.flags.kaleGorev='dizdar';toast('📌 Yan görev: Kızılhisar Kalesi',true);locMenu();}}]); },
   koyIyilik:()=>scene('🌾 Köyden haber',`Hacı Veli'nin yeğeni seni buldu. ${Q('Bizi aç bırakmadın. Saraydan gelen bir adam senin hakkında soru soruyor. Dikkat et.')} Sana yiyecek getirmiş.`,[{t:'Teşekkür et',go:()=>{addSt(20);S.flags.koyDestek=true;locMenu();}}]),
   koyZulum:()=>scene('🌾 Şikâyet',`Köylüler saraya dilekçe göndermiş. Hüsrev'in kâtibi dilekçeyi sana gösteriyor. ${Q('Bunu yok edebilirim. Ama iyilik bedava değil.')} `,[
     {t:'Kâtibe 20 akçe ver',cost:20,dark:1,go:()=>{addMoney(-20);addDark(5);S.flags.koySikayet=true;locMenu();}},
@@ -648,11 +652,47 @@ const CONSEQUENCES={
         {t:'🕊️ Keseni al, ihtiyara 5 akçe bırak',cost:5,go:()=>{addMoney(-5);addDark(-4);addXP(10);deed('Soyduğu dilenciye borcunu ödedi');locMenu();}}]);}},
     {t:'🙂 Bırak gitsin (kesenin dörtte biri)',go:()=>{addMoney(-Math.ceil(S.money/4));addDark(-2);locMenu();}}]),
 };
+// V2.2: Kızılhisar yan görevi (isteğe bağlı, kaleye ikinci ziyaret)
+function kaleDavet(kim){
+  if(S.flags.kaleGorev){ locMenu(); return; }
+  S.flags.kaleGorev=kim;
+  scene('📜 Habercinin son sözü',`${Q('Ağam der ki: fırsat bulursan Kızılhisar’a uğra. Yeni dizdar Hüsrev’in adamı; gizli hesap defterini birlikte bulalım. Gece arka kapıda Cebeci Mahmut seni bekler.')}`,[
+    {t:'Kızılhisar’a uğrarım',go:()=>{toast('📌 Yan görev: Kızılhisar Kalesi',true);locMenu();}}]);
+}
+function kaleGizlice(sonra){
+  // Gizlilik denemesi: başarısızsa muhafızlarla dövüş
+  if(Math.random()<.45+S.level*.08) return sonra();
+  scene('🏰 Yakalandın!','Bir muhafız fenerini yüzüne tuttu: “Kim var orada?”',[{t:'⚔️ Dövüş',go:()=>fight({name:'Kale Muhafızları',power:3+S.level,hp:16,xp:40},sonra,()=>defaultLose(),{noFlee:true})}]);
+}
+function kaleDefterAl(){
+  S.flags.kaleDefteri=true; S.flags.kaleBitti=true; addXP(40);
+  deed('Kızılhisar’ın gizli hesap defterini ele geçirdi');
+}
+function kaleYanGorev(){
+  if(S.flags.kaleGorev==='ali'){
+    return scene('🏰 Kızılhisar, gece',`Arka kapıda Cebeci Mahmut fısıldar: ${Q('Bayram Ağa uyuyor. Hazine odası avlunun öbür ucunda. Defter demir sandıkta.')}`,[
+      {t:'🕯️ Hazine odasına sessizce gir',go:()=>kaleGizlice(()=>scene('🏰 Hazine odası',`Demir sandık açık. Defterin her sayfasında Hüsrev Paşa’ya giden altınlar, tarih tarih yazılı. Yanı başında da dolu keseler.`,[
+        {t:'📒 Sadece defteri al',go:()=>{kaleDefterAl();addDark(-2);scene('🏰 Şafak',`Mahmut seni arka kapıdan çıkarır. ${Q('Ağam bunu duyunca çok sevinecek.')}`,back('Devam'));}},
+        {t:'💰 Defteri al, keseni de doldur (+40 akçe)',dark:1,go:()=>{kaleDefterAl();addMoney(40);addDark(8);deed('Kale hazinesinden kendine pay ayırdı');scene('🏰 Şafak','Mahmut kesene baktı, bir şey demedi. Arka kapıyı kapatırken yüzüne bakmadı.',back('Devam'));}},
+      ]))},
+      {t:'Şimdi değil',go:locMenu},
+    ]);
+  }
+  scene('🏰 Dizdar Bayram Ağa',`Yeni dizdar seni kucaklar gibi karşılar: ${Q('Hüsrev Paşa’nın hesapları kabarık, delikanlı. Köylerden “ek vergi” toplayacak birine ihtiyacım var. Payın 50 akçe.')}<br>Masasında deri ciltli bir defter duruyor.`,[
+    {t:'🤝 Kabul et (+50 akçe)',dark:1,go:()=>{addMoney(50);addDark(10);S.flags.dizdarOrtak=true;S.flags.kaleBitti=true;deed('Dizdar Bayram Ağa ile ek vergi ortaklığı kurdu');
+      scene('🏰 Ortaklık',`Bayram Ağa elini sıktı: ${Q('Paşa ne derse desin, kalenin sipahileri senin arkanda.')}`,back('Devam'));}},
+    {t:'🙅 Reddet',go:()=>{addDark(-2);S.flags.kaleBitti=true;scene('🏰 Dizdar',`Bayram Ağa’nın gülümsemesi dondu. ${Q('Peki. Paşa’ya iyi dileklerimi ilet.')}`,back('Devam'));}},
+    {t:'🎭 Kabul ediyormuş gibi yap, defteri gizlice kopyala',go:()=>{if(!S.flags.dizdarPara){S.flags.dizdarPara=true;addMoney(50);addDark(2);}
+      kaleGizlice(()=>{kaleDefterAl();scene('🏰 Gece yarısı','Bayram Ağa horlarken defterin sayfalarını tek tek kopyaladın. Sabah 50 akçeyi de cebine koyup kaleden ayrıldın.',back('Devam'));});}},
+  ]);
+}
+
 // Son gecede Murat'ın yanında duranlar: her biri Vezir'in zorbalarını zayıflatır
 function muttefikler(){
   const m=[];
   if(S.flags.koyDestek) m.push('Karaağaç köylüleri saraya giden gizli yolu gösterdi');
   if(S.flags.selimTanik) m.push('Selim’in tanıklığı zorbaların gözünü korkuttu');
+  if(S.flags.defter&&S.flags.kaleDefteri) m.push('Kale hesap defteri Selim’in defterini doğruluyor');
   return m;
 }
 function delayedEvent(){
@@ -727,6 +767,7 @@ function drawMap(now){
   const st=curStep(), target=st?st.loc:(MISSIONS[S.m]?'saray':null);
   for(const k in LOC){
     const L=LOC[k];
+    if(k==='kale'&&S.flags.kaleGorev&&!S.flags.kaleBitti){ mc.setLineDash([5,4]); mc.strokeStyle='rgba(127,196,90,.95)'; mc.lineWidth=2.5; mc.beginPath(); mc.arc(L.x,L.y,30,0,6.28); mc.stroke(); mc.setLineDash([]); }
     if(k===target){ const p=(Math.sin(now/300)+1)/2; mc.strokeStyle=`rgba(217,164,65,${.5+p*.5})`; mc.lineWidth=3; mc.beginPath(); mc.arc(L.x,L.y,26+p*6,0,6.28); mc.stroke(); }
     const canGo=!S.inScene&&adjacent(S.loc,k);
     mc.fillStyle=hover===k&&canGo?'#f3dfb0':'#ead6a6'; mc.strokeStyle='#5a4126'; mc.lineWidth=2;
@@ -808,7 +849,7 @@ function render(){
   $('#txp').textContent=`${S.xp}/${xpNeed()}`; $('#bxp>i').style.width=(S.xp/xpNeed()*100)+'%';
   const M=MISSIONS[S.m];
   $('#mtitle').textContent=M?`📜 ${M.title}`:'📜 Görev yok';
-  $('#mhint').textContent=M?(S.step>=0?M.steps[S.step].hint:`Saraya dön, Vezir'den görevi al${S.level<M.minLv?` (seviye ${M.minLv} gerekli)`:''}`):'';
+  $('#mhint').textContent=(M?(S.step>=0?M.steps[S.step].hint:`Saraya dön, Vezir'den görevi al${S.level<M.minLv?` (seviye ${M.minLv} gerekli)`:''}`):'')+(S.flags.kaleGorev&&!S.flags.kaleBitti?' · Yan görev: Kızılhisar Kalesi (yeşil halka)':'');
   document.documentElement.style.setProperty('--dk',S.dark/100);
   drawPortrait();
 }
