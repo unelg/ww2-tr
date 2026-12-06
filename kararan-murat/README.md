@@ -18,3 +18,9 @@ Kayıt ve “Bu cihaz” skor listesi tarayıcıda saklanır. Oyun claude.ai'de 
 sayfasında açıldığında “Herkes” sekmesi ortak şeref defterini gösterir.
 
 Kaynak dosya: `index_v1.html` (sürüm 1).
+
+## Değişiklikler
+
+- **v1.1** — Deli Hasan'a pusu kurulduğunda can çubuğu yaralı hâliyle (17/32) gösteriliyor; daha önce
+  tam dolu görünüyordu. Pusuda Hasan şaşkın başlıyor (güç 7 → 5), böylece Leyla'nın uyarısını dinleyen
+  oyuncu kirli dövüşe başvurmadan da kazanabiliyor. Yüz yüze dövüş değişmedi.

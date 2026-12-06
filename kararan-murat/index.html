@@ -200,7 +200,7 @@ const Q=t=>`<span class="q">“${t}”</span>`;
 // ===================== dövüş =====================
 function bar(v,m,c){ return `<div class="bar" style="max-width:260px"><i style="width:${clamp(v/m*100,0,100)}%;background:${c}"></i></div>`; }
 function fight(en,win,lose,opts={}){
-  const e={...en,maxHp:en.hp}; let log=en.intro||'';
+  const e={...en,maxHp:en.maxHp||en.hp}; let log=en.intro||'';
   const loseF=()=>{ S.stamina=0; (lose||(()=>defaultLose()))(); };
   // mode: 0 temiz, 1 kirli (kum), 2 zehirli kılıç
   const round=mode=>{
@@ -368,7 +368,7 @@ const EV={
     ]);
   },
   m3_fight(ambush){
-    fight({name:'Deli Hasan',power:7,hp:32-ambush,xp:50,intro:ambush?'Arkadan saldırdın! Hasan yaralı başladı.':''},()=>{
+    fight({name:'Deli Hasan',power:ambush?5:7,hp:32-ambush,maxHp:32,xp:50,intro:ambush?'Arkadan saldırdın! Hasan yaralı ve şaşkın: canı yarıya indi, gücü 7\'den 5\'e düştü.':''},()=>{
       scene('🌲 Hasan yerde',`Dev adam diz çöktü, nefes nefese: ${Q('Vur hadi. Ama bil ki Hüsrev seni de bir gün böyle harcayacak.')}`,[
         {t:'⛓️ Bağla, saraya götür',go:()=>{addDark(-5);S.flags.hasan='esir';S.flags.vezirKirli=true;deed('Deli Hasan\'ı canlı yakaladı');doneStep();locMenu();}},
         {t:'🗡️ Kellesini kes',dark:1,go:()=>{addDark(15);S.flags.hasan='olu';deed('Deli Hasan\'ın kellesini kesti');doneStep();locMenu();}},
