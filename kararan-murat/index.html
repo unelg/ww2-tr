@@ -105,7 +105,7 @@ button.small{font:inherit;font-size:12px;background:none;border:1px solid var(--
       <div class="hofhead"><h3>🏆 Şeref Defteri</h3>
         <div class="tabs"><button id="tabAll" class="on" hidden>Herkes</button><button id="tabLocal">Bu cihaz</button></div></div>
       <div id="board"></div>
-      <p class="bnote">Skor = 10 × (100 − karanlık) + akçe</p>
+      <p class="bnote">Skor = 10 × (100 − karanlık) + akçe − 50 × (gün − 14)<br><small>14. günden sonra her gün 50 puan düşer.</small></p>
     </div>
     <div class="panel" id="help">Haritada <b>yol bağlantısı olan</b> yerlere tıklayarak yolculuk et. Yolculuk stamina harcar, yolda başına her şey gelebilir. Altın halka = görev hedefi.<br>Karanlık seçimler güç verir… ama Murat'ı da yer bitirir.</div>
   </aside>
@@ -432,7 +432,10 @@ const EV={
 // ===================== sonlar =====================
 // ===================== skor & şeref defteri =====================
 const NICK='kararan_murat_nick', LOCAL='kararan_murat_scores';
-const calcScore=()=>10*(100-S.dark)+S.money;
+// Hızlı bitirme: 14. günden sonra biten oyunda aşan her gün için 50 puan düşülür
+const GUN_SINIRI=14, GUN_CEZASI=50;
+const gecikme=()=>Math.max(0,S.day-GUN_SINIRI)*GUN_CEZASI;
+const calcScore=()=>Math.max(0,10*(100-S.dark)+S.money-gecikme());
 const escapeHtml=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function getNick(){ try{ return localStorage.getItem(NICK)||''; }catch(e){ return ''; } }
 function localScores(){ try{ return JSON.parse(localStorage.getItem(LOCAL))||[]; }catch(e){ return []; } }
@@ -492,7 +495,7 @@ function ending(k){
     $('#savebox').innerHTML=`<b>${nick}</b> — ${score} puan kaydedildi.`; };
   const deeds=S.deeds.length?`<ul>${S.deeds.map(d=>`<li>${d}</li>`).join('')}</ul>`:'<p>Kayda değer bir günahı yok.</p>';
   scene(`🏁 ${E.t}`,`${E.x}<hr style="border-color:#4a3826"><b>${STAGES[stage()].n}</b> — ${S.day}. gün, seviye ${S.level}, karanlık ${S.dark}, ${S.money} akçe.<br><b>Murat'ın defteri:</b>${deeds}
-    <div class="scorebox"><div class="big">${score}</div><div>puan <small>= 10 × (100 − ${S.dark} karanlık) + ${S.money} akçe</small></div></div>
+    <div class="scorebox"><div class="big">${score}</div><div>puan <small>= 10 × (100 − ${S.dark} karanlık) + ${S.money} akçe${gecikme()?` − ${gecikme()} gecikme (${S.day-GUN_SINIRI} gün × ${GUN_CEZASI})`:` (${GUN_SINIRI} gün içinde bitti, gecikme yok)`}</small></div></div>
     ${k==='olum'?'<p><small>Ölüm skoru deftere yazılmaz. Son geceyi tekrar dene.</small></p>':`<div id="savebox" class="savebox"><label for="nick">Adın:</label> <input id="nick" maxlength="20" value="${escapeHtml(getNick())}" placeholder="Takma ad"></div>`}`,[
     {t:'🏆 Skoru Şeref Defteri\'ne yaz',hide:k==='olum',go:saveRun},
     {t:'🔁 Son geceyi tekrar dene',hide:k!=='olum',go:()=>{ try{ S=JSON.parse(localStorage.getItem(CP)); }catch(e){} runStep(); }},
@@ -727,7 +730,7 @@ function drawPortrait(){
 function render(){
   if(!S) return;
   const st=stage();
-  $('#day').textContent=`📅 ${S.day}. gün`;
+  $('#day').innerHTML=`📅 ${S.day}. gün${S.day<=GUN_SINIRI?` / ${GUN_SINIRI}`:` <span style="color:var(--red)">· gecikme −${gecikme()}</span>`}`;
   $('#stage').textContent=STAGES[st].n; $('#stage').style.color=st===3?'#e04a3a':st===2?'#aaa':st===1?'#ddd':'#fff';
   $('#stagedesc').textContent=STAGES[st].d;
   $('#tdk').textContent=S.dark+'/100'; $('#bdk>i').style.width=S.dark+'%';

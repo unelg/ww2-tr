@@ -12,7 +12,11 @@ yalnızca yazı tipi için internete bağlanır (internet yoksa sistem yazı tip
 - Haritada yolu olan yerlere tıklayarak gezin; yolculuk enerji harcar.
 - Ofisteki ajandadan görevleri alın; altın halka görev hedefini gösterir.
 - Cuma günleri camide ihaleler konuşulur.
-- Skor = 10 × (100 − yandaşlık) + servet (bin ₺).
+- Skor = 10 × (100 − yandaşlık) + servet (bin ₺) − 50 × (gün − 14): 14. günden sonra her gün 50 puan düşer.
 
 Kayıt ve “Bu cihaz” skor listesi tarayıcıda saklanır. Oyun claude.ai'de yayınlanmış
 sayfasında açıldığında “Herkes” sekmesi ortak şeref kürsüsünü gösterir.
+
+## Değişiklikler
+
+- **v1.1** — Hızlı bitirme avantajı: 14. günden sonra biten oyunda aşan her gün için skordan 50 puan düşülüyor (en az 0). Gün sayacı “9. gün / 14” biçiminde, 14'ü aşınca birikmiş cezayı kırmızıyla gösteriyor; sonuç ekranındaki formülde gecikme ayrıca yazıyor.
