@@ -65,7 +65,7 @@ canvas#portrait{width:130px;height:146px;border-radius:8px;border:2px solid var(
 .savebox input{font:inherit;font-size:14px;background:#1a120c;color:var(--ink);border:1px solid #5d4630;border-radius:6px;padding:6px 8px;width:180px;max-width:100%}
 #help{font-size:12.5px;color:var(--muted);line-height:1.45}
 button.small{font:inherit;font-size:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:3px 8px;cursor:pointer}
-@media (max-width:860px){#wrap{grid-template-columns:1fr}#side{order:-1}}
+@media (max-width:860px){#wrap{grid-template-columns:1fr}header{order:-2}#side{display:contents}#side>.panel{order:-1}#side>#hof,#side>#help{order:1}}
 </style>
 </head>
 <body>

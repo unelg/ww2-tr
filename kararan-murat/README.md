@@ -21,6 +21,7 @@ Kaynak dosya: `index_v1.html` (sürüm 1).
 
 ## Değişiklikler
 
+- **v1.3** — Telefon ekranında şeref listesi ve açıklama kutusu harita ile hikâyenin altına indi; portre, değerler ve görev üstte kalıyor.
 - **v1.2** — Hızlı bitirme avantajı: 14. günden sonra biten oyunda aşan her gün için skordan 50 puan düşülüyor (en az 0). Gün sayacı “9. gün / 14” biçiminde, 14'ü aşınca birikmiş cezayı kırmızıyla gösteriyor; sonuç ekranındaki formülde gecikme ayrıca yazıyor.
 - **v1.1** — Deli Hasan'a pusu kurulduğunda can çubuğu yaralı hâliyle (17/32) gösteriliyor; daha önce
   tam dolu görünüyordu. Pusuda Hasan şaşkın başlıyor (güç 7 → 5), böylece Leyla'nın uyarısını dinleyen

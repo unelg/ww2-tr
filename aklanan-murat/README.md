@@ -19,4 +19,5 @@ sayfasında açıldığında “Herkes” sekmesi ortak şeref kürsüsünü gö
 
 ## Değişiklikler
 
+- **v1.2** — Oyun Çarşamba başlıyor (ilk Cuma 3. gün). Telefon ekranında şeref listesi ve açıklama kutusu harita ile hikâyenin altına indi; portre, değerler ve görev üstte kalıyor.
 - **v1.1** — Hızlı bitirme avantajı: 14. günden sonra biten oyunda aşan her gün için skordan 50 puan düşülüyor (en az 0). Gün sayacı “9. gün / 14” biçiminde, 14'ü aşınca birikmiş cezayı kırmızıyla gösteriyor; sonuç ekranındaki formülde gecikme ayrıca yazıyor.

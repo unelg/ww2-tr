@@ -39,6 +39,7 @@ etrafında yeşil kesik bir halka, görev panelinde de bir not görünür.
 
 ## Değişiklikler
 
+- **V2.4** — Telefon ekranında şeref listesi ve açıklama kutusu harita ile hikâyenin altına indi; portre, değerler ve görev üstte kalıyor.
 - **V2.3** — Hızlı bitirme avantajı: 14. günden sonra biten oyunda aşan her gün için skordan 50 puan düşülüyor (en az 0). Gün sayacı “9. gün / 14” biçiminde, 14'ü aşınca birikmiş cezayı kırmızıyla gösteriyor; sonuç ekranındaki formülde gecikme ayrıca yazıyor.
 - **V2.2** — İsteğe bağlı Kızılhisar yan görevi (kaleye ikinci ziyaret): Ali Ağa'nın ya da yeni dizdarın
   çağrısı, gizli hesap defteri, dizdarla ortaklık; haritada ve görev panelinde yan görev işareti.
