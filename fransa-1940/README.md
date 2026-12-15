@@ -1,0 +1,82 @@
+# Fransa 1940
+
+1940 Batı Seferi'ni (Sarı Plan / *Fall Gelb*) konu alan, altıgen haritalı, sıra tabanlı bir harekât oyunu.
+Siz Alman kuvvetlerini yönetirsiniz; Fransız, İngiliz (BEF), Belçika ve Hollanda ordularını yapay zekâ yönetir.
+**Hedef: Paris'i almak.**
+
+> **Arka plan:** 10 Mayıs 1940 şafağında Almanya Hollanda, Belçika ve Lüksemburg'a saldırdı.
+> Müttefikler, kuzeydeki taarruzu ana darbe sanarak Dyle–Breda planına göre en iyi ordularını Belçika'ya
+> sürdü. Asıl darbe "geçilmez" sanılan Ardennes ormanından geldi: Kleist Panzer Grubu 13 Mayıs'ta
+> Sedan'da Meuse'ü geçti, 20 Mayıs'ta Abbeville'de Manş kıyısına ulaşarak kuzeydeki Müttefik
+> ordularını kuşattı. Dunkerque'den yaklaşık 338.000 asker tahliye edildi. 5 Haziran'da başlayan
+> Kırmızı Plan'la Somme ve Aisne hatları yarıldı; Paris 14 Haziran'da alındı, Fransa 22 Haziran'da
+> Compiègne'de ateşkes imzaladı.
+
+Oyun, seferi kolordu ve tümen ölçeğinde canlandırır. Başlangıç konumları ve birliklerin kuvvet
+oranları 10 Mayıs 1940 savaş düzenine dayanır (bütün Panzer tümenleri adıyla, Müttefik ordu ve
+kolorduları gerçek bölgelerinde), ancak birlik değerleri, takviye takvimi ve bazı kurallar oyun
+dengesi için **yaklaşık ve sadeleştirilmiştir**. Harita gerçek kıyı ve sınırlardan ~16 km'lik
+altıgenlere dönüştürülmüştür; nehir ve tahkimat hatlarının güzergâhları yaklaşıktır.
+
+## Nasıl oynanır
+
+`index.html` dosyasını bir tarayıcıda açmanız yeterli; kurulum gerekmez.
+
+1. **Konuşlanma (10 Mayıs şafak):** 7. Paraşüt ve 22. Hava İndirme tümenlerini Hollanda kalesindeki
+   yeşil iniş bölgelerine (Rotterdam, Lahey, Moerdijk ve Dordrecht köprüleri) indirin. Kara
+   birliklerinizi isterseniz sınır bölgesinde yeniden dizin.
+2. **Alman hamlesi:** Birliğe tıklayın → beyaz altıgenlere hareket edin, kırmızı halkalı düşmanlara
+   saldırın. Hava saldırısı ve takviye düğmelerini kullanın, sonra **Turu bitir**.
+3. **Müttefik hamlesi:** Yapay zekâ ilk iki turda Dyle–Breda planına göre Belçika'ya ilerler, sonra
+   nehir ve şehir hatlarında savunma kurar, fırsat bulursa karşı taarruz yapar.
+4. Her turun başında **Cepheden haberler** penceresi o turdaki önemli olayları özetler.
+
+### Temel kurallar
+
+| Konu | Kural |
+|---|---|
+| Tur | 1 tur = 3 gün, 15 tur (10 Mayıs – 24 Haziran 1940) |
+| İstif ve kontrol bölgesi | Her altıgende 1 birlik; düşmana komşu altıgene giren birlik durur |
+| Muharebe | Saldırı ÷ savunma oranı (<1:2 … 5:1) + 1d6 → sonuç tablosu; geri çekilme ve ilerleme |
+| Savunma çarpanları | Maginot ×2 (Saar boşluğu ×1,5), orman ×1,4, tepe ×1,3, şehir ×1,25 (büyük şehir ×1,5), nehir ×1,25 |
+| Zırhlı yarma | Panzerler saldırıdan sonra kalan hareketlerinin 1 eksiğiyle yeniden hareket edebilir; ormana, tepeye ya da şehre saldıran zırhlının gücü ×0,6 |
+| Ardennes yürüyüşü | İlk 2 turda Alman motorlu birlikleri ormanda yalnızca 1 hareket harcar |
+| Eben-Emael | 1. turda Albert Kanalı köprüleri (Eben-Emael çevresi) nehir bonusu vermez |
+| Hava | Luftwaffe her tur 6 (zorluğa göre değişir) hava saldırısı yapar; Müttefik hava gücü ilk 4 turdan sonra azalır |
+| İkmal | Almanlar Alman topraklarına, Müttefikler Fransa'nın güney ve batı kenarına, Paris'e ya da bir limana bağlanmalı; ikmalsiz birlik zayıflar |
+| Teslim olma | Hollanda: 2. turdan itibaren Rotterdam ve bir başka büyük şehir Alman elinde, Rotterdam'a kara ikmali varsa. Belçika: Brüksel ve iki büyük şehir düşünce (ya da 7. turdan sonra Brüksel düşünce) |
+| Dunkerque | 6–9. turlarda ikmali kesilmiş ve Manş limanlarına yakın Fransız/İngiliz birlikleri İngiltere'ye tahliye edilir (skordan düşülür) |
+| Açık şehir | 8. turdan itibaren Paris'e iki Alman birliği komşuysa Fransa Paris'i açık şehir ilan edebilir |
+| Zafer | Paris'e giren ilk Alman birliği oyunu anında kazandırır. 9. tura kadar yıldırım zaferi, 12. tura kadar (tarihî tarih) zafer, sonra geç zafer. Paris alınamazsa 45+ puan berabere, aksi halde Müttefik zaferi |
+| Skor | Diğer hedefler ×15, Paris +500, erken bitirilen her tur +60, Müttefik kademe kaybı ×3, esir ×1, tahliye ×−5, Alman kademe kaybı ×−6, zorluk çarpanı. Rütbe: Albay → Tuğgeneral (850) → Tümgeneral (1150) → Korgeneral (1450) → Orgeneral (1750) → Mareşal (2100) |
+
+### Savaş düzeni (başlangıç, yaklaşık)
+
+| Taraf | Kuvvet |
+|---|---|
+| **B Ordular Grubu** (Bock) | 18. Ordu (Hollanda), 6. Ordu (Belçika), 9. ve 3./4. Panzer, 7. Paraşüt ve 22. Hava İndirme |
+| **A Ordular Grubu** (Rundstedt) | 4., 12., 16. Ordular; Kleist Grubu (1., 2., 10. Panzer – Guderian; 6., 8. Panzer – Reinhardt), 5. ve 7. Panzer (Hoth), Großdeutschland, motorlu tümenler |
+| **C Ordular Grubu** (Leeb) | 1. ve 7. Ordular, Maginot Hattı karşısında |
+| **Fransa** | 7. Ordu (Breda), 1. Ordu ve Süvari Kolordusu (Gembloux), 9. Ordu (Meuse), 2. Ordu (Sedan), 3./4./5./8. Ordular (Maginot), 1./2./3. DCR, kale bölgeleri, sonradan 4. DCR (de Gaulle), 6./7./10. Ordular ve Paris Ordusu |
+| **BEF** (Gort) | I., II., III. Kolordular (Dyle), sonradan 1. Zırhlı ve 51. Highland tümenleri |
+| **Belçika** | Albert Kanalı, Liège, Namur, Anvers, Gent kolorduları, Süvari Kolordusu, Ardennes Avcıları |
+| **Hollanda** | Grebbe Hattı, Peel-Raam, Hollanda kalesi kolorduları, Hafif Tümen, şehir garnizonları |
+
+Oyun içindeki **Savaş düzeni** düğmesi tam listeyi gösterir.
+
+### Ortak skor tablosu
+
+Oyun claude.ai'de yayınlanan sayfasında açıldığında, sonuç ekranındaki **Skoru ortak tabloya ekle**
+düğmesi skoru paylaşılan tabloya yazar. Yerel dosyada ve GitHub Pages'te skorlar yalnızca o
+tarayıcıda saklanır.
+
+## Geliştirme
+
+```bash
+node fransa-1940/tests/sim.js 4      # yapı ve olay testleri + her zorlukta 4 otomatik oyun
+node fransa-1940/tests/print-map.js  # haritayı ASCII olarak yazdırır
+```
+
+Dosyalar: `js/geo.js` (harita ve altıgenler), `js/data.js` (birlikler, savaş düzeni, takviyeler),
+`js/rules.js` (kurallar), `js/ai.js` (yapay zekâ), `js/render.js` (çizim), `js/ui.js` (arayüz),
+`js/board.js` (ortak skor tablosu).
