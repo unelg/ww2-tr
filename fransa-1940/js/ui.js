@@ -303,10 +303,10 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<table class="crt"><tr><th>Oran</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>' + crt + '</table>' +
       '<p class="mods">A1/A2: saldıran 1/2 kademe kaybeder · EX: iki taraf 1\'er kademe · DR: savunan çekilir · D1: savunan 1 kademe · D1R/D2R: savunan 1/2 kademe kaybeder ve çekilir · –: sonuç yok</p>' +
       '<h3>İkmal, takviye, hava</h3><ul>' +
-      '<li><b>İkmal:</b> Alman birlikleri Almanya\'ya; Müttefik birlikleri Paris\'e, Fransa\'nın güney ya da batı kenarına, Müttefik elindeki bir limana ya da teslim olmamış bir ülkenin başkentine, düşman birliği ve boş düşman kontrol bölgesinden geçmeyen, kendi kontrollerindeki altıgenlerle bağlı olmalıdır. İkmalsiz birlik: saldırı ×0,5, savunma ×0,75, hareket −1; üç tur üst üste ikmalsiz kalırsa her tur 1 kademe kaybeder.</li>' +
+      '<li><b>İkmal:</b> Alman birlikleri Almanya\'ya; Müttefik birlikleri Paris\'e, Fransa\'nın güney ya da batı kenarına, Müttefik elindeki bir limana ya da teslim olmamış bir ülkenin başkentine bağlı olmalıdır. İkmal yolu düşman birliğinin bulunduğu altıgenden ve düşmana komşu boş altıgenden (kontrol bölgesi) geçemez; kendi birliğinizin bulunduğu altıgende düşman kontrol bölgesi yolu kesmez. Kale ve garnizonların kontrol bölgesi ikmali kesmez. Altıgenin kimin kontrolünde olduğu ikmal için önemli değildir. İkmal durumu hamle boyunca güncellenir; <b>İkmal haritası</b> düğmesi (S) ağı gösterir. İkmalsiz birlik: saldırı ×0,5, savunma ×0,75, hareket −1; üç tur üst üste ikmalsiz kalırsa her tur 1 kademe kaybeder.</li>' +
       '<li><b>Kontrol:</b> Turunuzun sonunda birliklerinize komşu, Müttefik birliğine komşu olmayan boş altıgenler sizin kontrolünüze geçer (şehirler hariç; şehirlere girmeniz gerekir).</li>' +
       '<li><b>Takviye:</b> Her tur 2 hak; hareket etmemiş, ikmalli, hasarlı birliğe +1 kademe. OKH yedeğindeki kolordular 3. turdan itibaren gelir.</li>' +
-      '<li><b>Hava saldırısı (Luftwaffe):</b> Her tur 6 sorti (Kolay 7, Zor 5). Hedefi sarsar (saldırı/savunma ×0,7) ya da 1 kademe kaybettirir. Önce hava saldırısı, sonra kara taarruzu yapmak etkilidir. Müttefik hava kuvvetleri de karşı taarruzlardan önce saldırabilir.</li></ul>' +
+      '<li><b>Hava saldırısı (Luftwaffe):</b> Her tur 6 sorti (Kolay 7, Zor 5). Zar: 4–5 hedefi sarsar (saldırı/savunma ×0,7, mevzi −1), 6 ve üstü 1 kademe kaybettirir; 1–3\'te saldırı sonuçsuz kalır (Müttefik avcıları geri çevirir, uçaksavar dağıtır ya da hedef gizlenir). Açık arazi +1, orman ve tahkimat −1. Aynı hedefe aynı turdaki her yeni saldırı +1 alır (en çok +2). Önce hava saldırısı, sonra kara taarruzu yapmak etkilidir. Müttefik hava kuvvetleri de karşı taarruzlardan önce saldırabilir.</li></ul>' +
       '<h3>Tarihî olaylar</h3><ul>' +
       '<li><b>Hollanda teslim olur:</b> 2. turdan itibaren Rotterdam ve Lahey, Amsterdam ya da Utrecht\'ten biri sizdeyse ve Rotterdam\'ın Almanya\'yla kara bağlantısı varsa.</li>' +
       '<li><b>Belçika teslim olur:</b> Brüksel\'le birlikte Anvers, Gent, Brugge ya da Ostende\'den ikisi sizdeyse, 7. turdan sonra Brüksel sizdeyse ya da Belçika ordusu iki birliğe düştüyse. Teslim olan ordunun birlikleri esir sayılır.</li>' +
@@ -314,8 +314,9 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<li><b>Paris açık şehir:</b> 8. turdan itibaren Paris\'e komşu iki Alman birliği varsa Fransız hükûmeti Paris\'i savunmaz; şehirdeki birlik çekilir ve Müttefikler Paris\'e girmez.</li></ul>' +
       '<h3>Sonuç ve skor</h3><ul>' +
       '<li>Paris\'i 9. tura kadar alırsanız <b>yıldırım zaferi</b>, 10–12. turda <b>zafer</b>, 13–15. turda <b>geç zafer</b>. Paris düşmezse 45 ve üzeri hedef puanı berabere, altı yenilgidir.</li>' +
+      '<li><b>Uzatma:</b> 15. turun sonunda Paris düşmediyse isterseniz taarruzu sürdürebilirsiniz (tarih dışı senaryo). İki taraf da düzenli takviye alır; savaş Paris düşene, siz bitirene ya da en geç 30. tura kadar sürer. 15. turdan sonraki her tur skordan 40 puan düşer.</li>' +
       '<li><b>Skor:</b> Paris dışındaki hedef puanı × 15, Paris +500, Paris\'i 15. turdan önce aldığınız her tur +60, Müttefik kayıpları kademe başına +3, esirler kademe başına +1, Dunkerque\'den tahliye edilen her kademe −5, Alman kayıpları kademe başına −6; sonra zorluk çarpanı (Kolay ×0,75, Zor ×1,3). Rütbe: Albay, Tuğgeneral (850), Tümgeneral (1150), Korgeneral (1450), Orgeneral (1750), Mareşal (2100).</li></ul>' +
-      '<h3>Kısayollar</h3><p><kbd>Enter</kbd> turu bitir · <kbd>N</kbd> sıradaki birlik · <kbd>H</kbd> hava saldırısı · <kbd>T</kbd> takviye · <kbd>Esc</kbd> seçimi bırak · <kbd>+</kbd>/<kbd>−</kbd> yakınlaştır</p>' +
+      '<h3>Kısayollar</h3><p><kbd>Enter</kbd> turu bitir · <kbd>N</kbd> sıradaki birlik · <kbd>H</kbd> hava saldırısı · <kbd>T</kbd> takviye · <kbd>S</kbd> ikmal haritası · <kbd>Esc</kbd> seçimi bırak · <kbd>+</kbd>/<kbd>−</kbd> yakınlaştır</p>' +
       '<h3>Harita</h3><div class="legend">' +
       '<i style="background:#5d646b"></i><span>Alman piyadesi. Pul üzerindeki rakamlar tam güçteki saldırı-savunma-hareket değerleridir; sağdaki noktalar kalan kademeyi gösterir.</span>' +
       '<i style="background:#2f3337"></i><span>Alman panzer ve motorlu tümenleri</span>' +
@@ -378,7 +379,13 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const r = st.result;
     if (!r) return;
     const sc = r.score || R.score(st);
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* yok say */ }
+    const canGoOn = R.canContinue(st);
+    try {
+      // Devam edilebilecek oyun kayıtlı kalır; biten oyunun kaydı silinir
+      if (canGoOn) localStorage.setItem(SAVE_KEY, JSON.stringify(st));
+      else localStorage.removeItem(SAVE_KEY);
+    } catch (e) { /* yok say */ }
+    hideNews();
     const prevBest = readBest();
     const isRecord = recordBest(sc, st);
     const best = readBest();
@@ -400,7 +407,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     else events.push('Müttefik birliklerinden hiçbiri Manş limanlarından tahliye edilemedi.');
     openModal(
       '<h2>' + (r.parisTurn ? 'Paris düştü: ' + esc(R.dateLabel(r.parisTurn)) : 'Harekât sona erdi: ' + esc(R.dateLabel(st.turn))) + '</h2>' +
-      '<p class="sub">' + esc(R.DIFFICULTY[st.difficulty].label) + ' · ' + st.turn + '. tur · sürüm ' + esc(O.VERSION) + '</p>' +
+      '<p class="sub">' + esc(R.DIFFICULTY[st.difficulty].label) + ' · ' + st.turn + '. tur' + (st.extended ? ' · uzatma (tarih dışı)' : '') + ' · sürüm ' + esc(O.VERSION) + '</p>' +
+      (st.extended && st.result15 ? '<p class="hint">15. turun sonundaki sonuç: <b>' + esc(st.result15.title) + '</b> · ' + st.result15.vp + ' puan · skor ' + (st.result15.score ? st.result15.score.total : '—') + '</p>' : '') +
       '<div class="result-banner ' + cls + '">' + esc(r.title) + ' · ' + r.vp + '/' + R.maxVP() + ' puan</div>' +
       '<p>' + esc(r.text) + '</p>' +
       '<ul class="rule-flags">' + events.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>' +
@@ -415,34 +423,57 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '</dl>' +
       '<div id="boardSlot" class="board-slot"></div>' +
       '<p class="history">' + esc(R.HISTORY_NOTE) + '</p>' +
-      '<div class="row end"><button id="mMap">Haritaya bak</button><button id="mNew" class="primary">Yeni oyun</button></div>',
+      (canGoOn ? '<p class="hint">İsterseniz taarruzu sürdürebilirsiniz. Tarihte Fransa 22 Haziran\'da ateşkes imzaladı; devam etmek tarih dışı bir senaryodur. İki taraf da düzenli takviye alır; savaş Paris düşene, siz bitirene ya da en geç ' + esc(R.dateLabel(R.EXT_MAX_TURNS)) + '\'a kadar sürer. 15. turdan sonraki her tur skordan ' + R.EXT_TURN_PENALTY + ' puan düşer.</p>' : '') +
+      '<div class="row end"><button id="mMap">Haritaya bak</button>' +
+      (canGoOn ? '<button id="mGoOn" class="primary">Taarruza devam et ▶</button><button id="mNew">Yeni oyun</button>'
+        : '<button id="mNew" class="primary">Yeni oyun</button>') + '</div>',
       function (el) {
         el.querySelector('#mNew').onclick = function () { closeModal(); showIntro(); };
         el.querySelector('#mMap').onclick = closeModal;
+        const go = el.querySelector('#mGoOn');
+        if (go) go.onclick = function () { closeModal(); goOn(); };
       },
       'end'
     );
     renderBoardSlot();
   }
 
-  // Cephe haberleri: teslimler, tahliye, açık şehir
+  function goOn() {
+    const st = UI.state;
+    if (!R.continueWar(st)) return;
+    UI.sel = null; UI.reach = null;
+    save(true);
+    refresh();
+    showNews();
+    toast(st.turn + '. Tur — ' + R.dateLabel(st.turn) + '. Taarruz sürüyor.', 2600);
+  }
+
+  // Cephe haberleri: teslimler, tahliye, açık şehir. Haritayı kapatmayan köşe kutusunda gösterilir;
+  // oyun akışını durdurmaz (haberler harp günlüğünde de kalır).
   function showNews(then) {
     const st = UI.state;
     const fresh = st.news.slice(UI.newsSeen);
     UI.newsSeen = st.news.length;
-    if (!fresh.length || st.phase === 'over') { if (then) then(); return false; }
-    openModal(
-      '<h2>Cepheden haberler</h2>' +
-      '<p class="sub">' + esc(R.dateLabel(st.turn)) + '</p>' +
-      '<ul class="news-list">' + fresh.map(function (n) {
-        return '<li class="' + esc(n.kind) + '"><b>' + esc(n.title) + '</b>' + esc(n.text) + '</li>';
-      }).join('') + '</ul>' +
-      '<div class="row end"><button id="nOk" class="primary">Devam</button></div>',
-      function (el) { el.querySelector('#nOk').onclick = function () { closeModal(); if (then) then(); }; },
-      'news'
-    );
-    return true;
+    // Yeni haber yoksa eski haberler kalkar
+    UI.newsItems = fresh.length && st.phase !== 'over' ? fresh : [];
+    UI.newsTurn = st.turn;
+    renderNewsBar();
+    if (then) then();
+    return false;
   }
+  function renderNewsBar() {
+    const bar = $('newsBar');
+    const items = UI.newsItems || [];
+    if (!items.length || !UI.state) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+    bar.innerHTML = '<div class="news-head"><b>Cepheden haberler</b> <span class="mods">' + esc(R.dateLabel(UI.newsTurn)) + '</span>' +
+      '<button id="newsX" class="news-x" title="Kapat" aria-label="Kapat">×</button></div>' +
+      '<ul class="news-list">' + items.map(function (n) {
+        return '<li class="' + esc(n.kind) + '"><b>' + esc(n.title) + '</b>' + esc(n.text) + '</li>';
+      }).join('') + '</ul>';
+    bar.classList.remove('hidden');
+    $('newsX').onclick = hideNews;
+  }
+  function hideNews() { UI.newsItems = []; renderNewsBar(); }
 
   // ------------------------------------------------------------ saldırı ekranı
   function openAttack(defHex) {
@@ -575,7 +606,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   }
   function fxAir(res) {
     V.effect(res.hex, '', null, 'boom');
-    V.effect(res.hex, '✈ ' + ({ miss: 'ıska', disrupt: 'sarsıldı', loss: '−1 kademe' }[res.outcome]), res.side === 'DE' ? '#1d6b2a' : '#8b1a1a');
+    V.effect(res.hex, '✈ ' + (res.outcome === 'miss' ? R.AIR_MISS_SHORT[res.reason] : { disrupt: 'sarsıldı', loss: '−1 kademe' }[res.outcome]), res.side === 'DE' ? '#1d6b2a' : '#8b1a1a');
     V.dirty = true;
   }
 
@@ -585,7 +616,9 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     UI.mode = 'normal';
     if (res) {
       fxAir(res);
-      toast('Luftwaffe: ' + ({ miss: 'isabet yok', disrupt: target.name + ' sarsıldı', loss: target.name + ' 1 kademe kaybetti' }[res.outcome]) + ' (zar ' + res.die + (res.mod ? (res.mod > 0 ? '+' : '') + res.mod : '') + ')', 2600);
+      const what = res.outcome === 'miss' ? R.AIR_MISS_TEXT[res.reason] : res.outcome === 'disrupt' ? target.name + ' sarsıldı' : target.name + ' 1 kademe kaybetti';
+      const again = R.alive(st, target) && res.outcome !== 'loss' ? ' · aynı hedefe yeni saldırı +' + Math.min(2, target.airHits) : '';
+      toast('Luftwaffe: ' + what + ' (zar ' + res.die + (res.mod ? (res.mod > 0 ? '+' : '') + res.mod : '') + ')' + again, 3000);
     }
     afterAction();
     if (st.phase === 'over') showEnd();
@@ -687,6 +720,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     UI.sel = null; UI.reach = null; UI.mode = 'normal'; UI.lastCombatHex = -1; UI.busy = false;
     UI.advance = null;
     UI.newsSeen = st.news ? st.news.length : 0;
+    UI.newsItems = [];
+    renderNewsBar();
     renderAdvanceBar();
     V.anims.clear(); V.effects = [];
     computeTargets();
@@ -756,7 +791,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     R.endGermanPhase(st);
     refresh();
     if (st.phase === 'over') { showEnd(); return; }
-    if (!showNews(runEnemy)) runEnemy();
+    showNews(runEnemy);
   }
 
   // ------------------------------------------------------------ paneller
@@ -780,14 +815,37 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     else if (st.turn >= R.OPEN_CITY_TURN) f.push('Paris\'e komşu iki Alman birliği olursa Paris açık şehir ilan edilir.');
     return '<ul class="rule-flags">' + f.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
   }
+  // İkmal haritası yalnızca Alman birliklerinin çevresinde (3 altıgen) gösterilir
+  function supplyView(st) {
+    const n = O.MAP.hexes.length;
+    const near = new Uint8Array(n);
+    const q = [];
+    const dist = new Int16Array(n).fill(-1);
+    for (const u of st.units) if (u.side === 'DE') { dist[u.hex] = 0; q.push(u.hex); }
+    for (let k = 0; k < q.length; k++) {
+      const c = q[k];
+      near[c] = 1;
+      if (dist[c] >= 3) continue;
+      for (const nb of O.MAP.hexes[c].nbrs) if (dist[nb] < 0) { dist[nb] = dist[c] + 1; q.push(nb); }
+    }
+    return { sup: R.computeSupply(st, 'DE'), zoc: R.supplyZoc(st, 'AL'), near: near };
+  }
+  function toggleSupplyMap() {
+    if (!UI.state) return;
+    UI.supplyMap = !UI.supplyMap;
+    if (UI.supplyMap) toast('İkmal haritası: yeşil altıgenler Alman ikmal ağı; kırmızı çizgili altıgenler düşmana komşu olduğu için ikmal yolunu keser.', 4200);
+    refresh();
+  }
   function refresh() {
     const st = UI.state;
     V.ui = UI;
     V.dirty = true;
     if (!st) return;
+    UI.supply = UI.supplyMap && st.phase !== 'deploy' ? supplyView(st) : null;
     $('turnInfo').innerHTML = st.phase === 'deploy'
       ? '<b>Konuşlanma</b> · 10 Mayıs 1940, şafak'
-      : '<b>' + st.turn + '/' + st.maxTurns + '. Tur</b> · ' + esc(R.dateLabel(st.turn));
+      : st.extended ? '<b>' + st.turn + '. Tur</b> · Uzatma (tarih dışı) · ' + esc(R.dateLabel(st.turn))
+        : '<b>' + st.turn + '/' + st.maxTurns + '. Tur</b> · ' + esc(R.dateLabel(st.turn));
 
     let ph = '<span class="phase-tag ' + st.phase + '">' + phaseLabel(st) + '</span>';
     if (st.phase === 'deploy') {
@@ -819,7 +877,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const T = R.type(u), nat = O.NATION[u.nat];
     const d = R.defenseStrength(st, u);
     const tags = [];
-    if (!u.inSupply) tags.push('<span class="tag warn">İkmalsiz (' + u.oos + '. tur)</span>');
+    if (!u.inSupply) tags.push('<span class="tag warn">' + (u.oos ? 'İkmalsiz (' + u.oos + '. tur' + (u.oos >= 2 ? '; 3. turda erimeye başlar' : '') + ')' : 'İkmal yolu kesik') + '</span>');
     if (u.disrupted) tags.push('<span class="tag bad">Sarsılmış</span>');
     if (u.attacked) tags.push('<span class="tag">Saldırdı</span>');
     if (u.acted) tags.push('<span class="tag">Takviye aldı</span>');
@@ -858,7 +916,23 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<button id="bAir"' + (my && st.air.DE > 0 ? '' : ' disabled') + (UI.mode === 'air' ? ' class="active"' : '') + '>✈ Luftwaffe (' + st.air.DE + ')</button>' +
       '<button id="bRep"' + (canRep ? '' : ' disabled') + ' title="Seçili hasarlı birliğe +1 kademe">⟲ Takviye (' + st.rep.DE + ')</button>' +
       '<button id="bNext"' + (my ? '' : ' disabled') + '>Sıradaki birlik</button>' +
-      '<button id="bEnd" class="primary"' + (my ? '' : ' disabled') + '>Turu bitir ⏭</button>';
+      '<button id="bEnd" class="primary"' + (my ? '' : ' disabled') + '>Turu bitir ⏭</button>' +
+      '<button id="bSup" class="wide' + (UI.supplyMap ? ' active' : '') + '" title="Kısayol: S">' + (UI.supplyMap ? 'İkmal haritasını gizle' : 'İkmal haritası') + '</button>' +
+      (st.extended ? '<button id="bStop" class="wide"' + (my ? '' : ' disabled') + '>Savaşı burada bitir ve skoru al</button>' : '');
+    $('bSup').onclick = toggleSupplyMap;
+    const stop = $('bStop');
+    if (stop) {
+      stop.onclick = function () {
+        // confirm() artifakt içinde çalışmaz; iki tıklamalı onay
+        if (!stop.dataset.armed) {
+          stop.dataset.armed = '1';
+          stop.textContent = 'Emin misiniz? Bitirmek için tekrar tıklayın';
+          setTimeout(function () { if (stop.isConnected) { delete stop.dataset.armed; stop.textContent = 'Savaşı burada bitir ve skoru al'; } }, 4000);
+          return;
+        }
+        if (R.endWar(st)) { refresh(); showEnd(); }
+      };
+    }
     $('bAir').onclick = function () {
       UI.mode = UI.mode === 'air' ? 'normal' : 'air';
       if (UI.mode === 'air') { UI.sel = null; UI.reach = null; toast('Hava saldırısı: bir düşman birliğine tıklayın.'); }
@@ -881,7 +955,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const turnsLeft = st.maxTurns - st.turn;
     $('vpBox').innerHTML = '<h3>Hedefler</h3>' +
       '<div class="vp-line"><span>Alman hedef puanı</span><span class="vp-big">' + vp + ' <small class="mods">/ ' + max + '</small></span></div>' +
-      '<div class="hint">' + (paris ? '<b>Paris alındı.</b>' : '<b>Paris</b> henüz alınmadı · ' + (st.phase === 'deploy' ? 15 : turnsLeft + 1) + ' tur kaldı · tarihte 12. tur (14 Haziran).') + '</div>' +
+      '<div class="hint">' + (paris ? '<b>Paris alındı.</b>' : '<b>Paris</b> henüz alınmadı · ' + (st.extended ? 'uzatma: en geç ' + (R.EXT_MAX_TURNS - st.turn + 1) + ' tur daha' : (st.phase === 'deploy' ? 15 : turnsLeft + 1) + ' tur kaldı') + ' · tarihte 12. tur (14 Haziran).') + '</div>' +
       '<div class="cities compact">' + objs + '</div>' +
       '<div class="hint">Diğer 1 puanlık şehirler haritada. Esir: ' + st.stats.captured + ' kademe · tahliye: ' + st.stats.evac + ' kademe</div>';
   }
@@ -993,10 +1067,10 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     window.addEventListener('keydown', function (e) {
       if (!$('modal').classList.contains('hidden')) {
         if (e.key === 'Escape' && UI.state && !$('modalCard').querySelector('#mStart') && UI.modalKind !== 'news') closeModal();
-        if (e.key === 'Enter' && UI.modalKind === 'news') { const b = $('nOk'); if (b) b.click(); }
         return;
       }
-      if (e.key === 'Escape') { if (UI.advance) cancelAdvance(); else deselect(); }
+      if (e.key === 'Escape') { if (UI.advance) cancelAdvance(); else if (UI.newsItems && UI.newsItems.length) hideNews(); else deselect(); }
+      else if (e.key === 's' || e.key === 'S') toggleSupplyMap();
       else if (e.key === 'Enter') endTurn();
       else if (e.key === 'n' || e.key === 'N') nextUnit();
       else if ((e.key === 'h' || e.key === 'H') && UI.state && UI.state.phase === 'DE' && UI.state.air.DE > 0 && !UI.busy) {

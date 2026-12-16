@@ -110,6 +110,45 @@ async function eventTests() {
   assert.ok(s3.stats.evac >= 1);
   // Muharebe metni
   assert.strictEqual(R.describeCombat({ destroyed: true, defLost: 2, retreatedTo: -1, attLost: 0 }), 'Savunan imha edildi');
+  // Uzatma: 15. tur sonunda Paris düşmediyse oyun sürdürülebilir, Paris düşerse biter
+  const sx = R.newGame({ seed: 7 });
+  R.finishDeploy(sx);
+  sx.turn = sx.maxTurns;
+  R.endGermanPhase(sx);
+  R.endEnemyPhase(sx);
+  assert.strictEqual(sx.phase, 'over', '15. tur sonunda oyun bitmeli');
+  assert.ok(R.canContinue(sx), 'uzatma önerilmeli');
+  assert.ok(R.continueWar(sx));
+  assert.strictEqual(sx.turn, sx.maxTurns + 1);
+  assert.strictEqual(sx.phase, 'DE');
+  assert.ok(sx.extended && sx.result15);
+  R.endGermanPhase(sx);
+  assert.ok(sx.units.some((u) => u.name.indexOf('OKH yedeği') >= 0), 'uzatma takviyesi gelmeli');
+  R.endEnemyPhase(sx);
+  assert.ok(R.endWar(sx));
+  assert.strictEqual(sx.phase, 'over');
+  assert.ok(sx.result.score.parts.some((q) => q.label.indexOf('Uzatma') === 0), 'uzatma cezası skorda');
+  assert.ok(!R.canContinue(sx), 'uzatma bir kez');
+
+  // Hava saldırısı: aynı hedefe tekrar saldırı +1 alır, hamle sonunda sıfırlanır
+  const sa = R.newGame({ seed: 9 });
+  R.finishDeploy(sa);
+  sa.air.DE = 10;
+  const tgt = sa.units.find((u) => u.side === 'AL' && !R.type(u).static);
+  const m0 = R.airMods(sa, 'DE', tgt).reduce((a, m) => a + m.v, 0);
+  R.airStrike(sa, 'DE', tgt);
+  const m1 = R.airMods(sa, 'DE', tgt).reduce((a, m) => a + m.v, 0);
+  assert.strictEqual(m1, m0 + 1, 'tekrar saldırı +1');
+  for (let k = 0; k < 5 && R.alive(sa, tgt); k++) { const r = R.airStrike(sa, 'DE', tgt); if (r.outcome === 'miss') assert.ok(R.AIR_MISS_TEXT[r.reason], 'ıska nedeni'); }
+  R.endGermanPhase(sa);
+  if (R.alive(sa, tgt)) assert.strictEqual(tgt.airHits, 0, 'hamle sonunda sıfırlanır');
+
+  // İkmal: boş kalan Müttefik şehri yolu kesmez, düşmana komşu boş altıgen keser
+  const ss = R.newGame({ seed: 3 });
+  R.finishDeploy(ss);
+  const sup = R.computeSupply(ss, 'DE');
+  const zoc = R.supplyZoc(ss, 'AL');
+  for (const h of M.hexes) if (zoc[h.i] && !R.unitAt(ss, h.i)) assert.ok(!sup[h.i], 'düşman kontrol bölgesi ikmali keser');
   console.log('Olay testleri: TAMAM');
 }
 

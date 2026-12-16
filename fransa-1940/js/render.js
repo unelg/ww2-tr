@@ -465,6 +465,27 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
         ctx.fill();
       }
     }
+    // ikmal haritası: yeşil = Alman ikmal ağı, kırmızı çizgi = düşman kontrol bölgesi (yolu keser)
+    if (ui.supply) {
+      for (const h of O.MAP.hexes) {
+        if (!R.passable(h) || !ui.supply.near[h.i]) continue;
+        const sup = ui.supply.sup[h.i], z = ui.supply.zoc[h.i];
+        if (!sup && !z) continue;
+        const p = V.hexXY(h.i);
+        hexPath(ctx, p.x, p.y, PX - 1);
+        if (sup) { ctx.fillStyle = 'rgba(40,170,70,0.28)'; ctx.fill(); }
+        else {
+          ctx.save();
+          ctx.clip();
+          ctx.strokeStyle = 'rgba(200,30,30,0.55)';
+          ctx.lineWidth = 2;
+          for (let d = -PX * 2; d < PX * 2; d += 6) {
+            ctx.beginPath(); ctx.moveTo(p.x + d - PX, p.y - PX); ctx.lineTo(p.x + d + PX, p.y + PX); ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+    }
     // erişilebilir altıgenler
     if (ui.reach && ui.sel) {
       for (const i of ui.reach.dests) {

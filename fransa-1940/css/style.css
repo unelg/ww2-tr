@@ -272,3 +272,28 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 .oob { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0; }
 .oob th, .oob td { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: left; }
 .oob td.num, .oob th.num { text-align: right; }
+
+#newsBar {
+  position: fixed;
+  z-index: 24;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  top: 64px;
+  width: min(380px, calc(100vw - 32px));
+  max-height: 45vh;
+  overflow: auto;
+  background: rgba(20, 22, 18, 0.82);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: 13px;
+}
+#newsBar:hover { background: rgba(20, 22, 18, 0.95); }
+#newsBar .news-head { display: flex; align-items: baseline; gap: 8px; }
+#newsBar .news-head .mods { flex: 1; }
+#newsBar .news-list { margin: 6px 0 0; }
+#newsBar .news-list li { padding: 6px 8px; margin-bottom: 4px; }
+.news-x { padding: 0 8px; font-size: 18px; line-height: 1.2; }
+@media (max-width: 900px) { #newsBar { top: 104px; } }

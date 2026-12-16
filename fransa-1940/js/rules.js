@@ -12,6 +12,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   R.EVAC_FIRST = 6;       // Dinamo Harekâtı: 26 Mayıs – 4 Haziran
   R.EVAC_LAST = 9;
   R.OPEN_CITY_TURN = 8;
+  R.EXT_MAX_TURNS = 30;    // uzatmada en geç 7–9 Ağustos 1940
+  R.EXT_TURN_PENALTY = 40; // 15. turdan sonraki her tur için skor cezası
   R.DIFFICULTY = {
     kolay: { label: 'Kolay', alAtk: 0.85, alDef: 0.9, alRep: 1, deAir: 1 },
     normal: { label: 'Normal', alAtk: 1, alDef: 1, alRep: 2, deAir: 0 },
@@ -249,6 +251,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       R.setOwner(state, path[k], u.side);
       if (state.phase === 'over') break;
     }
+    if (state.phase === u.side) R.refreshSupply(state, u.side);
     return { path: path };
   };
 
@@ -433,6 +436,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       }
     }
     out.vacated = !R.unitAt(state, defHex);
+    if (state.phase === out.side) R.refreshSupply(state, out.side);
     out.survivors = attackers.filter(function (u) { return R.alive(state, u); });
     out.text = R.describeCombat(out);
     const who = out.attackerNames.join(' + ');
@@ -463,6 +467,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     u.moved = true;
     if (!R.type(u).armor) u.mpLeft = 0;
     R.setOwner(state, hex, u.side);
+    if (state.phase === u.side) R.refreshSupply(state, u.side);
     return { path: path };
   };
 
@@ -472,16 +477,27 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     if (side === 'DE') return Math.max(0, 6 + R.DIFFICULTY[state.difficulty].deAir);
     return state.turn <= 4 ? 2 : 1;
   };
+  // Aynı hedefe aynı turda yapılan her yeni saldırı +1 alır: bombardıman yoğunlaşır,
+  // hedefin uçaksavarı ve gizlenme imkânı tükenir.
+  R.airMods = function (state, side, target) {
+    const h = O.MAP.hexes[target.hex];
+    const mods = [];
+    if (h.terrain === 'clear' && !h.city && !h.fort) mods.push({ v: 1, label: 'açık arazi' });
+    if (h.fort) mods.push({ v: -1, label: 'tahkimat' });
+    else if (h.terrain === 'forest') mods.push({ v: -1, label: 'orman' });
+    const again = target.airHits || 0;
+    if (again) mods.push({ v: Math.min(2, again), label: again + '. tekrar' });
+    return mods;
+  };
   R.airStrike = function (state, side, target) {
     if (state.air[side] <= 0 || !target || target.side === side) return null;
     state.air[side]--;
-    const h = O.MAP.hexes[target.hex];
-    let mod = 0;
-    if (h.terrain === 'clear' && !h.city && !h.fort) mod += 1;
-    if (h.fort || h.terrain === 'forest') mod -= 1;
+    const mods = R.airMods(state, side, target);
+    const mod = mods.reduce(function (a, m) { return a + m.v; }, 0);
+    target.airHits = (target.airHits || 0) + 1;
     const die = R.d6(state);
     const v = die + mod;
-    const out = { side: side, die: die, mod: mod, hex: target.hex, targetName: target.name, outcome: 'miss', destroyed: false };
+    const out = { side: side, die: die, mod: mod, mods: mods, hex: target.hex, targetName: target.name, outcome: 'miss', destroyed: false, reason: '' };
     if (v >= 6) {
       out.outcome = 'loss';
       target.disrupted = true;
@@ -491,10 +507,32 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       out.outcome = 'disrupt';
       target.disrupted = true;
       target.entrench = Math.max(0, target.entrench - 1);
+    } else {
+      out.reason = R.airMissReason(state, side, target, die);
     }
-    const what = { miss: 'isabet sağlayamadı', disrupt: 'hedefi sarstı', loss: 'hedefe ağır kayıp verdirdi (1 kademe)' }[out.outcome];
-    R.log(state, (side === 'DE' ? 'Luftwaffe' : 'Müttefik hava kuvvetleri') + ' → ' + target.name + ' (' + R.placeName(target.hex) + '): zar ' + die + (mod ? (mod > 0 ? '+' : '') + mod : '') + ', ' + what + '.', side === 'DE' ? 'air-de' : 'air-al');
+    const what = out.outcome === 'miss' ? R.AIR_MISS_TEXT[out.reason]
+      : { disrupt: 'hedefi sarstı', loss: 'hedefe ağır kayıp verdirdi (1 kademe)' }[out.outcome];
+    const modTxt = mods.length ? ' (' + mods.map(function (m) { return (m.v > 0 ? '+' : '') + m.v + ' ' + m.label; }).join(', ') + ')' : '';
+    R.log(state, (side === 'DE' ? 'Luftwaffe' : 'Müttefik hava kuvvetleri') + ' → ' + target.name + ' (' + R.placeName(target.hex) + '): zar ' + die + modTxt + ', ' + what + '.', side === 'DE' ? 'air-de' : 'air-al');
     return out;
+  };
+  // Iskalanan saldırının nedeni: önleme avcıları, uçaksavar ya da gizlenen hedef
+  R.AIR_MISS_TEXT = {
+    fighters: 'Müttefik avcıları saldırıyı geri çevirdi',
+    flak: 'uçaksavar ateşi bombardıman uçaklarını dağıttı',
+    cover: 'hedef ormanda ve siperlerde gizlendi, bombalar boşa düştü',
+    luftwaffe: 'Luftwaffe avcıları saldırıyı geri çevirdi',
+    flakDE: 'Alman uçaksavar ateşi saldırıyı dağıttı',
+  };
+  R.AIR_MISS_SHORT = { fighters: 'avcılar geri çevirdi', flak: 'uçaksavar', cover: 'hedef gizlendi', luftwaffe: 'avcılar geri çevirdi', flakDE: 'uçaksavar' };
+  R.airMissReason = function (state, side, target, die) {
+    if (side === 'AL') return die <= 2 ? 'luftwaffe' : 'flakDE';
+    const h = O.MAP.hexes[target.hex];
+    // Müttefik avcıları (Fransız ve RAF) ilk haftalarda daha sık karşılık verir
+    const fighterRoll = state.turn <= 4 ? 2 : state.turn <= 9 ? 1 : 0;
+    if (die <= fighterRoll) return 'fighters';
+    if (h.fort || h.terrain === 'forest' || h.terrain === 'hills') return die === 3 ? 'flak' : 'cover';
+    return die === 3 && !(h.city && h.city.vp) ? 'fighters' : 'flak';
   };
 
   // ------------------------------------------------------------------ takviye
@@ -529,15 +567,36 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     if (h.city.capital && !state.surrendered[h.country]) return true;
     return false;
   };
-  // potential=true: sahipliği yok say (yapay zekânın tahmini için). opts.noPorts: limanları sayma (tahliye kontrolü)
+  // İkmal yolu: kaynaktan birliğe, düşman birliği bulunmayan ve düşman kontrol bölgesinde (düşmana
+  // komşu) olmayan altıgenlerden geçer; kendi birliğinizin bulunduğu altıgende düşman kontrol bölgesi
+  // yolu kesmez. Kale ve garnizonların kontrol bölgesi ikmali kesmez. Altıgenin kimin kontrolünde
+  // olduğu önemli değildir: boş kalan şehirler ve geride bırakılan altıgenler yolu kesmez.
+  // opts.owned: yalnızca kendi kontrolündeki altıgenlerden geç (Hollanda teslimi için kara bağlantısı).
+  // opts.noPorts: limanları sayma (tahliye kontrolü). potential: geriye uyumluluk için (artık etkisiz).
+  R.supplyZoc = function (state, side) {
+    const z = new Uint8Array(O.MAP.hexes.length);
+    for (const u of state.units) {
+      if (u.side !== side || R.type(u).static) continue;
+      for (const nb of O.MAP.hexes[u.hex].nbrs) z[nb] = 1;
+    }
+    return z;
+  };
+  // Hamle sırasında ikmal durumu canlı güncellenir (hareket ve muharebeden sonra);
+  // ikmalsizlik sayacı ve erime yalnızca hamle başında işler.
+  R.refreshSupply = function (state, side) {
+    const sup = R.computeSupply(state, side);
+    for (const u of state.units) if (u.side === side) u.inSupply = R.type(u).static || !!sup[u.hex];
+  };
   R.computeSupply = function (state, side, potential, opts) {
     const map = O.MAP, n = map.hexes.length;
     const sup = new Uint8Array(n);
     const occ = R.occupancy(state);
-    const ez = R.zoc(state, R.enemy(side));
+    const ez = R.supplyZoc(state, R.enemy(side));
+    const owned = !!(opts && opts.owned);
     const ok = function (i) {
       const h = map.hexes[i];
-      if (!R.passable(h) || (!potential && state.owner[i] !== side)) return false;
+      if (!R.passable(h)) return false;
+      if (owned && state.owner[i] !== side) return false;
       const o = occ[i];
       if (o && o.side !== side) return false;
       if (ez[i] && !(o && o.side === side)) return false;
@@ -646,10 +705,24 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     }
     return best;
   };
+  // Uzatmada iki taraf da düzenli yedek alır: Almanya OKH yedeklerinden, Fransa güneyde
+  // yeniden kurulan tümenlerden (tarih dışı senaryo)
+  R.extendedReinforcements = function (state, side) {
+    const t = state.turn;
+    if (!state.extended || t <= R.MAX_TURNS) return [];
+    const k = t - R.MAX_TURNS;
+    if (side === 'DE' && k % 2 === 1) return [{ type: k % 4 === 1 ? 'de_inf' : 'de_mot', name: 'OKH yedeği ' + ((k + 1) / 2) + (k % 4 === 1 ? ' (piyade kolordusu)' : ' (motorlu tümen)'), at: 'front' }];
+    if (side === 'AL' && k % 2 === 0) {
+      const spots = [[47.90, 1.90], [48.30, 4.05], [47.40, 0.70], [48.10, 3.30]];
+      const sp = spots[(k / 2 - 1) % spots.length];
+      return [{ type: k % 4 === 0 ? 'fr_b' : 'fr_inf', name: 'Yeniden kurulan kolordu ' + (k / 2), lat: sp[0], lon: sp[1] }];
+    }
+    return [];
+  };
   R.spawnReinforcements = function (state, side) {
     const list = (side === 'DE' ? O.DE_REINF : O.AL_REINF).filter(function (r) {
       return r.turn === state.turn && (!r.diff || r.diff.indexOf(state.difficulty) >= 0) && !state.spawned[side + ':' + r.name];
-    }).concat(state.delayed[side]);
+    }).concat(R.extendedReinforcements(state, side), state.delayed[side]);
     state.delayed[side] = [];
     for (const d of list) {
       const hx = R.spawnHex(state, side, d);
@@ -777,6 +850,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       if (R.type(u).static && u.entrench < 2) u.entrench++;
       u.disrupted = false;
     }
+    // Hava saldırısı yoğunlaşması her hamlenin sonunda sıfırlanır
+    for (const u of state.units) u.airHits = 0;
     if (side === 'DE') R.sweepControl(state);
   };
   // Alman birliklerinin çevresindeki, Müttefik birliğine komşu olmayan boş altıgenler Alman kontrolüne geçer
@@ -820,7 +895,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     R.endPhase(state, 'AL');
     R.evacuate(state);
     if (!state.units.some(function (u) { return u.side === 'DE'; })) { R.finish(state); return; }
-    if (state.turn >= state.maxTurns) { R.finish(state); return; }
+    if (state.turn >= (state.extended ? R.EXT_MAX_TURNS : state.maxTurns)) { R.finish(state); return; }
     R.startTurn(state, state.turn + 1);
   };
 
@@ -853,7 +928,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     // Hollanda: Rotterdam ve bir başka kale şehri düşmüş, Rotterdam'a kara bağlantısı kurulmuş olmalı
     const rot = R.cityHex('Rotterdam');
     if (!state.surrendered.NL && state.turn >= 2 && state.owner[rot] === 'DE' &&
-        heldBy(state, ['Lahey', 'Amsterdam', 'Utrecht'], 'DE') >= 1 && R.computeSupply(state, 'DE')[rot]) {
+        heldBy(state, ['Lahey', 'Amsterdam', 'Utrecht'], 'DE') >= 1 && R.computeSupply(state, 'DE', false, { owned: true })[rot]) {
       R.surrender(state, 'NL', 'NL', 'Hollanda teslim oldu', 'Hollanda kalesi yarıldı ve Hollanda ordusu silah bıraktı. Tarihte 14–15 Mayıs 1940.');
     }
     if (!state.surrendered.BE) {
@@ -914,6 +989,27 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     state.result = R.evaluate(state);
     R.log(state, state.result.title + ' · Skor ' + state.result.score.total, 'phase');
   };
+  // 15. turun sonunda Paris düşmediyse oyuncu isterse taarruz sürer (tarih dışı uzatma)
+  R.canContinue = function (state) {
+    return state.phase === 'over' && !state.extended && !state.parisTurn && state.turn >= state.maxTurns &&
+      state.turn < R.EXT_MAX_TURNS && state.units.some(function (u) { return u.side === 'DE'; });
+  };
+  R.continueWar = function (state) {
+    if (!R.canContinue(state)) return false;
+    state.extended = true;
+    state.result15 = state.result;
+    state.result = null;
+    R.news(state, 'Taarruz sürüyor', 'Fransa ateşkes istemedi ve Alman taarruzu Haziran sonundan sonra da sürüyor (tarih dışı senaryo). İki taraf da düzenli takviye alır.', 'event');
+    R.startTurn(state, state.turn + 1);
+    return true;
+  };
+  // Uzatmada oyuncu savaşı kendi hamlesinde bitirebilir
+  R.endWar = function (state) {
+    if (!state.extended || state.phase !== 'DE') return false;
+    R.endPhase(state, 'DE');
+    R.finish(state);
+    return true;
+  };
 
   // ------------------------------------------------------------------- hedefler
   R.objectives = function (state) {
@@ -946,8 +1042,10 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     else if (t) res = { winner: 'DE', title: 'Geç zafer: Paris ' + R.dayLabel(t) + '\'da düştü', text: 'Paris alındı ama tarihteki tarihten (14 Haziran) sonra. Fransız ordusu Weygand hattında beklenenden uzun direndi.' };
     else if (vp >= 45) res = { winner: 'draw', title: 'Paris düşmedi', text: 'Kuzey Fransa ve Benelüks büyük ölçüde alındı ama Paris önünde taarruz durdu. Fransa savaşa devam ediyor.' };
     else res = { winner: 'AL', title: 'Taarruz durdu', text: 'Müttefik orduları cepheyi tutmayı başardı; Alman taarruzu hedeflerinin çoğuna ulaşamadı.' };
+    if (state.extended) res.text += ' (Uzatma: tarih dışı senaryo.)';
     res.vp = vp;
     res.turn = state.turn;
+    res.extended = !!state.extended;
     res.parisTurn = t || 0;
     res.score = R.score(state);
     return res;
@@ -977,6 +1075,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       { label: 'Dunkerque\'den tahliye (' + state.stats.evac + ' kademe × −5)', value: -state.stats.evac * 5 },
       { label: 'Alman kayıpları (' + state.stats.lost.DE + ' kademe × −6)', value: -state.stats.lost.DE * 6 },
     ];
+    const extra = state.extended ? Math.max(0, (t || state.turn) - R.MAX_TURNS) : 0;
+    if (extra) parts.push({ label: 'Uzatma (' + extra + ' tur × −' + R.EXT_TURN_PENALTY + ')', value: -extra * R.EXT_TURN_PENALTY });
     const base = parts.reduce(function (a, p) { return a + p.value; }, 0);
     const mult = R.SCORE_MULT[state.difficulty] || 1;
     const total = Math.max(0, Math.round(base * mult));

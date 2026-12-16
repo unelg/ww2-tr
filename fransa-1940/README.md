@@ -29,7 +29,7 @@ altıgenlere dönüştürülmüştür; nehir ve tahkimat hatlarının güzergâh
    saldırın. Hava saldırısı ve takviye düğmelerini kullanın, sonra **Turu bitir**.
 3. **Müttefik hamlesi:** Yapay zekâ ilk iki turda Dyle–Breda planına göre Belçika'ya ilerler, sonra
    nehir ve şehir hatlarında savunma kurar, fırsat bulursa karşı taarruz yapar.
-4. Her turun başında **Cepheden haberler** penceresi o turdaki önemli olayları özetler.
+4. Önemli olaylar (teslimler, tahliye, açık şehir) haritanın sol üst köşesindeki **Cepheden haberler** kutusunda görünür; kutu oyunu durdurmaz.
 
 ### Temel kurallar
 
@@ -42,12 +42,13 @@ altıgenlere dönüştürülmüştür; nehir ve tahkimat hatlarının güzergâh
 | Zırhlı yarma | Panzerler saldırıdan sonra kalan hareketlerinin 1 eksiğiyle yeniden hareket edebilir; ormana, tepeye ya da şehre saldıran zırhlının gücü ×0,6 |
 | Ardennes yürüyüşü | İlk 2 turda Alman motorlu birlikleri ormanda yalnızca 1 hareket harcar |
 | Eben-Emael | 1. turda Albert Kanalı köprüleri (Eben-Emael çevresi) nehir bonusu vermez |
-| Hava | Luftwaffe her tur 6 (zorluğa göre değişir) hava saldırısı yapar; Müttefik hava gücü ilk 4 turdan sonra azalır |
-| İkmal | Almanlar Alman topraklarına, Müttefikler Fransa'nın güney ve batı kenarına, Paris'e ya da bir limana bağlanmalı; ikmalsiz birlik zayıflar |
+| Hava | Luftwaffe her tur 6 (zorluğa göre değişir) hava saldırısı yapar. Zar 1–3'te saldırı sonuçsuz kalır (Müttefik avcıları geri çevirir, uçaksavar dağıtır ya da hedef gizlenir), 4–5 hedefi sarsar, 6+ bir kademe kaybettirir. Aynı hedefe aynı turdaki her yeni saldırı +1 alır (en çok +2). Müttefik hava gücü ilk 4 turdan sonra azalır |
+| İkmal | Almanlar Alman topraklarına, Müttefikler Fransa'nın güney ve batı kenarına, Paris'e ya da bir limana bağlanmalı. Yol düşman birliğinden ve düşmana komşu boş altıgenden geçemez; kendi birliğinizin durduğu altıgen yolu açık tutar. Kale/garnizon komşuluğu ve altıgenin kimin kontrolünde olduğu yolu kesmez. Durum hamle boyunca güncellenir; **İkmal haritası** (S) ağı gösterir. İkmalsiz birlik zayıflar, 3 tur sonra erir |
 | Teslim olma | Hollanda: 2. turdan itibaren Rotterdam ve bir başka büyük şehir Alman elinde, Rotterdam'a kara ikmali varsa. Belçika: Brüksel ve iki büyük şehir düşünce (ya da 7. turdan sonra Brüksel düşünce) |
 | Dunkerque | 6–9. turlarda ikmali kesilmiş ve Manş limanlarına yakın Fransız/İngiliz birlikleri İngiltere'ye tahliye edilir (skordan düşülür) |
 | Açık şehir | 8. turdan itibaren Paris'e iki Alman birliği komşuysa Fransa Paris'i açık şehir ilan edebilir |
 | Zafer | Paris'e giren ilk Alman birliği oyunu anında kazandırır. 9. tura kadar yıldırım zaferi, 12. tura kadar (tarihî tarih) zafer, sonra geç zafer. Paris alınamazsa 45+ puan berabere, aksi halde Müttefik zaferi |
+| Uzatma | 15. turun sonunda Paris düşmediyse isterseniz taarruz sürer (tarih dışı): iki taraf düzenli takviye alır; Paris düşene, siz bitirene ya da en geç 30. tura kadar. 15. turdan sonraki her tur −40 puan |
 | Skor | Diğer hedefler ×15, Paris +500, erken bitirilen her tur +60, Müttefik kademe kaybı ×3, esir ×1, tahliye ×−5, Alman kademe kaybı ×−6, zorluk çarpanı. Rütbe: Albay → Tuğgeneral (850) → Tümgeneral (1150) → Korgeneral (1450) → Orgeneral (1750) → Mareşal (2100) |
 
 ### Savaş düzeni (başlangıç, yaklaşık)
