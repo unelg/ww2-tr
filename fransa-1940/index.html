@@ -23,11 +23,14 @@
     </div>
   </header>
   <main id="layout">
-    <div id="mapWrap">
-      <canvas id="map" aria-label="Fransa 1940 harekât haritası"></canvas>
-      <div id="toast" class="hidden"></div>
-      <div id="advBar" class="hidden" role="region" aria-label="İlerleme seçimi"></div>
-      <figure id="photoCard" class="hidden" aria-hidden="true"></figure>
+    <div id="mapCol">
+      <div id="mapWrap">
+        <canvas id="map" aria-label="Fransa 1940 harekât haritası"></canvas>
+        <div id="toast" class="hidden"></div>
+        <div id="advBar" class="hidden" role="region" aria-label="İlerleme seçimi"></div>
+        <figure id="photoCard" class="hidden" aria-hidden="true"></figure>
+      </div>
+      <div id="statsBar" class="stats-bar" aria-live="off" title="Kademe: birliğin gücü (kolordu ve panzer tümeni 3, diğer tümenler 2 kademe). Kayıp: ölü, yaralı ve dağılan askerler; esir: teslim olan ya da kuşatılıp dağılan birlikler."></div>
     </div>
     <aside id="side">
       <section id="phaseBox" class="panel"></section>

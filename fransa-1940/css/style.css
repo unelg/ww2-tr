@@ -58,6 +58,8 @@ button.active { outline: 2px solid var(--accent); }
 .tools button { padding: 5px 9px; }
 
 #layout { flex: 1 1 auto; display: flex; min-height: 0; }
+#mapCol { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#mapCol #mapWrap { min-height: 0; }
 #mapWrap {
   position: relative;
   flex: 1 1 auto;
@@ -245,6 +247,7 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 @media (max-width: 900px) {
   body { overflow: auto; }
   #layout { flex-direction: column; }
+  #mapCol { flex: 0 0 auto; }
   #mapWrap { flex: 0 0 auto; height: 62vh; }
   #side { flex: 0 0 auto; border-left: none; border-top: 1px solid var(--line); }
   .turn-info { display: none; }
@@ -319,3 +322,12 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 .end-photo.portrait { max-width: 300px; margin-left: auto; margin-right: auto; }
 .end-photo.portrait .pc-img { aspect-ratio: 4 / 5; }
 @media (max-width: 900px) { #photoCard.portrait { width: 140px; } }
+
+/* Harita altı kuvvet ve kayıp çubuğu */
+.stats-bar { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: baseline; padding: 6px 14px; background: var(--panel); border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.stats-bar .sb-side { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+.stats-bar .sb-name { font-weight: 700; color: var(--text); }
+.stats-bar .sb-name::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; background: var(--c); }
+.stats-bar b { color: var(--text); font-variant-numeric: tabular-nums; }
+.stats-bar .sb-loss b { color: #ff8f80; }
+.stats-bar .sb-nat { opacity: 0.85; }

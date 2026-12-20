@@ -865,9 +865,33 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   function phaseLabel(st) {
     return { deploy: 'Konuşlanma', DE: 'Alman Hamlesi', AL: 'Müttefik Hamlesi', over: 'Harekât Bitti' }[st.phase];
   }
+  // Harita altı: iki tarafın elindeki kuvvet ve kayıplar (kademe ≈ tümen/kolordu gücünün üçte biri)
+  function renderStats() {
+    const st = UI.state, bar = $('statsBar');
+    if (!bar) return;
+    if (!st) { bar.innerHTML = ''; return; }
+    const sum = function (f) { let n = 0, k = 0; for (const u of st.units) if (f(u)) { n++; k += u.steps; } return { n: n, k: k }; };
+    const de = sum(function (u) { return u.side === 'DE'; });
+    const al = sum(function (u) { return u.side === 'AL'; });
+    const nats = ['FR', 'GB', 'BE', 'NL'].map(function (c) {
+      const x = sum(function (u) { return u.nat === c; });
+      const gone = c === 'NL' && st.surrendered.NL ? 'teslim' : c === 'BE' && st.surrendered.BE ? 'teslim' : null;
+      return '<span class="sb-nat">' + esc(O.NATION[c].label) + ' ' + (gone || '<b>' + x.n + '</b>') + '</span>';
+    }).join('');
+    const S = st.stats;
+    bar.innerHTML =
+      '<div class="sb-side" style="--c:' + O.NATION.DE.fill + '"><span class="sb-name">Almanya</span>' +
+        '<span><b>' + de.n + '</b> birlik · <b>' + de.k + '</b> kademe</span>' +
+        '<span class="sb-loss">kayıp <b>' + S.lost.DE + '</b> kademe · <b>' + S.destroyed.DE + '</b> birlik yok edildi</span></div>' +
+      '<div class="sb-side" style="--c:' + O.NATION.FR.fill + '"><span class="sb-name">Müttefikler</span>' +
+        '<span><b>' + al.n + '</b> birlik · <b>' + al.k + '</b> kademe</span>' + nats +
+        '<span class="sb-loss">kayıp <b>' + S.lost.AL + '</b> kademe · <b>' + S.destroyed.AL + '</b> birlik yok edildi</span>' +
+        '<span>esir <b>' + S.captured + '</b> · tahliye <b>' + S.evac + '</b> kademe</span></div>';
+  }
   function refreshLight() {
     renderLog();
     renderVP();
+    renderStats();
     V.dirty = true;
   }
   function ruleFlags(st) {
@@ -929,6 +953,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     renderUnit();
     renderActions();
     renderHover();
+    renderStats();
     renderVP();
     renderLog();
   }
