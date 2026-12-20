@@ -866,6 +866,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
 
     renderUnit();
     renderActions();
+    renderHover();
     renderVP();
     renderLog();
   }
@@ -971,7 +972,21 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     $('log').innerHTML = items.map(function (l) { return '<li class="' + esc(l.kind) + '">' + esc(l.text) + '</li>'; }).join('');
   }
 
-  // ------------------------------------------------------------ ipucu kutusu
+  // ------------------------------------------------------------ imleç bilgisi
+  // Fare altındaki altıgenin bilgisi haritanın üzerinde değil, yan paneldeki kutuda gösterilir
+  function renderHover() {
+    const box = $('hoverBox');
+    if (!box) return;
+    const st = UI.state;
+    const i = UI.hover;
+    if (!st || i == null || i < 0) {
+      box.innerHTML = '<h3>İmleç</h3><p class="hint">' + (window.matchMedia && window.matchMedia('(hover: none)').matches
+        ? 'Bilgi için bir birliğe ya da altıgene dokunun.'
+        : 'Haritada bir altıgenin üzerine gelin; arazi, kontrol ve birlik bilgisi burada görünür.') + '</p>';
+      return;
+    }
+    box.innerHTML = '<h3>İmleç</h3><div class="hover-info">' + tooltipFor(i) + '</div>';
+  }
   function tooltipFor(i) {
     const st = UI.state;
     const h = O.MAP.hexes[i];
@@ -1024,31 +1039,24 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     V.init($('map'));
     V.ui = UI;
     const canvas = $('map');
-    const tip = $('tooltip');
     canvas.addEventListener('mousemove', function (e) {
       const p = V.clientToLogical(e.clientX, e.clientY);
       const i = V.pick(p.x, p.y);
-      if (i !== UI.hover) { UI.hover = i; V.dirty = true; }
+      if (i !== UI.hover) { UI.hover = i; V.dirty = true; renderHover(); }
       if (UI.advance && UI.state) {
         const c = i >= 0 ? R.unitAt(UI.state, i) : null;
         const hid = c && UI.advance.ids.indexOf(c.id) >= 0 ? c.id : null;
         if (hid !== UI.advance.hoverId) { UI.advance.hoverId = hid; V.dirty = true; }
       }
-      if (i >= 0 && UI.state) {
-        tip.innerHTML = tooltipFor(i);
-        tip.classList.remove('hidden');
-        const tw = tip.offsetWidth, th = tip.offsetHeight;
-        let x = e.clientX + 16, y = e.clientY + 16;
-        if (x + tw > window.innerWidth - 8) x = e.clientX - tw - 12;
-        if (y + th > window.innerHeight - 8) y = e.clientY - th - 12;
-        tip.style.left = x + 'px';
-        tip.style.top = y + 'px';
-      } else tip.classList.add('hidden');
     });
-    canvas.addEventListener('mouseleave', function () { UI.hover = -1; tip.classList.add('hidden'); V.dirty = true; });
+    canvas.addEventListener('mouseleave', function () { UI.hover = -1; V.dirty = true; renderHover(); });
     canvas.addEventListener('click', function (e) {
       const p = V.clientToLogical(e.clientX, e.clientY);
-      onHexClick(V.pick(p.x, p.y));
+      const i = V.pick(p.x, p.y);
+      onHexClick(i);
+      // Dokunmatik ekranda üzerine gelme yok: dokunulan altıgenin bilgisi gösterilir
+      if (UI.hover !== i) { UI.hover = i; V.dirty = true; }
+      renderHover();
     });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); deselect(); });
 
