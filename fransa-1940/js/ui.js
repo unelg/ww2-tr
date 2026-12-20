@@ -315,6 +315,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<h3>Sonuç ve skor</h3><ul>' +
       '<li>Paris\'i 9. tura kadar alırsanız <b>yıldırım zaferi</b>, 10–12. turda <b>zafer</b>, 13–15. turda <b>geç zafer</b>. Paris düşmezse 45 ve üzeri hedef puanı berabere, altı yenilgidir.</li>' +
       '<li><b>Paris\'ten sonra:</b> Paris düşünce oyun biter ve skor hesaplanır; isterseniz harekâtı tur sonuna kadar sürdürebilirsiniz. Paris\'in düşüş tarihi ve hız primi korunur, yeni hedefler ve kayıplar skora eklenir. Müttefikler Paris\'i geri alırsa sonuç berabereliğe döner.</li>' +
+      '<li><b>Pervitin:</b> İlk ' + R.PERVITIN_TURNS + ' turda Alman askerleri uyarıcı ilaç Pervitin (metamfetamin) sayesinde neredeyse uykusuz ilerledi: zırhlı ve motorlu birlikler +2, piyade +1 hareket alır.</li>' +
+      '<li><b>Kirpi savunması:</b> ' + R.HEDGEHOG_TURN + '. turdan (31 Mayıs) itibaren Weygand\'ın yeni taktiği devreye girer: Fransız birlikleri köy, orman ve nehir hatlarında her yönden savunur. Savunma ×1,2; şehir, orman, tepe ya da nehirde ×1,4. Müttefik takviyeleri tarihî ölçüde sınırlıdır, bu yüzden Fransız ordusu sayıca azalır ama kolay kırılmaz.</li>' +
       '<li><b>Uzatma:</b> 15. turun sonunda Paris düşmediyse isterseniz taarruzu sürdürebilirsiniz (tarih dışı senaryo). İki taraf da düzenli takviye alır; savaş Paris düşene, siz bitirene ya da en geç 30. tura kadar sürer. 15. turdan sonraki her tur skordan 40 puan düşer.</li>' +
       '<li><b>Skor:</b> Paris dışındaki hedef puanı × 15, Paris +500, Paris\'i 15. turdan önce aldığınız her tur +60, Müttefik kayıpları kademe başına +3, esirler kademe başına +1, Dunkerque\'den tahliye edilen her kademe −5, Alman kayıpları kademe başına −6; sonra zorluk çarpanı (Kolay ×0,75, Zor ×1,3). Rütbe: Albay, Tuğgeneral (850), Tümgeneral (1150), Korgeneral (1450), Orgeneral (1750), Mareşal (2100).</li></ul>' +
       '<h3>Fotoğraflar</h3><p class="hint">Büyük bir şehir düştüğünde ve Müttefikler bir şehri geri aldığında haritanın köşesinde birkaç saniye arşiv fotoğrafı görünür. ' + esc(O.PHOTOS.march.credit) + ' · ' + esc(O.PHOTOS.liberation.credit) + '</p>' +
@@ -904,6 +906,9 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const f = [];
     if (st.turn === 1) f.push('Eben-Emael düştü: Albert Kanalı köprülerinin çevresinde kanal savunma avantajı yok.');
     if (st.turn <= R.ARDENNES_TURNS) f.push('Ardennes yürüyüş planı: motorlu ve zırhlı birlikler ormanda 1 hareket harcar (' + R.ARDENNES_TURNS + '. tura kadar).');
+    if (st.turn <= R.PERVITIN_TURNS) f.push('Pervitin: Alman birlikleri gece gündüz ilerliyor; zırhlı ve motorlu +2, piyade +1 hareket (' + R.PERVITIN_TURNS + '. tura kadar).');
+    if (st.turn >= R.HEDGEHOG_TURN) f.push('Weygand Hattı \'kirpi\' savunması: Fransız birlikleri savunmada ×1,2 (şehir, orman, tepe ve nehirde ×1,4).');
+    else if (st.turn >= R.HEDGEHOG_TURN - 2) f.push('Weygand Hattı kuruluyor: ' + R.HEDGEHOG_TURN + '. turdan itibaren Fransız birlikleri çok daha dirençli olacak.');
     if (st.turn <= R.DYLE_TURNS) f.push('Dyle planı: Müttefik birlikleri Belçika\'ya çift hızla ilerliyor.');
     if (!st.surrendered.NL) f.push('Hollanda direniyor (Rotterdam + bir kale şehri ve kara bağlantısı = teslim).');
     if (!st.surrendered.BE) f.push('Belçika direniyor.');

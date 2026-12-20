@@ -12,11 +12,13 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   R.EVAC_FIRST = 6;       // Dinamo Harekâtı: 26 Mayıs – 4 Haziran
   R.EVAC_LAST = 9;
   R.OPEN_CITY_TURN = 8;
+  R.PERVITIN_TURNS = 3;    // 10–18 Mayıs: Alman birlikleri Pervitin'le gece gündüz ilerler
+  R.HEDGEHOG_TURN = 8;     // 31 Mayıs'tan itibaren Weygand'ın 'kirpi' savunması
   R.EXT_MAX_TURNS = 30;    // uzatmada en geç 7–9 Ağustos 1940
   R.EXT_TURN_PENALTY = 40; // 15. turdan sonraki her tur için skor cezası
   R.DIFFICULTY = {
     kolay: { label: 'Kolay', alAtk: 0.85, alDef: 0.9, alRep: 1, deAir: 1 },
-    normal: { label: 'Normal', alAtk: 1, alDef: 1, alRep: 2, deAir: 0 },
+    normal: { label: 'Normal', alAtk: 1, alDef: 1, alRep: 1, deAir: 0 },
     zor: { label: 'Zor', alAtk: 1.15, alDef: 1.05, alRep: 2, deAir: -1 },
   };
   R.TERRAIN_LABEL = { clear: 'Açık arazi', forest: 'Ormanlık arazi', hills: 'Tepelik arazi', sea: 'Deniz', uk: 'İngiltere' };
@@ -183,8 +185,16 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     if (T.static) return 0;
     let mp = T.mp;
     if (u.plan && u.side === 'AL' && state.turn <= R.DYLE_TURNS) mp *= 2; // demiryolu ve karayolu yürüyüşü
+    mp += R.pervitinBonus(state, u);
     if (!u.inSupply) mp -= 1;
     return Math.max(1, mp);
+  };
+  // Pervitin (metamfetamin): ilk turlarda Alman birlikleri uykusuz ilerler; zırhlı/motorlu +2, diğerleri +1 hareket
+  R.pervitinBonus = function (state, u) {
+    if (u.side !== 'DE' || state.turn > R.PERVITIN_TURNS || state.phase === 'deploy') return 0;
+    const T = R.type(u);
+    if (T.static || T.drop) return 0;
+    return T.motor ? 2 : 1;
   };
   R.moveCost = function (state, u, from, to) {
     const T = R.type(u);
@@ -292,6 +302,12 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     if (u.entrench) { v *= R.ENTRENCH[u.entrench]; mods.push('Mevzi ' + u.entrench + ' ×' + String(R.ENTRENCH[u.entrench]).replace('.', ',')); }
     if (!u.inSupply && !T.static) { v *= 0.75; mods.push('İkmalsiz ×0,75'); }
     if (u.disrupted) { v *= 0.7; mods.push('Sarsılmış ×0,7'); }
+    // Weygand Hattı'nda Fransız 'kirpi' savunması: köy, kasaba ve ormanlarda her yönden savunma
+    if (u.nat === 'FR' && state.turn >= R.HEDGEHOG_TURN && !T.static) {
+      const strong = (h.city && h.city.vp) || h.terrain === 'forest' || h.terrain === 'hills' || h.river;
+      const k = strong ? 1.4 : 1.2;
+      v *= k; mods.push('Kirpi savunması ×' + String(k).replace('.', ','));
+    }
     if (u.side === 'AL') {
       const dm = R.DIFFICULTY[state.difficulty].alDef;
       if (dm !== 1) { v *= dm; mods.push('Zorluk ×' + String(dm).replace('.', ',')); }

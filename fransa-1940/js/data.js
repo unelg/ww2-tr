@@ -6,7 +6,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
 (function (O) {
   'use strict';
 
-  O.VERSION = '0.3.3';
+  O.VERSION = '0.4.0';
   O.GAME_ID = 'fransa-1940';
 
   // Her tur 3 gün: 1. tur = 10–12 Mayıs 1940
@@ -182,22 +182,16 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   O.AL_REINF = [
     { turn: 2, type: 'fr_dcr', name: '4. DCR (de Gaulle)', at: 'Laon' },
     { turn: 2, type: 'fr_inf', name: 'XXIII. Kolordu (6. Ordu)', lat: 49.42, lon: 4.00 },
-    { turn: 3, type: 'fr_inf', name: 'VII. Kolordu (6. Ordu)', at: 'Soissons' },
     { turn: 3, type: 'fr_inf', name: '7. Ordu (Somme) kolordusu', at: 'Péronne', lat: 49.93, lon: 2.93 },
-    { turn: 3, type: 'fr_gar', name: 'Paris savunma birlikleri', lat: 49.05, lon: 2.45 },
     { turn: 4, type: 'fr_inf', name: '7. Ordu (Amiens) kolordusu', at: 'Amiens' },
     { turn: 4, type: 'gb_arm', name: 'İngiliz 1. Zırhlı Tümeni', at: 'Rouen' },
     { turn: 5, type: 'fr_inf', name: '6. Ordu (Aisne) kolordusu', lat: 49.45, lon: 3.60 },
     { turn: 5, type: 'fr_inf', name: '10. Ordu (Abbeville) kolordusu', lat: 49.90, lon: 1.60 },
-    { turn: 6, type: 'fr_inf', name: '4. Ordu (Champagne) kolordusu', lat: 49.30, lon: 4.40 },
-    { turn: 6, type: 'fr_dcr', name: '2. DCR (yeniden kurulan)', lat: 49.35, lon: 2.40 },
     { turn: 7, type: 'fr_inf', name: 'Weygand Hattı: Oise kolordusu', lat: 49.50, lon: 2.95 },
     { turn: 8, type: 'gb_div', name: '51. (Highland) Tümeni', lat: 49.95, lon: 1.40 },
     { turn: 8, type: 'fr_inf', name: 'Kuzey Afrika tümenleri (Somme)', lat: 49.80, lon: 2.60 },
     { turn: 9, type: 'fr_inf', name: 'Paris Ordusu', at: 'Paris' },
     { turn: 9, type: 'fr_dlm', name: '2./3. DLM (yeniden kurulan)', lat: 49.10, lon: 2.20 },
-    { turn: 10, type: 'fr_inf', name: 'Paris Ordusu (2. kolordu)', lat: 48.95, lon: 2.70 },
-    { turn: 11, type: 'fr_inf', name: 'Loire\'dan gelen kolordu', lat: 48.50, lon: 2.20 },
   ];
 
   // Arşiv fotoğrafları (lisans ve kaynaklar README'de)

@@ -42,6 +42,9 @@ altıgenlere dönüştürülmüştür; nehir ve tahkimat hatlarının güzergâh
 | Savunma çarpanları | Maginot ×2 (Saar boşluğu ×1,5), orman ×1,4, tepe ×1,3, şehir ×1,25 (büyük şehir ×1,5), nehir ×1,25 |
 | Zırhlı yarma | Panzerler saldırıdan sonra kalan hareketlerinin 1 eksiğiyle yeniden hareket edebilir; ormana, tepeye ya da şehre saldıran zırhlının gücü ×0,6 |
 | Ardennes yürüyüşü | İlk 2 turda Alman motorlu birlikleri ormanda yalnızca 1 hareket harcar |
+| Pervitin | İlk 3 turda Alman birlikleri Pervitin (metamfetamin) etkisiyle neredeyse uykusuz ilerler: zırhlı ve motorlu +2, piyade +1 hareket |
+| Kirpi savunması | 8. turdan (31 Mayıs) itibaren Weygand'ın "kirpi" taktiği: Fransız birlikleri savunmada ×1,2; şehir, orman, tepe ve nehirde ×1,4 |
+| Takviye | Müttefik takviyeleri tarihî ölçüde: 11 tur boyunca toplam 32 kademe (12 birlik), tarihte gelen ~25–30 tümene yakın; tur başına 1 kademe yenileme (Zor seviyede ilk 8 turda 2) |
 | Eben-Emael | 1. turda Albert Kanalı köprüleri (Eben-Emael çevresi) nehir bonusu vermez |
 | Hava | Luftwaffe her tur 6 (zorluğa göre değişir) hava saldırısı yapar. Zar 1–3'te saldırı sonuçsuz kalır (Müttefik avcıları geri çevirir, uçaksavar dağıtır ya da hedef gizlenir), 4–5 hedefi sarsar, 6+ bir kademe kaybettirir. Aynı hedefe aynı turdaki her yeni saldırı +1 alır (en çok +2). Müttefik hava gücü ilk 4 turdan sonra azalır |
 | İkmal | Almanlar Alman topraklarına, Müttefikler Fransa'nın güney ve batı kenarına, Paris'e ya da bir limana bağlanmalı. Yol düşman birliğinden ve düşmana komşu boş altıgenden geçemez; kendi birliğinizin durduğu altıgen yolu açık tutar. Kale/garnizon komşuluğu ve altıgenin kimin kontrolünde olduğu yolu kesmez. Durum hamle boyunca güncellenir; **İkmal haritası** (S) ağı gösterir. İkmalsiz birlik zayıflar, 3 tur sonra erir |
