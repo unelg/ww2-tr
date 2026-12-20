@@ -380,6 +380,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const st = UI.state;
     const r = st.result;
     if (!r) return;
+    refresh(); // yan paneldeki devam düğmesi de güncellensin
     const sc = r.score || R.score(st);
     const canGoOn = R.canContinue(st);
     try {
@@ -415,6 +416,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       (st.extended && st.result15 ? '<p class="hint">15. turun sonundaki sonuç: <b>' + esc(st.result15.title) + '</b> · ' + st.result15.vp + ' puan · skor ' + (st.result15.score ? st.result15.score.total : '—') + '</p>' : '') +
       endPhotoHtml(st, r) +
       '<div class="result-banner ' + cls + '">' + esc(r.title) + ' · ' + r.vp + '/' + R.maxVP() + ' puan</div>' +
+      (canGoOn ? '<div class="go-on-top"><span>' + (R.canContinueAfterParis(st) ? 'Harekâtı ' + (st.extended ? R.EXT_MAX_TURNS : st.maxTurns) + '. tura kadar sürdürebilirsin.' : 'Taarruzu uzatmada sürdürebilirsin (tarih dışı).') + '</span>' +
+        '<button id="mGoOnTop" class="primary">' + (R.canContinueAfterParis(st) ? 'Harekâta devam et ▶' : 'Taarruza devam et ▶') + '</button></div>' : '') +
       '<p>' + esc(r.text) + '</p>' +
       '<ul class="rule-flags">' + events.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>' +
       '<div class="cities compact">' + objs + '</div>' +
@@ -436,8 +439,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       function (el) {
         el.querySelector('#mNew').onclick = function () { closeModal(); showIntro(); };
         el.querySelector('#mMap').onclick = closeModal;
-        const go = el.querySelector('#mGoOn');
-        if (go) go.onclick = function () { closeModal(); goOn(); };
+        el.querySelectorAll('#mGoOn, #mGoOnTop').forEach(function (b) { b.onclick = function () { closeModal(); goOn(); }; });
       },
       'end'
     );
@@ -793,6 +795,10 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     V.anims.clear(); V.effects = [];
     computeTargets();
     refresh();
+    // Oyun iki kademe yakınlaştırılmış başlar (+ düğmesine iki kez basılmış gibi)
+    UI.fitZoom();
+    V.setZoom(V.zoom * 1.2 * 1.2);
+    UI.userZoomed = true;
     requestAnimationFrame(function () { UI.centerOn(R.cityHex(st.phase === 'deploy' ? 'Maastricht' : 'Sedan')); });
     if (st.phase === 'AL') runEnemy();
     else if (st.phase === 'over') showEnd();
@@ -999,8 +1005,11 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       return;
     }
     if (st.phase === 'over') {
-      box.innerHTML = '<button id="bRes" class="wide primary">Sonucu göster</button>';
+      const go = R.canContinue(st);
+      box.innerHTML = (go ? '<button id="bGoOn" class="wide primary">' + (R.canContinueAfterParis(st) ? 'Harekâta devam et ▶' : 'Taarruza devam et ▶') + '</button>' : '') +
+        '<button id="bRes" class="wide' + (go ? '' : ' primary') + '">Sonucu göster</button>';
       $('bRes').onclick = showEnd;
+      if (go) $('bGoOn').onclick = goOn;
       return;
     }
     const my = st.phase === 'DE' && !UI.busy;
