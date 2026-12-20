@@ -316,6 +316,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<li>Paris\'i 9. tura kadar alırsanız <b>yıldırım zaferi</b>, 10–12. turda <b>zafer</b>, 13–15. turda <b>geç zafer</b>. Paris düşmezse 45 ve üzeri hedef puanı berabere, altı yenilgidir.</li>' +
       '<li><b>Uzatma:</b> 15. turun sonunda Paris düşmediyse isterseniz taarruzu sürdürebilirsiniz (tarih dışı senaryo). İki taraf da düzenli takviye alır; savaş Paris düşene, siz bitirene ya da en geç 30. tura kadar sürer. 15. turdan sonraki her tur skordan 40 puan düşer.</li>' +
       '<li><b>Skor:</b> Paris dışındaki hedef puanı × 15, Paris +500, Paris\'i 15. turdan önce aldığınız her tur +60, Müttefik kayıpları kademe başına +3, esirler kademe başına +1, Dunkerque\'den tahliye edilen her kademe −5, Alman kayıpları kademe başına −6; sonra zorluk çarpanı (Kolay ×0,75, Zor ×1,3). Rütbe: Albay, Tuğgeneral (850), Tümgeneral (1150), Korgeneral (1450), Orgeneral (1750), Mareşal (2100).</li></ul>' +
+      '<h3>Fotoğraflar</h3><p class="hint">Büyük bir şehir düştüğünde ve Müttefikler bir şehri geri aldığında haritanın köşesinde birkaç saniye arşiv fotoğrafı görünür. ' + esc(O.PHOTOS.march.credit) + ' · ' + esc(O.PHOTOS.liberation.credit) + '</p>' +
       '<h3>Kısayollar</h3><p><kbd>Enter</kbd> turu bitir · <kbd>N</kbd> sıradaki birlik · <kbd>H</kbd> hava saldırısı · <kbd>T</kbd> takviye · <kbd>S</kbd> ikmal haritası · <kbd>Esc</kbd> seçimi bırak · <kbd>+</kbd>/<kbd>−</kbd> yakınlaştır</p>' +
       '<h3>Harita</h3><div class="legend">' +
       '<i style="background:#5d646b"></i><span>Alman piyadesi. Pul üzerindeki rakamlar tam güçteki saldırı-savunma-hareket değerleridir; sağdaki noktalar kalan kademeyi gösterir.</span>' +
@@ -386,6 +387,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       else localStorage.removeItem(SAVE_KEY);
     } catch (e) { /* yok say */ }
     hideNews();
+    if (UI.photo) hidePhotoCard();
     const prevBest = readBest();
     const isRecord = recordBest(sc, st);
     const best = readBest();
@@ -409,6 +411,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<h2>' + (r.parisTurn ? 'Paris düştü: ' + esc(R.dateLabel(r.parisTurn)) : 'Harekât sona erdi: ' + esc(R.dateLabel(st.turn))) + '</h2>' +
       '<p class="sub">' + esc(R.DIFFICULTY[st.difficulty].label) + ' · ' + st.turn + '. tur' + (st.extended ? ' · uzatma (tarih dışı)' : '') + ' · sürüm ' + esc(O.VERSION) + '</p>' +
       (st.extended && st.result15 ? '<p class="hint">15. turun sonundaki sonuç: <b>' + esc(st.result15.title) + '</b> · ' + st.result15.vp + ' puan · skor ' + (st.result15.score ? st.result15.score.total : '—') + '</p>' : '') +
+      endPhotoHtml(st, r) +
       '<div class="result-banner ' + cls + '">' + esc(r.title) + ' · ' + r.vp + '/' + R.maxVP() + ' puan</div>' +
       '<p>' + esc(r.text) + '</p>' +
       '<ul class="rule-flags">' + events.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>' +
@@ -479,6 +482,46 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     $('newsX').onclick = hideNews;
   }
   function hideNews() { UI.newsItems = []; renderNewsBar(); }
+
+  // ------------------------------------------------------------ fotoğraf kartı
+  // Şehir el değiştirdiğinde haritanın sol alt köşesinde birkaç saniye görünen, tıklamayı
+  // engellemeyen arşiv fotoğrafı (yavaş yaklaşma efektiyle). Aynı anda birden çok şehir
+  // düşerse kart uzar ve adlar birleşir.
+  function showPhotoCard(side, cityName) {
+    const card = $('photoCard');
+    const ph = O.PHOTOS[side === 'DE' ? 'march' : 'liberation'];
+    if (!card || !ph) return;
+    const now = Date.now();
+    if (UI.photo && UI.photo.side === side && now < UI.photo.until) {
+      if (UI.photo.names.indexOf(cityName) < 0) UI.photo.names.push(cityName);
+    } else {
+      UI.photo = { side: side, names: [cityName] };
+      card.innerHTML = '<div class="pc-img"><img src="' + ph.src + '" alt=""' + (ph.pos ? ' style="object-position:' + ph.pos + '"' : '') + '></div><figcaption><b></b><small></small></figcaption>';
+      card.className = 'pc-' + side + (ph.portrait ? ' portrait' : '');
+      void card.offsetWidth;
+      card.classList.add('show');
+    }
+    const n = UI.photo.names;
+    card.querySelector('b').textContent = (n.length > 2 ? n.slice(0, 2).join(', ') + ' ve ' + (n.length - 2) + ' şehir daha' : n.join(' ve ')) +
+      (side === 'DE' ? ' alındı' : ' kurtarıldı');
+    card.querySelector('small').textContent = ph.caption;
+    UI.photo.until = now + 3600;
+    clearTimeout(UI.photoTimer);
+    UI.photoTimer = setTimeout(hidePhotoCard, 3600);
+  }
+  function hidePhotoCard() {
+    const card = $('photoCard');
+    if (!card) return;
+    card.classList.remove('show');
+    UI.photoTimer = setTimeout(function () { card.className = 'hidden'; card.innerHTML = ''; }, 500);
+    UI.photo = null;
+  }
+  function endPhotoHtml(st, r) {
+    const ph = r.parisTurn ? O.PHOTOS.march : r.winner === 'AL' ? O.PHOTOS.liberation : null;
+    if (!ph) return '';
+    return '<figure class="end-photo' + (ph.portrait ? ' portrait' : '') + '"><div class="pc-img"><img src="' + ph.src + '" alt="' + esc(ph.alt) + '"' + (ph.pos ? ' style="object-position:' + ph.pos + '"' : '') + '></div>' +
+      '<figcaption>' + esc(ph.endCaption) + ' <small>' + esc(ph.credit) + '</small></figcaption></figure>';
+  }
 
   // ------------------------------------------------------------ saldırı ekranı
   function openAttack(defHex) {
@@ -1078,6 +1121,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       if (st !== UI.state) return;
       const c = O.MAP.hexes[hex].city;
       V.cityEffect(hex, side, c.name + (side === 'DE' ? ' alındı' : ' kurtarıldı'));
+      // Büyük şehir düşünce geçit fotoğrafı, Müttefikler şehir geri alınca kutlama fotoğrafı
+      if (st.phase !== 'over' && !c.major && (side === 'AL' || c.vp >= 3)) showPhotoCard(side, c.name);
     };
     $('modal').addEventListener('click', function (e) {
       if (e.target === $('modal') && UI.state && !$('modalCard').querySelector('#mStart') && UI.modalKind !== 'news') closeModal();

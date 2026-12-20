@@ -71,6 +71,17 @@ Oyun claude.ai'de yayınlanan sayfasında açıldığında, sonuç ekranındaki 
 düğmesi skoru paylaşılan tabloya yazar. Yerel dosyada ve GitHub Pages'te skorlar yalnızca o
 tarayıcıda saklanır.
 
+## Fotoğraflar
+
+Büyük bir şehir (3+ hedef puanı) Alman eline geçtiğinde ve Müttefikler bir şehri geri aldığında
+haritanın sol alt köşesinde birkaç saniye, tıklamayı engellemeyen bir arşiv fotoğrafı görünür;
+Paris düşünce ya da Müttefikler kazanınca fotoğraf sonuç ekranında yer alır.
+
+| Dosya | Kaynak | Lisans |
+|---|---|---|
+| `img/paris-1940.jpg` | [Bundesarchiv, Bild 101I-126-0350-26A](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_101I-126-0350-26A,_Paris,_Einmarsch,_Parade_deutscher_Truppen.jpg), Foto: Heinz Fremke | CC BY-SA 3.0 DE |
+| `img/kurtulus.jpg` | Paris'in kurtuluşu, Ağustos 1944; oyuncunun sağladığı kopya | Kaynak ve lisans doğrulanmadı; yayımlamadan önce kontrol edilmeli ya da serbest bir fotoğrafla değiştirilmeli (ör. ABD Ordusu Sinyal Birliği'nin kamu malı SC 192997 fotoğrafı) |
+
 ## Geliştirme
 
 ```bash

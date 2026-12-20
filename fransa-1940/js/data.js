@@ -6,7 +6,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
 (function (O) {
   'use strict';
 
-  O.VERSION = '0.2.2';
+  O.VERSION = '0.3.0';
   O.GAME_ID = 'fransa-1940';
 
   // Her tur 3 gün: 1. tur = 10–12 Mayıs 1940
@@ -200,6 +200,25 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     { turn: 11, type: 'fr_inf', name: 'Loire\'dan gelen kolordu', lat: 48.50, lon: 2.20 },
   ];
 
+  // Arşiv fotoğrafları (lisans ve kaynaklar README'de)
+  O.PHOTOS = {
+    march: {
+      src: 'img/paris-1940.jpg',
+      alt: 'Alman birlikleri Zafer Takı önünde, Paris, Haziran 1940',
+      caption: 'Alman birlikleri Paris\'te, Haziran 1940',
+      endCaption: '14 Haziran 1940: Alman birlikleri Zafer Takı önünde.',
+      credit: 'Foto: Bundesarchiv, Bild 101I-126-0350-26A / Heinz Fremke / CC BY-SA 3.0 DE',
+    },
+    liberation: {
+      src: 'img/kurtulus.jpg',
+      alt: 'Paris halkı kurtarıcı askerleri karşılıyor',
+      caption: 'Kurtuluş sevinci, Paris',
+      endCaption: 'Paris düşmedi: şehir kurtarıcılarını sevinçle karşılıyor.',
+      credit: 'Foto: Paris\'in kurtuluşu, Ağustos 1944 (kaynak doğrulanmadı)',
+      pos: 'center 40%',
+      portrait: true,
+    },
+  };
   O.MAX_TURNS = 15;           // 21–23 Haziran 1940
   O.HISTORICAL_PARIS_TURN = 12; // Paris 14 Haziran 1940'ta alındı
 })(Oyun);

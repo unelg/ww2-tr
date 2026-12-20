@@ -274,3 +274,48 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 @keyframes newsPulse { 0% { box-shadow: inset 0 0 0 2px var(--accent); } 100% { box-shadow: inset 0 0 0 2px transparent; } }
 @media (prefers-reduced-motion: reduce) { .news-box.fresh { animation: none; } }
 .news-x { padding: 0 8px; font-size: 18px; line-height: 1.2; }
+
+/* Arşiv fotoğrafı kartı: şehir el değiştirince birkaç saniye */
+#photoCard {
+  position: fixed;
+  z-index: 23;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 260px;
+  margin: 0;
+  pointer-events: none;
+  background: #f3ecd8;
+  color: #222;
+  padding: 7px 7px 6px;
+  border-radius: 3px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  transform: rotate(-2deg) translateY(12px);
+  opacity: 0;
+  transition: opacity 0.45s, transform 0.45s;
+}
+#photoCard.show { opacity: 1; transform: rotate(-2deg) translateY(0); }
+#photoCard.pc-AL { transform: rotate(2deg) translateY(12px); }
+#photoCard.pc-AL.show { transform: rotate(2deg) translateY(0); }
+#photoCard figcaption { padding: 5px 2px 0; font-size: 12.5px; line-height: 1.3; }
+#photoCard figcaption b { display: block; font-size: 14px; color: #111; }
+#photoCard figcaption small { color: #555; }
+.pc-img { overflow: hidden; aspect-ratio: 3 / 2; background: #222; }
+.pc-img img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(0.35) contrast(1.05); }
+#photoCard.show .pc-img img { animation: kenburns 4.2s ease-out forwards; }
+.pc-AL .pc-img img { transform-origin: 30% 40%; }
+@keyframes kenburns { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.14) translate(-3%, -2%); } }
+.end-photo { margin: 6px 0 12px; }
+.end-photo .pc-img { aspect-ratio: 16 / 8; border-radius: 4px; }
+.end-photo .pc-img img { animation: kenburns 12s ease-out forwards; }
+.end-photo figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.end-photo figcaption small { display: block; font-size: 11px; opacity: 0.8; }
+@media (max-width: 900px) { #photoCard { width: 180px; } }
+@media (prefers-reduced-motion: reduce) {
+  #photoCard, #photoCard.show { transition: opacity 0.3s; transform: none; }
+  .pc-img img, #photoCard.show .pc-img img, .end-photo .pc-img img { animation: none; }
+}
+#photoCard.portrait { width: 190px; }
+#photoCard.portrait .pc-img { aspect-ratio: 4 / 5; }
+.end-photo.portrait { max-width: 300px; margin-left: auto; margin-right: auto; }
+.end-photo.portrait .pc-img { aspect-ratio: 4 / 5; }
+@media (max-width: 900px) { #photoCard.portrait { width: 140px; } }
