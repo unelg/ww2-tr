@@ -6,7 +6,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
 (function (O) {
   'use strict';
 
-  O.VERSION = '0.3.0';
+  O.VERSION = '0.3.1';
   O.GAME_ID = 'fransa-1940';
 
   // Her tur 3 gün: 1. tur = 10–12 Mayıs 1940

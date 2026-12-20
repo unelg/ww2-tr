@@ -48,6 +48,7 @@ altıgenlere dönüştürülmüştür; nehir ve tahkimat hatlarının güzergâh
 | Dunkerque | 6–9. turlarda ikmali kesilmiş ve Manş limanlarına yakın Fransız/İngiliz birlikleri İngiltere'ye tahliye edilir (skordan düşülür) |
 | Açık şehir | 8. turdan itibaren Paris'e iki Alman birliği komşuysa Fransa Paris'i açık şehir ilan edebilir |
 | Zafer | Paris'e giren ilk Alman birliği oyunu anında kazandırır. 9. tura kadar yıldırım zaferi, 12. tura kadar (tarihî tarih) zafer, sonra geç zafer. Paris alınamazsa 45+ puan berabere, aksi halde Müttefik zaferi |
+| Paris'ten sonra | Paris düşünce isterseniz harekât 15. turun sonuna kadar sürer; düşüş tarihi ve hız primi korunur, yeni hedefler ve kayıplar skora eklenir. Müttefikler Paris'i geri alırsa sonuç berabere olur |
 | Uzatma | 15. turun sonunda Paris düşmediyse isterseniz taarruz sürer (tarih dışı): iki taraf düzenli takviye alır; Paris düşene, siz bitirene ya da en geç 30. tura kadar. 15. turdan sonraki her tur −40 puan |
 | Skor | Diğer hedefler ×15, Paris +500, erken bitirilen her tur +60, Müttefik kademe kaybı ×3, esir ×1, tahliye ×−5, Alman kademe kaybı ×−6, zorluk çarpanı. Rütbe: Albay → Tuğgeneral (850) → Tümgeneral (1150) → Korgeneral (1450) → Orgeneral (1750) → Mareşal (2100) |
 

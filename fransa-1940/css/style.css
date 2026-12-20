@@ -279,9 +279,9 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 #photoCard {
   position: fixed;
   z-index: 23;
-  left: max(16px, env(safe-area-inset-left, 0px));
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  width: 260px;
+  left: 16px;
+  top: 64px;
+  width: 220px;
   margin: 0;
   pointer-events: none;
   background: #f3ecd8;
@@ -309,12 +309,12 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 .end-photo .pc-img img { animation: kenburns 12s ease-out forwards; }
 .end-photo figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .end-photo figcaption small { display: block; font-size: 11px; opacity: 0.8; }
-@media (max-width: 900px) { #photoCard { width: 180px; } }
+@media (max-width: 900px) { #photoCard { width: 160px; } }
 @media (prefers-reduced-motion: reduce) {
   #photoCard, #photoCard.show { transition: opacity 0.3s; transform: none; }
   .pc-img img, #photoCard.show .pc-img img, .end-photo .pc-img img { animation: none; }
 }
-#photoCard.portrait { width: 190px; }
+#photoCard.portrait { width: 170px; }
 #photoCard.portrait .pc-img { aspect-ratio: 4 / 5; }
 .end-photo.portrait { max-width: 300px; margin-left: auto; margin-right: auto; }
 .end-photo.portrait .pc-img { aspect-ratio: 4 / 5; }

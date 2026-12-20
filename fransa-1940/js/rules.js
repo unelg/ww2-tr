@@ -154,7 +154,11 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       // Arayüz şehir el değiştirme animasyonu için dinler (Node testlerinde tanımsız)
       if (R.onCityChange) R.onCityChange(state, i, side);
     }
-    if (h.city && h.city.major && side === 'DE' && state.phase !== 'over' && !state.quiet) {
+    if (h.city && h.city.major && side === 'DE' && state.parisContinued && !state.quiet) {
+      R.news(state, 'Paris yeniden alındı', R.dateLabel(state.turn) + ': Alman birlikleri Paris\'i yeniden ele geçirdi.', 'good');
+    } else if (h.city && h.city.major && side === 'AL' && state.parisContinued && !state.quiet) {
+      R.news(state, 'Paris kurtarıldı', R.dateLabel(state.turn) + ': Müttefik birlikleri Paris\'i geri aldı. Harekât sonunda Paris\'i elinde tutmazsan zafer sayılmaz.', 'bad');
+    } else if (h.city && h.city.major && side === 'DE' && state.phase !== 'over' && !state.quiet) {
       state.parisTurn = state.turn;
       R.news(state, 'Paris düştü', R.dateLabel(state.turn) + ': Alman birlikleri Paris\'e girdi.', 'good');
       R.finish(state);
@@ -992,12 +996,27 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     R.log(state, state.result.title + ' · Skor ' + state.result.score.total, 'phase');
   };
   // 15. turun sonunda Paris düşmediyse oyuncu isterse taarruz sürer (tarih dışı uzatma)
+  // Paris düştükten sonra da oyuncu isterse harekât tur sonuna (15. tur ya da uzatma sınırı) kadar sürer
+  R.canContinueAfterParis = function (state) {
+    return state.phase === 'over' && !!state.parisTurn && !state.parisContinued &&
+      state.turn < (state.extended ? R.EXT_MAX_TURNS : state.maxTurns) && state.units.some(function (u) { return u.side === 'DE'; });
+  };
   R.canContinue = function (state) {
+    if (R.canContinueAfterParis(state)) return true;
     return state.phase === 'over' && !state.extended && !state.parisTurn && state.turn >= state.maxTurns &&
       state.turn < R.EXT_MAX_TURNS && state.units.some(function (u) { return u.side === 'DE'; });
   };
   R.continueWar = function (state) {
     if (!R.canContinue(state)) return false;
+    if (R.canContinueAfterParis(state)) {
+      // Paris Alman hamlesinin ortasında düştü: aynı hamle kalan hareketlerle sürer
+      state.parisContinued = true;
+      state.resultParis = state.result;
+      state.result = null;
+      state.phase = 'DE';
+      R.news(state, 'Harekât sürüyor', 'Paris alındı ama Fransız ordusu Loire\'ın güneyinde direnmeyi sürdürüyor. Harekât ' + (state.extended ? R.EXT_MAX_TURNS : state.maxTurns) + '. turun sonuna kadar sürer; Paris\'i elinde tutmalısın.', 'event');
+      return true;
+    }
     state.extended = true;
     state.result15 = state.result;
     state.result = null;
@@ -1007,7 +1026,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   };
   // Uzatmada oyuncu savaşı kendi hamlesinde bitirebilir
   R.endWar = function (state) {
-    if (!state.extended || state.phase !== 'DE') return false;
+    if (!(state.extended || state.parisContinued) || state.phase !== 'DE') return false;
     R.endPhase(state, 'DE');
     R.finish(state);
     return true;
@@ -1039,7 +1058,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const vp = R.germanVP(state);
     const t = state.parisTurn;
     let res;
-    if (t && t <= 9) res = { winner: 'DE', title: 'Yıldırım zaferi: Paris ' + R.dayLabel(t) + '\'da düştü', text: 'Paris tarihtekinden (14 Haziran) çok daha erken alındı. Fransa\'nın direnişi beklenenden hızlı çöktü.' };
+    if (t && state.parisContinued && !R.parisTaken(state)) res = { winner: 'draw', title: 'Paris geri alındı', text: 'Paris ' + R.dayLabel(t) + '\'da düştü ama Müttefikler şehri geri aldı. Harekât sonunda Paris Fransız elinde.' };
+    else if (t && t <= 9) res = { winner: 'DE', title: 'Yıldırım zaferi: Paris ' + R.dayLabel(t) + '\'da düştü', text: 'Paris tarihtekinden (14 Haziran) çok daha erken alındı. Fransa\'nın direnişi beklenenden hızlı çöktü.' };
     else if (t && t <= O.HISTORICAL_PARIS_TURN) res = { winner: 'DE', title: 'Zafer: Paris ' + R.dayLabel(t) + '\'da düştü', text: 'Paris tarihtekine yakın bir hızla alındı. Tarihte Alman birlikleri Paris\'e 14 Haziran 1940\'ta girdi.' };
     else if (t) res = { winner: 'DE', title: 'Geç zafer: Paris ' + R.dayLabel(t) + '\'da düştü', text: 'Paris alındı ama tarihteki tarihten (14 Haziran) sonra. Fransız ordusu Weygand hattında beklenenden uzun direndi.' };
     else if (vp >= 45) res = { winner: 'draw', title: 'Paris düşmedi', text: 'Kuzey Fransa ve Benelüks büyük ölçüde alındı ama Paris önünde taarruz durdu. Fransa savaşa devam ediyor.' };

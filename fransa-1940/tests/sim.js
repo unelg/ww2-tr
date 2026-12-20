@@ -149,6 +149,30 @@ async function eventTests() {
   const sup = R.computeSupply(ss, 'DE');
   const zoc = R.supplyZoc(ss, 'AL');
   for (const h of M.hexes) if (zoc[h.i] && !R.unitAt(ss, h.i)) assert.ok(!sup[h.i], 'düşman kontrol bölgesi ikmali keser');
+  // Paris düştükten sonra devam
+  const sp = R.newGame({ seed: 11 });
+  R.finishDeploy(sp);
+  const ph = R.cityHex('Paris');
+  sp.units = sp.units.filter((u) => u.hex !== ph);
+  const pz2 = sp.units.find((u) => u.type === 'de_pz');
+  pz2.hex = ph; R.setOwner(sp, ph, 'DE');
+  assert.strictEqual(sp.phase, 'over');
+  assert.ok(R.canContinue(sp) && R.canContinueAfterParis(sp), 'Paris sonrası devam önerilmeli');
+  const before = sp.result.score.total;
+  assert.ok(R.continueWar(sp));
+  assert.strictEqual(sp.phase, 'DE');
+  assert.ok(sp.resultParis && sp.parisContinued);
+  R.endGermanPhase(sp); R.endEnemyPhase(sp);
+  assert.strictEqual(sp.parisTurn, 1, 'düşüş tarihi korunur');
+  assert.ok(R.endWar(sp));
+  assert.strictEqual(sp.phase, 'over');
+  assert.ok(!R.canContinue(sp), 'ikinci kez devam yok');
+  if (R.parisTaken(sp)) assert.strictEqual(sp.result.winner, 'DE');
+  // Müttefikler Paris'i geri alırsa berabere
+  const sq = R.newGame({ seed: 12 }); R.finishDeploy(sq);
+  sq.units = sq.units.filter((u) => u.hex !== ph); R.setOwner(sq, ph, 'DE'); R.continueWar(sq);
+  R.setOwner(sq, ph, 'AL'); R.endWar(sq);
+  assert.strictEqual(sq.result.winner, 'draw', 'Paris geri alınınca berabere');
   console.log('Olay testleri: TAMAM');
 }
 
