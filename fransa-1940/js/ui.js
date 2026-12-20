@@ -448,8 +448,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     toast(st.turn + '. Tur — ' + R.dateLabel(st.turn) + '. Taarruz sürüyor.', 2600);
   }
 
-  // Cephe haberleri: teslimler, tahliye, açık şehir. Haritayı kapatmayan köşe kutusunda gösterilir;
-  // oyun akışını durdurmaz (haberler harp günlüğünde de kalır).
+  // Cephe haberleri: teslimler, tahliye, açık şehir. Haritanın üzerine değil yan paneldeki kutuya
+  // yazılır; haritada yalnızca kısa bir bildirim çıkar. Oyun akışını durdurmaz.
   function showNews(then) {
     const st = UI.state;
     const fresh = st.news.slice(UI.newsSeen);
@@ -457,20 +457,25 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     // Yeni haber yoksa eski haberler kalkar
     UI.newsItems = fresh.length && st.phase !== 'over' ? fresh : [];
     UI.newsTurn = st.turn;
-    renderNewsBar();
+    renderNewsBar(true);
+    if (UI.newsItems.length) {
+      const sideBelow = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
+      toast('Cepheden haber: ' + UI.newsItems.map(function (n) { return n.title; }).join(' · ') + (sideBelow ? ' (ayrıntı haritanın altında)' : ''), 3200);
+    }
     if (then) then();
     return false;
   }
-  function renderNewsBar() {
-    const bar = $('newsBar');
+  function renderNewsBar(fresh) {
+    const bar = $('newsBox');
     const items = UI.newsItems || [];
-    if (!items.length || !UI.state) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
-    bar.innerHTML = '<div class="news-head"><b>Cepheden haberler</b> <span class="mods">' + esc(R.dateLabel(UI.newsTurn)) + '</span>' +
+    if (!items.length || !UI.state) { bar.classList.add('hidden'); bar.classList.remove('fresh'); bar.innerHTML = ''; return; }
+    bar.innerHTML = '<div class="news-head"><h3>Cepheden haberler</h3> <span class="mods">' + esc(R.dateLabel(UI.newsTurn)) + '</span>' +
       '<button id="newsX" class="news-x" title="Kapat" aria-label="Kapat">×</button></div>' +
       '<ul class="news-list">' + items.map(function (n) {
         return '<li class="' + esc(n.kind) + '"><b>' + esc(n.title) + '</b>' + esc(n.text) + '</li>';
       }).join('') + '</ul>';
     bar.classList.remove('hidden');
+    if (fresh) { bar.classList.remove('fresh'); void bar.offsetWidth; bar.classList.add('fresh'); }
     $('newsX').onclick = hideNews;
   }
   function hideNews() { UI.newsItems = []; renderNewsBar(); }
@@ -1060,6 +1065,12 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       else if (UI.modalKind === 'end') renderBoardSlot();
     });
     Board.init();
+    // Şehir el değiştirdiğinde haritada kısa animasyon (alındı / kurtarıldı)
+    R.onCityChange = function (st, hex, side) {
+      if (st !== UI.state) return;
+      const c = O.MAP.hexes[hex].city;
+      V.cityEffect(hex, side, c.name + (side === 'DE' ? ' alındı' : ' kurtarıldı'));
+    };
     $('modal').addEventListener('click', function (e) {
       if (e.target === $('modal') && UI.state && !$('modalCard').querySelector('#mStart') && UI.modalKind !== 'news') closeModal();
     });

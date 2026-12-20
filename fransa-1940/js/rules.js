@@ -151,6 +151,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     if (h.city && h.city.vp && !state.quiet) {
       if (side === 'DE') R.log(state, h.city.name + ' Alman kuvvetlerince alındı.', 'good');
       else R.log(state, h.city.name + ' Müttefik kuvvetlerince geri alındı.', 'bad');
+      // Arayüz şehir el değiştirme animasyonu için dinler (Node testlerinde tanımsız)
+      if (R.onCityChange) R.onCityChange(state, i, side);
     }
     if (h.city && h.city.major && side === 'DE' && state.phase !== 'over' && !state.quiet) {
       state.parisTurn = state.turn;

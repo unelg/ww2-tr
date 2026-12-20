@@ -29,7 +29,7 @@ altıgenlere dönüştürülmüştür; nehir ve tahkimat hatlarının güzergâh
    saldırın. Hava saldırısı ve takviye düğmelerini kullanın, sonra **Turu bitir**.
 3. **Müttefik hamlesi:** Yapay zekâ ilk iki turda Dyle–Breda planına göre Belçika'ya ilerler, sonra
    nehir ve şehir hatlarında savunma kurar, fırsat bulursa karşı taarruz yapar.
-4. Önemli olaylar (teslimler, tahliye, açık şehir) haritanın sol üst köşesindeki **Cepheden haberler** kutusunda görünür; kutu oyunu durdurmaz.
+4. Önemli olaylar (teslimler, tahliye, açık şehir) yan paneldeki **Cepheden haberler** kutusunda görünür; haritanın üzerine pencere açılmaz, yalnızca kısa bir bildirim çıkar. Bir şehir el değiştirdiğinde haritada kısa bir animasyon (yayılan halkalar, dikilen bayrak, "alındı" / "kurtarıldı" yazısı) oynar.
 
 ### Temel kurallar
 

@@ -583,6 +583,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     V.effects = V.effects.filter(function (e) { return now - e.start < e.dur; });
     for (const e of V.effects) {
       const t = (now - e.start) / e.dur;
+      if (t < 0) continue; // gecikmeli efekt henüz başlamadı
+      if (e.kind === 'city') { drawCityEffect(ctx, e, t); continue; }
       if (e.kind === 'boom') {
         ctx.strokeStyle = 'rgba(255,120,30,' + (1 - t) + ')';
         ctx.lineWidth = 3;
@@ -593,6 +595,54 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
         ctx.globalAlpha = 1;
       }
     }
+  };
+
+  // Şehir el değiştirdi: renkli halkalar yayılır, bayrak dikilir, şehir adı yükselerek söner
+  function drawCityEffect(ctx, e, t) {
+    const col = e.color, x = e.x, y = e.y;
+    const fade = t < 0.75 ? 1 : 1 - (t - 0.75) / 0.25;
+    if (!e.calm) {
+      for (let k = 0; k < 3; k++) {
+        const tt = t * 1.6 - k * 0.22;
+        if (tt <= 0 || tt >= 1) continue;
+        ctx.globalAlpha = (1 - tt) * 0.9;
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 6 - tt * 3;
+        ctx.beginPath(); ctx.arc(x, y, 6 + tt * 40, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3.5 - tt * 1.5;
+        ctx.stroke();
+      }
+    }
+    // bayrak: direk yükselir, kumaş dalgalanır
+    const rise = Math.min(1, t / 0.25);
+    const poleH = 30 * rise;
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - poleH); ctx.stroke();
+    if (rise >= 1) {
+      const w = 20, h = 13, top = y - poleH;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      const ph = e.calm ? 0 : t * 18;
+      for (let s = 0; s <= 6; s++) { const px = x + (w * s) / 6; ctx.lineTo(px, top + Math.sin(ph + s * 0.9) * 1.6); }
+      for (let s = 6; s >= 0; s--) { const px = x + (w * s) / 6; ctx.lineTo(px, top + h + Math.sin(ph + s * 0.9) * 1.6); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    // yazı
+    const ty = y - 40 - Math.min(1, t * 2) * 8;
+    haloText(ctx, e.text, x, ty, '800 13px system-ui, sans-serif', col, 'rgba(255,255,255,0.96)');
+    ctx.globalAlpha = 1;
+  }
+  V.cityEffect = function (hex, side, text) {
+    const p = V.hexXY(hex);
+    const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const color = side === 'DE' ? '#3b4046' : '#1f4fa3';
+    // Birliğin şehre varış animasyonu bitsin diye kısa gecikme
+    V.effects.push({ x: p.x, y: p.y, text: text, color: color, kind: 'city', calm: calm, start: performance.now() + 250, dur: 2400 });
+    V.dirty = true;
   };
 
   V.animate = function (unitId, path, msPerHex) {
