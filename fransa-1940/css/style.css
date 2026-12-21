@@ -331,5 +331,8 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 .stats-bar b { color: var(--text); font-variant-numeric: tabular-nums; }
 .stats-bar .sb-loss b { color: #ff8f80; }
 .stats-bar .sb-nat { opacity: 0.85; }
+.stats-bar .sb-key { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; flex-basis: 100%; padding-top: 3px; border-top: 1px dashed var(--line); }
+.stats-bar .sb-plain::before { display: none; }
+.stats-bar .sb-key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; border: 1px solid #ffffff55; }
 .go-on-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: -4px 0 12px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel-2); }
 .go-on-top span { flex: 1 1 200px; }

@@ -321,7 +321,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<li><b>Skor:</b> Paris dışındaki hedef puanı × 15, Paris +500, Paris\'i 15. turdan önce aldığınız her tur +60, Müttefik kayıpları kademe başına +3, esirler kademe başına +1, Dunkerque\'den tahliye edilen her kademe −5, Alman kayıpları kademe başına −6; sonra zorluk çarpanı (Kolay ×0,75, Zor ×1,3). Rütbe: Albay, Tuğgeneral (850), Tümgeneral (1150), Korgeneral (1450), Orgeneral (1750), Mareşal (2100).</li></ul>' +
       '<h3>Fotoğraflar</h3><p class="hint">Büyük bir şehir düştüğünde ve Müttefikler bir şehri geri aldığında haritanın köşesinde birkaç saniye arşiv fotoğrafı görünür. ' + esc(O.PHOTOS.march.credit) + ' · ' + esc(O.PHOTOS.liberation.credit) + '</p>' +
       '<h3>Kısayollar</h3><p><kbd>Enter</kbd> turu bitir · <kbd>N</kbd> sıradaki birlik · <kbd>H</kbd> hava saldırısı · <kbd>T</kbd> takviye · <kbd>S</kbd> ikmal haritası · <kbd>Esc</kbd> seçimi bırak · <kbd>+</kbd>/<kbd>−</kbd> yakınlaştır</p>' +
-      '<h3>Harita</h3><div class="legend">' +
+      '<h3>Harita göstergesi</h3><div class="legend">' +
       '<i style="background:#5d646b"></i><span>Alman piyadesi. Pul üzerindeki rakamlar tam güçteki saldırı-savunma-hareket değerleridir; sağdaki noktalar kalan kademeyi gösterir.</span>' +
       '<i style="background:#2f3337"></i><span>Alman panzer ve motorlu tümenleri</span>' +
       '<i style="background:#6f7d8c"></i><span>Luftwaffe hava indirme tümenleri</span>' +
@@ -894,8 +894,13 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<div class="sb-side" style="--c:' + O.NATION.FR.fill + '"><span class="sb-name">Müttefikler</span>' +
         '<span><b>' + al.n + '</b> birlik · <b>' + al.k + '</b> kademe</span>' + nats +
         '<span class="sb-loss">kayıp <b>' + S.lost.AL + '</b> kademe · <b>' + S.destroyed.AL + '</b> birlik yok edildi</span>' +
-        '<span>esir <b>' + S.captured + '</b> · tahliye <b>' + S.evac + '</b> kademe</span></div>';
+        '<span>esir <b>' + S.captured + '</b> · tahliye <b>' + S.evac + '</b> kademe</span></div>' +
+      '<div class="sb-key"><span class="sb-name sb-plain">Gösterge</span>' + STAT_KEY.map(function (k) {
+        return '<span><i style="background:' + O.NATION[k[0]].fill + '"></i>' + esc(k[1]) + '</span>';
+      }).join('') + '</div>';
   }
+  const STAT_KEY = [['DP', 'Alman panzer ve motorlu'], ['DE', 'Alman piyadesi ve süvarisi'], ['DL', 'Alman hava indirme'],
+    ['FR', 'Fransız'], ['GB', 'İngiliz'], ['BE', 'Belçika'], ['NL', 'Hollanda']];
   function refreshLight() {
     renderLog();
     renderVP();
