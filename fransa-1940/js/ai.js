@@ -1,7 +1,7 @@
 // Fransa 1940 — yapay zekâ.
 // runEnemyPhase: Müttefik tarafı: Dyle planı yürüyüşü, cepheyi tutma, şehir savunması,
 //   elverişli karşı taarruzlar ve kuşatılmış birliklerin Manş limanlarına çekilmesi.
-// runAutoGerman: denge testleri için basit bir Alman saldırı yapay zekâsı (oyunda kullanılmaz).
+// runAutoGerman: Alman saldırı yapay zekâsı: Müttefik oyuncunun rakibi ve denge testleri.
 var Oyun = globalThis.Oyun = globalThis.Oyun || {};
 (function (O) {
   'use strict';
@@ -308,7 +308,16 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     await attackLoop(state, 'AL', hooks, opts);
   };
 
-  // ------------------------------------------------------------ test için Alman saldırısı
+  // Müttefik oyuncu: 1. turda Dyle–Breda planındaki birlikler otomatik ilerler
+  AI.runDylePlan = async function (state, hooks) {
+    hooks = Object.assign({ moved: NOOP }, hooks || {});
+    if (state.phase !== 'AL') return 0;
+    const n = state.units.filter(function (u) { return u.side === 'AL' && u.plan; }).length;
+    if (n) await planMoves(state, hooks);
+    return n;
+  };
+
+  // ------------------------------------------------------------ Alman saldırısı (Müttefik oyuncunun rakibi, denge testleri)
   function deObjectiveField(state) {
     const Rl = R(), map = O.MAP, n = map.hexes.length;
     const occ = Rl.occupancy(state);

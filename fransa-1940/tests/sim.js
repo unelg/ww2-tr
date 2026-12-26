@@ -173,11 +173,25 @@ async function eventTests() {
   sq.units = sq.units.filter((u) => u.hex !== ph); R.setOwner(sq, ph, 'DE'); R.continueWar(sq);
   R.setOwner(sq, ph, 'AL'); R.endWar(sq);
   assert.strictEqual(sq.result.winner, 'draw', 'Paris geri alınınca berabere');
+  // Müttefik oyuncu: konuşlanma atlanır, zorluk ters çevrilir, skor Müttefik gözünden
+  const sh = R.newGame({ seed: 5, human: 'AL', difficulty: 'kolay' });
+  assert.strictEqual(sh.phase, 'DE');
+  assert.strictEqual(sh.turn, 1);
+  assert.strictEqual(R.diff(sh), R.DIFFICULTY.zor, 'Müttefik oyuncuda kolay = Müttefiklere elverişli');
+  assert.strictEqual(R.airFor(sh, 'DE'), 5);
+  R.endGermanPhase(sh);
+  assert.ok(sh.units.some((u) => u.side === 'AL' && u.plan), 'Dyle planı yok');
+  R.endEnemyPhase(sh);
+  assert.ok(!sh.units.some((u) => u.plan), 'Müttefik oyuncuda plan 1. turdan sonra sürmemeli');
+  sh.turn = 15; R.finish(sh);
+  assert.strictEqual(sh.result.winner, 'AL', 'Paris dayanınca Müttefik zaferi');
+  assert.ok(sh.result.score.total > 500, 'Müttefik skoru');
+  assert.ok(!R.canContinue(sh), 'Müttefik oyuncuya uzatma yok');
   console.log('Olay testleri: TAMAM');
 }
 
-async function playGame(seed, difficulty, trace) {
-  const st = R.newGame({ seed, difficulty });
+async function playGame(seed, difficulty, trace, human) {
+  const st = R.newGame({ seed, difficulty, human });
   R.finishDeploy(st);
   let guard = 0;
   while (st.phase !== 'over' && guard++ < 40) {
@@ -191,13 +205,14 @@ async function playGame(seed, difficulty, trace) {
   return st;
 }
 
-async function balance(n, trace) {
+async function balance(n, trace, human) {
+  if (human === 'AL') console.log('Müttefik oyuncu ayarları (Müttefikleri yine yapay zekâ oynar):');
   for (const diff of ['kolay', 'normal', 'zor']) {
     const res = { DE: 0, AL: 0, draw: 0 };
     let vp = 0, sc = 0, pt = 0, pn = 0, nl = 0, be = 0, ev = 0, ld = 0, la = 0;
     const t0 = Date.now();
     for (let i = 0; i < n; i++) {
-      const st = await playGame(700 + i, diff, trace && i === 0);
+      const st = await playGame(700 + i, diff, trace && i === 0, human);
       assert.ok(st.result, 'sonuç yok');
       res[st.result.winner]++;
       vp += st.result.vp; sc += st.result.score.total;
@@ -214,4 +229,5 @@ async function balance(n, trace) {
   await eventTests();
   const n = Number(process.argv[2] || 3);
   if (n > 0) await balance(n, process.argv[3] === 'iz');
+  if (n > 0) await balance(n, process.argv[3] === 'iz', 'AL');
 })().catch((e) => { console.error(e); process.exit(1); });

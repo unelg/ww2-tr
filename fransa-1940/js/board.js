@@ -83,7 +83,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
         return { ok: true, improved: false, best: prev.total };
       }
       await ref.set({
-        total: sc.total, rank: sc.rank, difficulty: state.difficulty, turn: state.turn,
+        total: sc.total, rank: sc.rank, difficulty: state.difficulty, side: state.human === 'AL' ? 'AL' : 'DE', turn: state.turn,
         extended: !!state.extended, outcome: r.title, winner: r.winner, vp: r.vp,
         version: O.VERSION, at: now, games: games, lastTotal: sc.total, lastAt: now,
       });

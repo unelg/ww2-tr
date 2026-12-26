@@ -1,8 +1,9 @@
 # Fransa 1940
 
 1940 Batı Seferi'ni (Sarı Plan / *Fall Gelb*) konu alan, altıgen haritalı, sıra tabanlı bir harekât oyunu.
-Siz Alman kuvvetlerini yönetirsiniz; Fransız, İngiliz (BEF), Belçika ve Hollanda ordularını yapay zekâ yönetir.
-**Hedef: Paris'i almak.**
+Oyunun başında tarafınızı seçersiniz; diğer tarafı yapay zekâ yönetir.
+- **Almanya:** Hedef Paris'i almak, ne kadar erken o kadar iyi.
+- **Müttefikler** (Fransız, İngiliz BEF, Belçika, Hollanda): Hedef Paris'i 15. turun sonuna kadar tutmak.
 
 > **Arka plan:** 10 Mayıs 1940 şafağında Almanya Hollanda, Belçika ve Lüksemburg'a saldırdı.
 > Müttefikler, kuzeydeki taarruzu ana darbe sanarak Dyle–Breda planına göre en iyi ordularını Belçika'ya
@@ -30,7 +31,8 @@ altıgenlere dönüştürülmüştür; nehir ve tahkimat hatlarının güzergâh
 3. **Müttefik hamlesi:** Yapay zekâ ilk iki turda Dyle–Breda planına göre Belçika'ya ilerler, sonra
    nehir ve şehir hatlarında savunma kurar, fırsat bulursa karşı taarruz yapar.
 4. Haritanın altındaki çubuk iki tarafın elindeki birlik ve kademe sayısını, kayıpları, yok edilen birlikleri, esirleri ve tahliyeyi gösterir; en altta birlik renklerinin göstergesi vardır (siyah: Alman panzer ve motorlu, gri: Alman piyadesi, mavi-gri: hava indirme).
-5. Önemli olaylar (teslimler, tahliye, açık şehir) yan paneldeki **Cepheden haberler** kutusunda görünür; haritanın üzerine pencere açılmaz, yalnızca kısa bir bildirim çıkar. Bir şehir el değiştirdiğinde haritada kısa bir animasyon (yayılan halkalar, dikilen bayrak, "alındı" / "kurtarıldı" yazısı) oynar.
+5. **Müttefikleri oynarken** konuşlanma yoktur; Almanlar tarihî dizilişle taarruza başlar ve her turda önce Alman yapay zekâsı oynar. 1. turda Dyle–Breda planındaki birlikleriniz (7. Ordu, BEF, 1. Ordu) Belçika'ya otomatik ilerler, sonra bütün birlikler sizin emrinizdedir. Ayrıntılar aşağıda.
+6. Önemli olaylar (teslimler, tahliye, açık şehir) yan paneldeki **Cepheden haberler** kutusunda görünür; haritanın üzerine pencere açılmaz, yalnızca kısa bir bildirim çıkar. Bir şehir el değiştirdiğinde haritada kısa bir animasyon (yayılan halkalar, dikilen bayrak, "alındı" / "kurtarıldı" yazısı) oynar.
 
 ### Temel kurallar
 
@@ -55,6 +57,18 @@ altıgenlere dönüştürülmüştür; nehir ve tahkimat hatlarının güzergâh
 | Paris'ten sonra | Paris düşünce isterseniz harekât 15. turun sonuna kadar sürer; düşüş tarihi ve hız primi korunur, yeni hedefler ve kayıplar skora eklenir. Müttefikler Paris'i geri alırsa sonuç berabere olur |
 | Uzatma | 15. turun sonunda Paris düşmediyse isterseniz taarruz sürer (tarih dışı): iki taraf düzenli takviye alır; Paris düşene, siz bitirene ya da en geç 30. tura kadar. 15. turdan sonraki her tur −40 puan |
 | Skor | Diğer hedefler ×15, Paris +500, erken bitirilen her tur +60, Müttefik kademe kaybı ×3, esir ×1, tahliye ×−5, Alman kademe kaybı ×−6, zorluk çarpanı. Rütbe: Albay → Tuğgeneral (850) → Tümgeneral (1150) → Korgeneral (1450) → Orgeneral (1750) → Mareşal (2100) |
+
+### Müttefikleri oynamak
+
+| Konu | Kural |
+|---|---|
+| Sonuç | Paris 15. turun sonunda elinizdeyse zafer (Alman taarruzu 45 puanın altında kaldıysa büyük zafer). Paris düşerse: 9. turdan önce ağır yenilgi, 12. tura kadar yenilgi, sonra onurlu yenilgi. Paris düştükten sonra isterseniz direniş 15. tura kadar sürer; şehri geri alırsanız berabere |
+| Dyle–Breda planı | Yalnızca 1. turda otomatik ve çift hızla yürür; 2. turdan itibaren serbestsiniz |
+| Zorluk | Oyuncunun tarafına göre: Kolay'da Müttefik birlikleri daha dayanıklı ve takviyesi bol, Luftwaffe zayıf; Zor'da tersi |
+| Hava ve takviye | İlk 4 turda 2, sonra 1 hava saldırısı; tur başına 1 kademe takviye (Kolay'da ilk 8 turda 2) |
+| Dunkerque | 6–9. turlarda ikmali kesilmiş Fransız/İngiliz birliklerini elinizdeki bir Manş limanına en çok 2 altıgen yaklaştırırsanız hamlenizin sonunda İngiltere'ye taşınırlar |
+| Skor | Paris'in dayandığı her tur +30, Paris sonuna kadar elinizdeyse +700, elde tutulan diğer hedefler ×5, Alman kademe kaybı ×4, Müttefik kademe kaybı ×−3, esir ×−1, tahliye ×4, zorluk çarpanı. Rütbe: Albay → Tuğgeneral (500) → Tümgeneral (800) → Korgeneral (1100) → Orgeneral (1400) → Mareşal (1700) |
+| Skor tablosu | Ortak tabloda her oyuncunun tek (en iyi) kaydı tutulur; hangi tarafla alındığı "Taraf" sütununda görünür |
 
 ### Savaş düzeni (başlangıç, yaklaşık)
 

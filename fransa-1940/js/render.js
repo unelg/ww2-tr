@@ -564,7 +564,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
         if (t >= 1) { V.anims.delete(u.id); an.done(); }
       }
       const isSel = ui.sel === u;
-      const dim = state.phase === u.side && u.side === 'DE' && ui.isDone && ui.isDone(u);
+      const dim = state.phase === u.side && ui.me && u.side === ui.me() && ui.isDone && ui.isDone(u);
       V.drawCounter(ctx, state, u, p.x, p.y, { selected: isSel, target: targets.has(u.id), dim: dim });
     }
     for (const [id, an] of V.anims) if (!R.unitById(state, id)) { V.anims.delete(id); an.done(); }
