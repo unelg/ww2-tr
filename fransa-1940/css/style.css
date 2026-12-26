@@ -336,3 +336,11 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
 .stats-bar .sb-key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; border: 1px solid #ffffff55; }
 .go-on-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: -4px 0 12px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel-2); }
 .go-on-top span { flex: 1 1 200px; }
+/* İki oyunculu oyunda ekranı devretme perdesi */
+.handover { text-align: center; padding: 18px 6px 4px; }
+.handover h2 { font-size: 30px; margin: 0 0 4px; }
+.handover.DE h2 { color: #c9ced4; }
+.handover.AL h2 { color: #7fa7ff; }
+.handover .row { justify-content: center; }
+.score-box .score-rank { margin-top: 2px; }
+details > summary { cursor: pointer; color: var(--muted); margin: 8px 0; }

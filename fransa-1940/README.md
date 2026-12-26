@@ -4,6 +4,7 @@
 Oyunun başında tarafınızı seçersiniz; diğer tarafı yapay zekâ yönetir.
 - **Almanya:** Hedef Paris'i almak, ne kadar erken o kadar iyi.
 - **Müttefikler** (Fransız, İngiliz BEF, Belçika, Hollanda): Hedef Paris'i 15. turun sonuna kadar tutmak.
+- **İki oyuncu:** Aynı ekranda sırayla; biri Almanları, biri Müttefikleri yönetir.
 
 > **Arka plan:** 10 Mayıs 1940 şafağında Almanya Hollanda, Belçika ve Lüksemburg'a saldırdı.
 > Müttefikler, kuzeydeki taarruzu ana darbe sanarak Dyle–Breda planına göre en iyi ordularını Belçika'ya
@@ -32,7 +33,8 @@ altıgenlere dönüştürülmüştür; nehir ve tahkimat hatlarının güzergâh
    nehir ve şehir hatlarında savunma kurar, fırsat bulursa karşı taarruz yapar.
 4. Haritanın altındaki çubuk iki tarafın elindeki birlik ve kademe sayısını, kayıpları, yok edilen birlikleri, esirleri ve tahliyeyi gösterir; en altta birlik renklerinin göstergesi vardır (siyah: Alman panzer ve motorlu, gri: Alman piyadesi, mavi-gri: hava indirme).
 5. **Müttefikleri oynarken** konuşlanma yoktur; Almanlar tarihî dizilişle taarruza başlar ve her turda önce Alman yapay zekâsı oynar. 1. turda Dyle–Breda planındaki birlikleriniz (7. Ordu, BEF, 1. Ordu) Belçika'ya otomatik ilerler, sonra bütün birlikler sizin emrinizdedir. Ayrıntılar aşağıda.
-6. Önemli olaylar (teslimler, tahliye, açık şehir) yan paneldeki **Cepheden haberler** kutusunda görünür; haritanın üzerine pencere açılmaz, yalnızca kısa bir bildirim çıkar. Bir şehir el değiştirdiğinde haritada kısa bir animasyon (yayılan halkalar, dikilen bayrak, "alındı" / "kurtarıldı" yazısı) oynar.
+6. **İki oyunculu oyunda** her hamle değişiminde "Sıra Müttefik/Alman oyuncuda" perdesi çıkar; ekranı diğer kişiye verip **Hazırım**'a basın. Alman oyuncu konuşlanmayı yapar, Müttefik tarafında Dyle–Breda planı 1. turda otomatik yürür. Zorluk Alman tarafına göre uygulanır (Kolay = Almanlar avantajlı). Sonuç ekranında iki tarafın skoru ve rütbesi yan yana gösterilir; bu skorlar ortak tabloya ve rekorlara yazılmaz.
+7. Önemli olaylar (teslimler, tahliye, açık şehir) yan paneldeki **Cepheden haberler** kutusunda görünür; haritanın üzerine pencere açılmaz, yalnızca kısa bir bildirim çıkar. Bir şehir el değiştirdiğinde haritada kısa bir animasyon (yayılan halkalar, dikilen bayrak, "alındı" / "kurtarıldı" yazısı) oynar.
 
 ### Temel kurallar
 

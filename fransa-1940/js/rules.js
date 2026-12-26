@@ -17,13 +17,20 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   R.EXT_MAX_TURNS = 30;    // uzatmada en geç 7–9 Ağustos 1940
   R.EXT_TURN_PENALTY = 40; // 15. turdan sonraki her tur için skor cezası
   // Oyuncunun tarafı (eski kayıtlarda yok: Almanya)
-  R.human = function (state) { return state && state.human === 'AL' ? 'AL' : 'DE'; };
+  // mode: 'DE' | 'AL' | 'both' (aynı ekranda iki oyuncu). human: şu an insanın yönettiği taraf
+  R.mode = function (state) { return state && (state.human === 'AL' || state.human === 'both') ? state.human : 'DE'; };
+  R.human = function (state) {
+    const m = R.mode(state);
+    if (m !== 'both') return m;
+    return state.phase === 'AL' ? 'AL' : 'DE';
+  };
+  R.isHuman = function (state, side) { const m = R.mode(state); return m === 'both' || m === side; };
   R.foe = function (side) { return side === 'DE' ? 'AL' : 'DE'; };
   R.DYLE_AUTO_TURNS = 1; // Müttefik oyuncuda Dyle planı 1. tur otomatik yürür
   // Zorluk oyuncunun tarafına göre: Müttefik oyuncu için 'kolay' Müttefiklere elverişli ayarlardır
   R.DIFF_FOR_AL = { kolay: 'zor', normal: 'normal', zor: 'kolay' };
   R.diff = function (state) {
-    const k = R.human(state) === 'AL' ? R.DIFF_FOR_AL[state.difficulty] : state.difficulty;
+    const k = R.mode(state) === 'AL' ? R.DIFF_FOR_AL[state.difficulty] : state.difficulty;
     return R.DIFFICULTY[k] || R.DIFFICULTY.normal;
   };
   R.DIFFICULTY = {
@@ -169,7 +176,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     if (h.city && h.city.major && side === 'DE' && state.parisContinued && !state.quiet) {
       R.news(state, 'Paris yeniden alındı', R.dateLabel(state.turn) + ': Alman birlikleri Paris\'i yeniden ele geçirdi.', 'good');
     } else if (h.city && h.city.major && side === 'AL' && state.parisContinued && !state.quiet) {
-      R.news(state, 'Paris kurtarıldı', R.dateLabel(state.turn) + ': Müttefik birlikleri Paris\'i geri aldı. ' + (R.human(state) === 'AL' ? 'Harekât sonuna kadar şehri tutarsanız sonuç berabere sayılır.' : 'Harekât sonunda Paris\'i elinde tutmazsan zafer sayılmaz.'), 'bad');
+      R.news(state, 'Paris kurtarıldı', R.dateLabel(state.turn) + ': Müttefik birlikleri Paris\'i geri aldı. ' + (R.mode(state) === 'AL' ? 'Harekât sonuna kadar şehri tutarsanız sonuç berabere sayılır.' : 'Harekât sonunda Paris\'i elinde tutmazsan zafer sayılmaz.'), 'bad');
     } else if (h.city && h.city.major && side === 'DE' && state.phase !== 'over' && !state.quiet) {
       state.parisTurn = state.turn;
       R.news(state, 'Paris düştü', R.dateLabel(state.turn) + ': Alman birlikleri Paris\'e girdi.', 'good');
@@ -194,7 +201,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const T = R.type(u);
     if (T.static) return 0;
     let mp = T.mp;
-    if (u.plan && u.side === 'AL' && state.turn <= (R.human(state) === 'AL' ? R.DYLE_AUTO_TURNS : R.DYLE_TURNS)) mp *= 2; // demiryolu ve karayolu yürüyüşü
+    if (u.plan && u.side === 'AL' && state.turn <= (R.isHuman(state, 'AL') ? R.DYLE_AUTO_TURNS : R.DYLE_TURNS)) mp *= 2; // demiryolu ve karayolu yürüyüşü
     mp += R.pervitinBonus(state, u);
     if (!u.inSupply) mp -= 1;
     return Math.max(1, mp);
@@ -786,7 +793,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       nextId: 1, delayed: { DE: [], AL: [] }, spawned: {},
       stats: { lost: { DE: 0, AL: 0 }, destroyed: { DE: 0, AL: 0 }, captured: 0, evac: 0, evacUnits: 0 },
       surrendered: {}, parisOpen: false, parisTurn: 0, deployHome: {},
-      human: opts.human === 'AL' ? 'AL' : 'DE',
+      human: opts.human === 'AL' || opts.human === 'both' ? opts.human : 'DE',
     };
     for (const h of O.MAP.hexes) state.owner.push(R.passable(h) ? (h.country === 'DE' ? 'DE' : 'AL') : null);
 
@@ -889,7 +896,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       u.disrupted = false;
     }
     // Müttefik oyuncuda Dyle planı yalnızca ilk tur otomatik yürür; sonra birlikler serbesttir
-    if (side === 'AL' && R.human(state) === 'AL' && state.turn >= R.DYLE_AUTO_TURNS) for (const u of state.units) delete u.plan;
+    if (side === 'AL' && R.isHuman(state, 'AL') && state.turn >= R.DYLE_AUTO_TURNS) for (const u of state.units) delete u.plan;
     // Hava saldırısı yoğunlaşması her hamlenin sonunda sıfırlanır
     for (const u of state.units) u.airHits = 0;
     if (side === 'DE') R.sweepControl(state);
@@ -1037,7 +1044,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   };
   R.canContinue = function (state) {
     if (R.canContinueAfterParis(state)) return true;
-    return state.phase === 'over' && R.human(state) === 'DE' && !state.extended && !state.parisTurn && state.turn >= state.maxTurns &&
+    return state.phase === 'over' && R.mode(state) !== 'AL' && !state.extended && !state.parisTurn && state.turn >= state.maxTurns &&
       state.turn < R.EXT_MAX_TURNS && state.units.some(function (u) { return u.side === 'DE'; });
   };
   R.continueWar = function (state) {
@@ -1049,7 +1056,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       state.result = null;
       state.phase = 'DE';
       const last = (state.extended ? R.EXT_MAX_TURNS : state.maxTurns);
-      R.news(state, 'Harekât sürüyor', R.human(state) === 'AL'
+      R.news(state, 'Harekât sürüyor', R.mode(state) === 'AL'
         ? 'Paris düştü ama Fransız ordusu direnmeyi sürdürüyor. ' + last + '. turun sonunda Paris yeniden elinizdeyse sonuç berabere sayılır.'
         : 'Paris alındı ama Fransız ordusu Loire\'ın güneyinde direnmeyi sürdürüyor. Harekât ' + last + '. turun sonuna kadar sürer; Paris\'i elinde tutmalısın.', 'event');
       return true;
@@ -1063,8 +1070,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
   };
   // Uzatmada oyuncu savaşı kendi hamlesinde bitirebilir
   R.endWar = function (state) {
-    const me = R.human(state);
-    if (!(state.extended || state.parisContinued) || state.phase !== me) return false;
+    const me = state.phase;
+    if (!(state.extended || state.parisContinued) || (me !== 'DE' && me !== 'AL') || !R.isHuman(state, me)) return false;
     R.endPhase(state, me);
     R.finish(state);
     return true;
@@ -1102,13 +1109,15 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     else if (t) res = { winner: 'DE', title: 'Geç zafer: Paris ' + R.dayLabel(t) + '\'da düştü', text: 'Paris alındı ama tarihteki tarihten (14 Haziran) sonra. Fransız ordusu Weygand hattında beklenenden uzun direndi.' };
     else if (vp >= 45) res = { winner: 'draw', title: 'Paris düşmedi', text: 'Kuzey Fransa ve Benelüks büyük ölçüde alındı ama Paris önünde taarruz durdu. Fransa savaşa devam ediyor.' };
     else res = { winner: 'AL', title: 'Taarruz durdu', text: 'Müttefik orduları cepheyi tutmayı başardı; Alman taarruzu hedeflerinin çoğuna ulaşamadı.' };
-    if (R.human(state) === 'AL') res = R.alView(state, res, vp, t);
+    if (R.mode(state) === 'AL') res = R.alView(state, res, vp, t);
     if (state.extended) res.text += ' (Uzatma: tarih dışı senaryo.)';
     res.vp = vp;
     res.turn = state.turn;
     res.extended = !!state.extended;
     res.parisTurn = t || 0;
-    res.score = R.human(state) === 'AL' ? R.scoreAL(state) : R.score(state);
+    res.score = R.mode(state) === 'AL' ? R.scoreAL(state) : R.score(state);
+    // İki oyunculu oyunda iki tarafın skoru da gösterilir (skor tablosuna yazılmaz)
+    if (R.mode(state) === 'both') res.scoreAL = R.scoreAL(state);
     return res;
   };
   // Müttefik oyuncunun gözünden sonuç: Paris'i tutmak zaferdir

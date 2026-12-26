@@ -187,6 +187,18 @@ async function eventTests() {
   assert.strictEqual(sh.result.winner, 'AL', 'Paris dayanınca Müttefik zaferi');
   assert.ok(sh.result.score.total > 500, 'Müttefik skoru');
   assert.ok(!R.canContinue(sh), 'Müttefik oyuncuya uzatma yok');
+  // İki oyuncu: konuşlanma Alman oyuncuda, hamle sahibi faza göre değişir, iki skor
+  const s2p = R.newGame({ seed: 6, human: 'both' });
+  assert.strictEqual(s2p.phase, 'deploy');
+  R.finishDeploy(s2p);
+  assert.strictEqual(R.human(s2p), 'DE');
+  R.endGermanPhase(s2p);
+  assert.strictEqual(R.human(s2p), 'AL');
+  assert.ok(R.isHuman(s2p, 'DE') && R.isHuman(s2p, 'AL'));
+  R.endEnemyPhase(s2p);
+  assert.ok(!s2p.units.some((u) => u.plan), 'iki oyuncuda Dyle planı 1. turdan sonra sürmemeli');
+  s2p.turn = 15; R.finish(s2p);
+  assert.ok(s2p.result.score && s2p.result.scoreAL, 'iki skor');
   console.log('Olay testleri: TAMAM');
 }
 
