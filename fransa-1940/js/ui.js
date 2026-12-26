@@ -320,7 +320,7 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<li><b>Uzatma:</b> 15. turun sonunda Paris düşmediyse isterseniz taarruzu sürdürebilirsiniz (tarih dışı senaryo). İki taraf da düzenli takviye alır; savaş Paris düşene, siz bitirene ya da en geç 30. tura kadar sürer. 15. turdan sonraki her tur skordan 40 puan düşer.</li>' +
       '<li><b>Skor:</b> Paris dışındaki hedef puanı × 15, Paris +500, Paris\'i 15. turdan önce aldığınız her tur +60, Müttefik kayıpları kademe başına +3, esirler kademe başına +1, Dunkerque\'den tahliye edilen her kademe −5, Alman kayıpları kademe başına −6; sonra zorluk çarpanı (Kolay ×0,75, Zor ×1,3). Rütbe: Albay, Tuğgeneral (850), Tümgeneral (1150), Korgeneral (1450), Orgeneral (1750), Mareşal (2100).</li></ul>' +
       '<h3>Fotoğraflar</h3><p class="hint">Büyük bir şehir düştüğünde ve Müttefikler bir şehri geri aldığında haritanın köşesinde birkaç saniye arşiv fotoğrafı görünür. ' + esc(O.PHOTOS.march.credit) + ' · ' + esc(O.PHOTOS.liberation.credit) + '</p>' +
-      '<h3>Kısayollar</h3><p><kbd>Enter</kbd> turu bitir · <kbd>N</kbd> sıradaki birlik · <kbd>H</kbd> hava saldırısı · <kbd>T</kbd> takviye · <kbd>S</kbd> ikmal haritası · <kbd>Esc</kbd> seçimi bırak · <kbd>+</kbd>/<kbd>−</kbd> yakınlaştır</p>' +
+      '<h3>Kısayollar</h3><p><kbd>Enter</kbd> turu bitir · <kbd>N</kbd> sıradaki birlik · <kbd>B</kbd> hava saldırısı (bombardıman; tekrar basınca iptal) · <kbd>T</kbd> takviye · <kbd>S</kbd> ikmal haritası · <kbd>Esc</kbd> seçimi bırak · <kbd>+</kbd>/<kbd>−</kbd> yakınlaştır</p>' +
       '<h3>Harita göstergesi</h3><div class="legend">' +
       '<i style="background:#5d646b"></i><span>Alman piyadesi. Pul üzerindeki rakamlar tam güçteki saldırı-savunma-hareket değerleridir; sağdaki noktalar kalan kademeyi gösterir.</span>' +
       '<i style="background:#2f3337"></i><span>Alman panzer ve motorlu tümenleri</span>' +
@@ -1025,8 +1025,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const my = st.phase === 'DE' && !UI.busy;
     const canRep = my && UI.sel && R.canReplace(st, UI.sel);
     box.innerHTML =
-      '<button id="bAir"' + (my && st.air.DE > 0 ? '' : ' disabled') + (UI.mode === 'air' ? ' class="active"' : '') + '>✈ Luftwaffe (' + st.air.DE + ')</button>' +
-      '<button id="bRep"' + (canRep ? '' : ' disabled') + ' title="Seçili hasarlı birliğe +1 kademe">⟲ Takviye (' + st.rep.DE + ')</button>' +
+      '<button id="bAir"' + (my && st.air.DE > 0 ? '' : ' disabled') + (UI.mode === 'air' ? ' class="active"' : '') + ' title="Kısayol: B">✈ Luftwaffe (' + st.air.DE + ') <kbd>B</kbd></button>' +
+      '<button id="bRep"' + (canRep ? '' : ' disabled') + ' title="Seçili hasarlı birliğe +1 kademe · Kısayol: T">⟲ Takviye (' + st.rep.DE + ') <kbd>T</kbd></button>' +
       '<button id="bNext"' + (my ? '' : ' disabled') + '>Sıradaki birlik</button>' +
       '<button id="bEnd" class="primary"' + (my ? '' : ' disabled') + '>Turu bitir ⏭</button>' +
       '<button id="bSup" class="wide' + (UI.supplyMap ? ' active' : '') + '" title="Kısayol: S">' + (UI.supplyMap ? 'İkmal haritasını gizle' : 'İkmal haritası') + '</button>' +
@@ -1200,10 +1200,15 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       else if (e.key === 's' || e.key === 'S') toggleSupplyMap();
       else if (e.key === 'Enter') endTurn();
       else if (e.key === 'n' || e.key === 'N') nextUnit();
-      else if ((e.key === 'h' || e.key === 'H') && UI.state && UI.state.phase === 'DE' && UI.state.air.DE > 0 && !UI.busy) {
-        UI.mode = 'air'; UI.sel = null; UI.reach = null; computeTargets(); refresh(); toast('Hava saldırısı: bir düşman birliğine tıklayın.');
-      } else if ((e.key === 't' || e.key === 'T') && UI.sel && R.canReplace(UI.state, UI.sel)) {
-        R.replace(UI.state, UI.sel); afterAction();
+      else if ('bBhH'.indexOf(e.key) >= 0) {
+        if (UI.mode === 'air') { deselect(); toast('Hava saldırısı iptal edildi.'); }
+        else if (UI.state && UI.state.phase === 'DE' && !UI.busy) {
+          if (UI.state.air.DE > 0) { UI.mode = 'air'; UI.sel = null; UI.reach = null; computeTargets(); refresh(); toast('Hava saldırısı: bir düşman birliğine tıklayın (B ile iptal).'); }
+          else toast('Bu tur hava saldırısı hakkı kalmadı.');
+        }
+      } else if ((e.key === 't' || e.key === 'T') && UI.state && UI.state.phase === 'DE' && !UI.busy) {
+        if (UI.sel && R.canReplace(UI.state, UI.sel)) { R.replace(UI.state, UI.sel); toast(UI.sel.name + ' takviye edildi.'); afterAction(); }
+        else toast(UI.state.rep.DE > 0 ? 'Takviye için önce kademe kaybetmiş, ikmaldeki bir birliğinizi seçin.' : 'Bu tur takviye hakkı kalmadı.');
       } else if (e.key === '+' || e.key === '=') { UI.userZoomed = true; V.setZoom(V.zoom * 1.2); }
       else if (e.key === '-') { UI.userZoomed = true; V.setZoom(V.zoom / 1.2); }
     });

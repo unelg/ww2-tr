@@ -26,7 +26,7 @@ altıgenlere dönüştürülmüştür; nehir ve tahkimat hatlarının güzergâh
    yeşil iniş bölgelerine (Rotterdam, Lahey, Moerdijk ve Dordrecht köprüleri) indirin. Kara
    birliklerinizi isterseniz sınır bölgesinde yeniden dizin.
 2. **Alman hamlesi:** Birliğe tıklayın → beyaz altıgenlere hareket edin, kırmızı halkalı düşmanlara
-   saldırın. Hava saldırısı ve takviye düğmelerini kullanın, sonra **Turu bitir**.
+   saldırın. Hava saldırısı (**B**) ve takviye (**T**) düğmelerini kullanın, sonra **Turu bitir** (**Enter**). Diğer kısayollar: **N** sıradaki birlik, **S** ikmal haritası, **Esc** seçimi bırak.
 3. **Müttefik hamlesi:** Yapay zekâ ilk iki turda Dyle–Breda planına göre Belçika'ya ilerler, sonra
    nehir ve şehir hatlarında savunma kurar, fırsat bulursa karşı taarruz yapar.
 4. Haritanın altındaki çubuk iki tarafın elindeki birlik ve kademe sayısını, kayıpları, yok edilen birlikleri, esirleri ve tahliyeyi gösterir; en altta birlik renklerinin göstergesi vardır (siyah: Alman panzer ve motorlu, gri: Alman piyadesi, mavi-gri: hava indirme).
