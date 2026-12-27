@@ -378,6 +378,8 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
       '<div class="row">' +
       '<button id="mNew" class="primary">Yeni oyun</button>' +
       (hasSave() ? '<button id="mLoad">Kayıtlı oyunu yükle</button>' : '') +
+      (UI.state && UI.state.phase !== 'over' ? '<button id="mSave">Kaydet</button>' : '') +
+      '<button id="mHelp">Kurallar</button><button id="mBoard">Skor tablosu</button>' +
       '<button id="mSpeed">Rakip hamlesi animasyon hızı: ' + (UI.speed === 1 ? 'Normal' : UI.speed > 1 ? 'Hızlı' : 'Yavaş') + '</button>' +
       '<button id="mClose">Kapat</button></div>',
       function (el) {
@@ -389,6 +391,10 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
           showMenu();
         };
         el.querySelector('#mClose').onclick = closeModal;
+        const sv = el.querySelector('#mSave');
+        if (sv) sv.onclick = function () { closeModal(); save(false); };
+        el.querySelector('#mHelp').onclick = function () { showHelp(showMenu); };
+        el.querySelector('#mBoard').onclick = function () { showBoard(showMenu); };
       }
     );
   }
@@ -1052,10 +1058,12 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     V.dirty = true;
     if (!st) return;
     UI.supply = UI.supplyMap && st.phase !== 'deploy' ? supplyView(st) : null;
+    // Telefonda tarih gizlenir, yerine kimin hamlesi olduğu kısa yazılır
+    const tiPhase = st.phase === 'DE' || st.phase === 'AL' ? ' <span class="ti-phase ' + st.phase + '">' + (st.phase === 'DE' ? 'Alman' : 'Müttefik') + '</span>' : '';
     $('turnInfo').innerHTML = st.phase === 'deploy'
-      ? '<b>Konuşlanma</b> · 10 Mayıs 1940, şafak'
-      : st.extended ? '<b>' + st.turn + '. Tur</b> · Uzatma (tarih dışı) · ' + esc(R.dateLabel(st.turn))
-        : '<b>' + st.turn + '/' + st.maxTurns + '. Tur</b> · ' + esc(R.dateLabel(st.turn));
+      ? '<b>Konuşlanma</b><span class="ti-date"> · 10 Mayıs 1940, şafak</span>'
+      : st.extended ? '<b>' + st.turn + '. Tur</b><span class="ti-date"> · Uzatma (tarih dışı) · ' + esc(R.dateLabel(st.turn)) + '</span>' + tiPhase
+        : '<b>' + st.turn + '/' + st.maxTurns + '. Tur</b><span class="ti-date"> · ' + esc(R.dateLabel(st.turn)) + '</span>' + tiPhase;
 
     let ph = '<span class="phase-tag ' + st.phase + '">' + phaseLabel(st) + '</span>';
     if (st.phase === 'deploy') {
@@ -1129,11 +1137,11 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     const s = me();
     const canRep = my && UI.sel && R.canReplace(st, UI.sel);
     box.innerHTML =
-      '<button id="bAir"' + (my && st.air[s] > 0 ? '' : ' disabled') + (UI.mode === 'air' ? ' class="active"' : '') + ' title="Kısayol: B">✈ ' + (s === 'DE' ? 'Luftwaffe' : 'Hava') + ' (' + st.air[s] + ') <kbd>B</kbd></button>' +
-      '<button id="bRep"' + (canRep ? '' : ' disabled') + ' title="Seçili hasarlı birliğe +1 kademe · Kısayol: T">⟲ Takviye (' + st.rep[s] + ') <kbd>T</kbd></button>' +
-      '<button id="bNext"' + (my ? '' : ' disabled') + '>Sıradaki birlik</button>' +
-      '<button id="bEnd" class="primary"' + (my ? '' : ' disabled') + '>Turu bitir ⏭</button>' +
-      '<button id="bSup" class="wide' + (UI.supplyMap ? ' active' : '') + '" title="Kısayol: S">' + (UI.supplyMap ? 'İkmal haritasını gizle' : 'İkmal haritası') + '</button>' +
+      '<button id="bAir"' + (my && st.air[s] > 0 ? '' : ' disabled') + (UI.mode === 'air' ? ' class="active"' : '') + ' title="Hava saldırısı · Kısayol: B">✈ <span class="ml">' + (s === 'DE' ? 'Luftwaffe' : 'Hava') + ' </span>(' + st.air[s] + ') <kbd>B</kbd></button>' +
+      '<button id="bRep"' + (canRep ? '' : ' disabled') + ' title="Seçili hasarlı birliğe +1 kademe · Kısayol: T">⟲ <span class="ml">Takviye </span>(' + st.rep[s] + ') <kbd>T</kbd></button>' +
+      '<button id="bNext"' + (my ? '' : ' disabled') + ' title="Kısayol: N"><span class="ml">Sıradaki birlik</span><span class="ms">Sıradaki</span></button>' +
+      '<button id="bEnd" class="primary"' + (my ? '' : ' disabled') + ' title="Kısayol: Enter"><span class="ml">Turu bitir</span><span class="ms">Bitir</span> ⏭</button>' +
+      '<button id="bSup" class="wide' + (UI.supplyMap ? ' active' : '') + '" title="Kısayol: S"><span class="ml">' + (UI.supplyMap ? 'İkmal haritasını gizle' : 'İkmal haritası') + '</span><span class="ms">İkmal</span></button>' +
       (st.extended || st.parisContinued ? '<button id="bStop" class="wide"' + (my ? '' : ' disabled') + '>Savaşı burada bitir ve skoru al</button>' : '');
     $('bSup').onclick = toggleSupplyMap;
     const stop = $('bStop');
@@ -1295,7 +1303,15 @@ var Oyun = globalThis.Oyun = globalThis.Oyun || {};
     $('modal').addEventListener('click', function (e) {
       if (e.target === $('modal') && UI.state && !$('modalCard').querySelector('#mStart') && UI.modalKind !== 'news' && UI.modalKind !== 'handover') closeModal();
     });
-    window.addEventListener('resize', function () { if (!UI.userZoomed) UI.fitZoom(); });
+    // Telefonda komut düğmeleri haritanın hemen üstüne taşınır (yan panel haritanın altına düşer)
+    const placeActions = function () {
+      const a = $('actions');
+      const mobile = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
+      if (mobile && a.parentNode.id !== 'mapCol') $('mapCol').insertBefore(a, $('mapWrap'));
+      else if (!mobile && a.parentNode.id !== 'side') $('side').insertBefore(a, $('hoverBox'));
+    };
+    placeActions();
+    window.addEventListener('resize', function () { placeActions(); if (!UI.userZoomed) UI.fitZoom(); });
     window.addEventListener('keydown', function (e) {
       if (!$('modal').classList.contains('hidden')) {
         if (e.key === 'Escape' && UI.state && !$('modalCard').querySelector('#mStart') && UI.modalKind !== 'news' && UI.modalKind !== 'handover') closeModal();

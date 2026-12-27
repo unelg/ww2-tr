@@ -250,9 +250,32 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 
   #mapCol { flex: 0 0 auto; }
   #mapWrap { flex: 0 0 auto; height: 62vh; }
   #side { flex: 0 0 auto; border-left: none; border-top: 1px solid var(--line); }
-  .turn-info { display: none; }
-  #topbar { flex-wrap: wrap; gap: 8px; }
+  /* Telefon: üst çubuk tek satır; Skorlar/Kurallar/Kaydet Menü'de */
+  #topbar { flex-wrap: nowrap; gap: 8px; padding-top: 6px; padding-bottom: 6px; position: sticky; top: 0; z-index: 20; }
+  .brand { font-size: 15px; letter-spacing: 0.04em; }
+  .brand .ver, .tools .desk, .ti-date { display: none; }
+  .turn-info { font-size: 13px; min-width: 0; }
+  .ti-phase { margin-left: 4px; padding: 1px 6px; border-radius: 4px; font-size: 12px; font-weight: 700; color: #fff; }
+  .ti-phase.DE { background: #4a5058; }
+  .ti-phase.AL { background: #2f58a3; }
+  .tools { flex-wrap: nowrap; gap: 4px; }
+  .tools button { padding: 6px 9px; }
+  /* Komut düğmeleri haritanın hemen üstünde, kaydırınca üst çubuğun altında kalır */
+  #mapCol > #actions { position: sticky; top: 44px; z-index: 19; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px;
+    background: #151713; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; }
+  #mapCol > #actions button { flex: 1 1 auto; padding: 8px 8px; min-height: 40px; font-size: 14px; }
+  #mapCol > #actions kbd, #mapCol > #actions .ml { display: none; }
+  #mapCol > #actions .ms { display: inline; }
+  #mapCol > #actions button { flex: 1 1 0; padding: 8px 4px; white-space: nowrap; }
+  #mapCol > #actions #bStop { flex-basis: 100%; }
+  #toast { top: 112px; }
+  .brand span { display: none; }
+  #mapWrap { height: 58vh; }
 }
+.ti-phase { display: none; }
+.ms { display: none; }
+@media (max-width: 900px) { .ti-phase { display: inline-block; } }
+@media (max-width: 420px) { .brand { display: none; } }
 
 /* Fransa 1940 */
 .news-list { list-style: none; padding: 0; margin: 8px 0; }
